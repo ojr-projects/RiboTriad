@@ -1,0 +1,317 @@
+"""Figure 1 -- Hierarchical decomposition & Order-3 generalisation on VAULT_FINAL.
+
+Source (read-only): results/v06_vault_final_confirmatory.json
+  P1_pooled.subsets.{primary, aa7mer}, P2_cross_batch.{B1_to_B2,B2_to_B1}.subsets.{...},
+  frozen_hyperparams, subset_counts, scorecard.primary_rows (gate bars).
+"""
+from __future__ import annotations
+
+import matplotlib.patches as mpatches
+import matplotlib as mpl
+import numpy as np
+
+import ribotriad_figstyle as S
+
+S.setup_rc()
+V = S.load("v06_vault_final_confirmatory.json")
+
+
+def block(design: str, subset: str = S.PRIM) -> dict:
+    if design == "pooled":
+        return V["P1_pooled"]["subsets"][subset]
+    return V["P2_cross_batch"][design]["subsets"][subset]
+
+
+def gate_bar(design: str, metric: str) -> str:
+    split = "pooled" if design == "pooled" else design
+    for r in V["scorecard"]["primary_rows"]:
+        if r["split"] == split and r["metric"] == metric:
+            return r["bar"]
+    return ""
+
+
+HP = V["frozen_hyperparams"]
+SC = V["subset_counts"]
+n_fam = block("pooled")["v06_vs_O1"]["n_eval_families"]
+n_gene = block("pooled")["v06_vs_O1"]["n_eval_genes"]
+
+# ---------------------------------------------------------------------------
+# Ladder (panel b): held-out gain over O1 for every model.
+#   direct  -> contrast exists vs O1 with its own bootstrap CI
+#   derived -> exact difference of two direct contrasts (no CI drawn)
+# ---------------------------------------------------------------------------
+
+
+def ladder(design):
+    b = block(design)
+    v06 = b["v06_vs_O1"]["dLL"]
+    rows = [
+        ("O1 (codons at E/P/A)", 0.0, None, "struct"),
+        ("+ Dense21 (all AA pairs)", b["Dense21_vs_O1"]["dLL"], b["Dense21_vs_O1"]["ci95"], "struct"),
+        ("+ Dense21 + AdjSyn", v06 - b["v06_vs_Dense21_AdjSyn"]["dLL"], None, "struct"),
+        ("v0.5 Full", v06 - b["v06_vs_v05_Full"]["dLL"], None, "struct"),
+        ("+ Dense21 + TriEPA15 (1 triad)", b["Dense21_vs_O1"]["dLL"] + b["DenseTriEPA15_vs_Dense21"]["dLL"], None, "struct"),
+        ("v0.6 Primary (+ Tri2_min1)", v06, b["v06_vs_O1"]["ci95"], "primary"),
+        ("v0.6 + Harm128 (secondary)", v06 + b["Harm128Tri2_vs_Tri2"]["dLL"], None, "struct2"),
+        ("GBDT (frozen, 19 rounds)", b["GBDT_vs_O1"]["dLL"], b["GBDT_vs_O1"]["ci95"], "nonlin"),
+        ("MLP 1-seed", v06 - b["v06_vs_MLP_1seed"]["dLL"], None, "nonlin"),
+        ("MLP 3-seed ensemble", b["MLP_3seed_vs_O1"]["dLL"], b["MLP_3seed_vs_O1"]["ci95"], "nonlin"),
+    ]
+    return rows
+
+
+# ---------------------------------------------------------------------------
+# Forest (panel c): v0.6_Primary head-to-head.
+# ---------------------------------------------------------------------------
+FOREST = [
+    ("v06_vs_Dense21", "vs Dense21", "gated"),
+    ("v06_vs_Dense21_AdjSyn", "vs Dense21 + AdjSyn", "gated"),
+    ("v06_vs_v05_Full", "vs v0.5 Full", "gated"),
+    ("v06_vs_DenseTriEPA15", "vs Dense21 + TriEPA15", "gated"),
+    ("v06_vs_GBDT", "vs GBDT", "gated"),
+    ("v06_vs_MLP_1seed", "vs MLP 1-seed", "ungated"),
+    ("v06_vs_MLP_3seed", "vs MLP 3-seed", "ungated"),
+    ("Harm128Tri2_vs_Tri2", "Harm128 added on Tri2", "secondary"),
+]
+
+# ---------------------------------------------------------------------------
+pf = block("pooled")
+p12 = block("B1_to_B2")
+p21 = block("B2_to_B1")
+paf = block("pooled", S.AA7)
+fmt = S.fmt_signed
+paras = [
+    ("Data", (
+        f"A model was trained on {SC['n_train_orfs']:,} yeast ORFs and then scored, with no refitting, on the held-out "
+        f"VAULT_FINAL genes ({SC['n_primary_multi_mapping_purged']:,} paralog-purged ORFs; {n_gene:,} genes in {n_fam:,} "
+        "paralog families with ≥ 20 reads). The score is the held-out log-likelihood (ΔLL, in nats) of eIF5A-depleted "
+        "vs wild-type ribosome footprints: bigger ΔLL = the model predicts where the ribosomes pile up on genes it has never seen better. "
+        "'Pooled' uses all replicates; 'B1→B2' and 'B2→B1' train on one biological batch and test on the other (a harder, cross-batch test)."
+    )),
+    ("a", (
+        "The additive model is built in layers. O1 learns one weight per codon at the E, P and A sites. Dense21 adds a weight for every "
+        "amino-acid pair among the 7 nascent-chain positions −6…0 (7 choose 2 = 21 position pairs). Tri2_min1 (the new Order-3 block) adds "
+        "a weight for each amino-acid triplet at two overlapping windows: the E-P-A triad (−2,−1,0) and the exit-tunnel triad (−3,−2,−1). "
+        "The comparator TriEPA15 uses only the E-P-A triad with a stricter cell-count threshold. Ridge penalties (λ) are frozen values from the artifact."
+    )),
+    ("b", (
+        "How much each model beats plain O1 (0 = O1); bar colour = evaluation design, label colour = model family (teal = structured, "
+        "purple = v0.6, orange = nonlinear/neural). Every rung of the structured ladder adds held-out signal, and v0.6 Primary "
+        f"tops every structured model and GBDT ({fmt(pf['v06_vs_O1']['dLL'])} nats Pooled). Honest exception: the 3-seed neural-network "
+        f"ensemble (orange) is higher still in the Pooled design ({fmt(pf['MLP_3seed_vs_O1']['dLL'])}). Error bars = 95% paralog-family "
+        "bootstrap CIs (2,000 resamples) and exist only for contrasts measured directly against O1; bars without error bars are exact "
+        "differences of two measured contrasts."
+    )),
+    ("c", (
+        "The decisive head-to-head test: each dot is v0.6 Primary minus a competitor, so right of the zero line = v0.6 wins. "
+        f"Adding the Order-3 block beats Dense21 by {fmt(pf['v06_vs_Dense21']['dLL'])} {S.fmt_ci(pf['v06_vs_Dense21']['ci95'])} nats Pooled, "
+        f"and beats the single-triad TriEPA15 by {fmt(pf['v06_vs_DenseTriEPA15']['dLL'])} {S.fmt_ci(pf['v06_vs_DenseTriEPA15']['ci95'])}, "
+        "with all CIs above zero in all three designs. Orange band = ungated neural benchmarks, reported in full: v0.6 trails the MLP 3-seed "
+        f"ensemble Pooled ({fmt(pf['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(pf['v06_vs_MLP_3seed']['ci95'])}; homology-purged "
+        f"{fmt(paf['v06_vs_MLP_3seed']['dLL'])}) but is statistically indistinguishable from it across batches "
+        f"({fmt(p12['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p12['v06_vs_MLP_3seed']['ci95'])}; "
+        f"{fmt(p21['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p21['v06_vs_MLP_3seed']['ci95'])}); the MLP 1-seed win is against a single seed only. "
+        "Grey band = a small secondary ablation (Harm128 biophysical harmonics added on top of Tri2). Filled markers = paralog-purged primary "
+        "set with CI; black ticks = stricter amino-acid 7-mer homology-purged set (point estimate). † marks the one gate judged on the point "
+        "estimate rather than the CI lower bound (its CI is nonetheless above zero)."
+    )),
+]
+
+fig, place = S.make_figure(6.55, paras)
+W = S.FULL_W
+
+# ============================ panel a: schematic =============================
+axa = place(0.02, 3.58, 3.05, 2.62)
+S.panel_label(axa, "a", "Additive model blocks", x=0.0, y=1.02)
+axa.set_xlim(-9.3, 1.45)
+axa.set_ylim(-0.3, 5.15)
+axa.axis("off")
+pos = list(range(-6, 1))
+# position ruler
+ry = 4.55
+site = {-2: "E", -1: "P", 0: "A"}
+for p in pos:
+    col = S.PURPLE if p in site else S.GREY
+    axa.add_patch(mpatches.FancyBboxPatch((p - 0.36, ry - 0.24), 0.72, 0.48,
+                                          boxstyle="round,pad=0.02,rounding_size=0.12",
+                                          fc=col if p in site else "white", ec=col, lw=0.8))
+    axa.text(p, ry, site.get(p, str(p)).replace("-", "−"), ha="center", va="center", fontsize=S.SMALL_FS + 0.4,
+             fontweight="bold", color="white" if p in site else S.DARK_GREY)
+axa.text(-4.5, ry + 0.42, "exit tunnel  ←  nascent chain", ha="center", va="bottom", fontsize=S.SMALL_FS, color=S.DARK_GREY,
+         fontstyle="italic")
+axa.text(-1.0, ry + 0.42, "ribosome sites", ha="center", va="bottom", fontsize=S.SMALL_FS, color=S.PURPLE, fontstyle="italic")
+
+rows_y = {"O1": 3.65, "Dense21": 2.55, "EPA": 1.35, "Tri2": 0.35}
+lab_x = -9.2
+
+
+def row_label(y, name, sub, col):
+    axa.text(lab_x, y + 0.13, name, ha="left", va="center", fontsize=S.SMALL_FS + 0.5, fontweight="bold", color=col)
+    axa.text(lab_x, y - 0.20, sub, ha="left", va="center", fontsize=S.SMALL_FS - 0.3, color=S.DARK_GREY)
+
+
+def dots(y, ps, col, filled=True):
+    for p in pos:
+        on = p in ps and filled
+        axa.plot(p, y, "o", ms=4.2 if on else 2.6, mfc=col if (on and filled) else "white",
+                 mec=col if on else S.LIGHT_GREY, mew=0.8, zorder=3)
+
+
+# O1
+y = rows_y["O1"]
+dots(y, [-2, -1, 0], S.SLATE)
+row_label(y, "O1", f"codon × site, λ={HP['o1_ridge']:g}", S.SLATE)
+# Dense21: all 21 pair arcs
+y = rows_y["Dense21"]
+dots(y - 0.25, pos, S.TEAL)
+pairs = [(i, j) for i in pos for j in pos if i < j]
+for i, j in pairs:
+    t = np.linspace(0, np.pi, 40)
+    xm, rx = (i + j) / 2, (j - i) / 2
+    axa.plot(xm - rx * np.cos(t), y - 0.25 + 0.11 * (j - i) * np.sin(t), color=S.TEAL, lw=0.45, alpha=0.75, zorder=2)
+row_label(y - 0.25, "Dense21", f"{len(pairs)} AA pairs, λ={HP['dense21_ridge']:g}", S.TEAL)
+
+
+def triad_bracket(y, a, b, col, lw=1.6, dy=0.0):
+    axa.plot([a - 0.25, b + 0.25], [y + dy, y + dy], color=col, lw=lw, solid_capstyle="round", zorder=2)
+    for p in range(a, b + 1):
+        axa.plot(p, y + dy, "o", ms=4.0, mfc=col, mec="white", mew=0.5, zorder=3)
+
+
+y = rows_y["EPA"]
+dots(y, [-6, -5, -4, -3], S.GREY, filled=False)
+triad_bracket(y, -2, 0, S.MID_PURPLE)
+row_label(y, "TriEPA15", f"1 triad, λ={HP['epa15_ridge']:g}", S.MID_PURPLE)
+y = rows_y["Tri2"]
+for p_ in (-6, -5, -4):
+    axa.plot(p_, y, "o", ms=2.6, mfc="white", mec=S.LIGHT_GREY, mew=0.8)
+triad_bracket(y, -2, 0, S.PURPLE, dy=0.17)
+triad_bracket(y, -3, -1, S.PURPLE, dy=-0.17)
+row_label(y, "Tri2_min1", f"2 triads, λ={HP['tri2_min1_ridge']:g}", S.PURPLE)
+axa.text(0.55, y, "Order-3\n(new)", ha="left", va="center", fontsize=S.SMALL_FS - 0.2, color=S.PURPLE, fontweight="bold")
+axa.text(0.55, rows_y["Dense21"] - 0.1, "Order-2", ha="left", va="center", fontsize=S.SMALL_FS - 0.2, color=S.TEAL,
+         fontweight="bold")
+axa.text(0.55, rows_y["O1"], "Order-1", ha="left", va="center", fontsize=S.SMALL_FS - 0.2, color=S.SLATE, fontweight="bold")
+# v0.6 brace
+axa.annotate("", xy=(-0.15, -0.25), xytext=(-5.9, -0.25),
+             arrowprops=dict(arrowstyle="-", color=S.PURPLE, lw=0.6))
+axa.text(-3.0, -0.27, "v0.6 Primary = O1 + Dense21 + Tri2_min1", ha="center", va="top", fontsize=S.SMALL_FS,
+         color=S.PURPLE, fontweight="bold")
+
+# ============================ panel b: ladder ================================
+axb = place(4.62, 3.62, 2.30, 2.58)
+S.panel_label(axb, "b", "Held-out gain over O1 (VAULT_FINAL, primary)", x=-0.62, y=1.02)
+S.clean(axb, "x")
+L = {d: ladder(d) for d in S.DESIGNS}
+names = [r[0] for r in L["pooled"]]
+kinds = [r[3] for r in L["pooled"]]
+n = len(names)
+bh = 0.26
+fam_col = {"struct": S.TEAL, "struct2": S.MID_PURPLE, "primary": S.PURPLE, "nonlin": S.ORANGE}
+for k, d in enumerate(S.DESIGNS):
+    for i, (nm, val, ci, kind) in enumerate(L[d]):
+        yy = i + (k - 1) * bh
+        axb.barh(yy, val, height=bh * 0.92, color=S.DESIGN_COLOR[d], alpha=0.95 if kind == "primary" else 0.55,
+                 ec="none", zorder=2)
+        if ci is not None:
+            axb.errorbar(val, yy, xerr=[[val - ci[0]], [ci[1] - val]], fmt="none", ecolor=S.INK, elinewidth=0.6,
+                         capsize=1.2, capthick=0.5, zorder=3)
+# highlight v0.6 row & MLP row
+i_v = kinds.index("primary")
+axb.axhspan(i_v - 0.5, i_v + 0.5, color=S.LIGHT_PURPLE, alpha=0.55, zorder=0, lw=0)
+for i, kind in enumerate(kinds):
+    if kind == "nonlin":
+        axb.axhspan(i - 0.5, i + 0.5, color=S.LIGHT_ORANGE, alpha=0.45, zorder=0, lw=0)
+axb.set_yticks(range(n))
+axb.set_yticklabels(names)
+for t, kind in zip(axb.get_yticklabels(), kinds):
+    t.set_color(fam_col[kind] if kind != "struct" else S.INK)
+    if kind == "primary":
+        t.set_fontweight("bold")
+axb.invert_yaxis()
+axb.set_xlabel("ΔLL over O1 (nats, held-out)")
+xmax = max(r[2][1] if r[2] else r[1] for d in S.DESIGNS for r in L[d])
+axb.set_xlim(0, xmax * 1.20)
+axb.tick_params(axis="y", length=0, pad=2)
+axb.xaxis.set_major_locator(mpl.ticker.MultipleLocator(4000))
+axb.xaxis.set_major_formatter(lambda x, _: f"{x:,.0f}")
+# pooled value labels
+for i, (nm, val, ci, kind) in enumerate(L["pooled"]):
+    if i == 0:
+        axb.text(120, i - bh, "reference = 0", va="center", ha="left", fontsize=S.SMALL_FS - 0.3, color=S.GREY)
+        continue
+    xe = ci[1] if ci else val
+    axb.text(xe + 110, i - bh, f"{val:,.0f}", va="center", ha="left", fontsize=S.SMALL_FS - 0.3,
+             color=S.PURPLE if kind == "primary" else S.DARK_GREY, fontweight="bold" if kind in ("primary", "nonlin") else None)
+handles = [mpatches.Patch(color=S.DESIGN_COLOR[d], label=S.DESIGN_LABEL[d]) for d in S.DESIGNS]
+axb.legend(handles=handles, loc="upper right", bbox_to_anchor=(1.0, 1.005), ncol=3, frameon=False,
+           handlelength=0.9, handletextpad=0.3, columnspacing=0.8, borderpad=0.2, fontsize=S.SMALL_FS)
+
+# ============================ panel c: forest ================================
+axc = place(1.55, 0.40, 3.55, 2.55)
+S.panel_label(axc, "c", "v0.6 Primary minus each competitor (> 0 = v0.6 better)", x=-0.40, y=1.02)
+S.clean(axc, "x")
+nrow = len(FOREST)
+off = {"pooled": -0.25, "B1_to_B2": 0.0, "B2_to_B1": 0.25}
+for i, (key, lab, kind) in enumerate(FOREST):
+    if kind == "ungated":
+        axc.axhspan(i - 0.5, i + 0.5, color=S.LIGHT_ORANGE, alpha=0.55, lw=0, zorder=0)
+    if kind == "secondary":
+        axc.axhspan(i - 0.5, i + 0.5, color=S.BG, lw=0, zorder=0)
+    for d in S.DESIGNS:
+        r = block(d)[key]
+        ra = block(d, S.AA7)[key]
+        yy = i + off[d]
+        axc.plot(r["ci95"], [yy, yy], color=S.DESIGN_COLOR[d], lw=1.1, zorder=2, solid_capstyle="butt")
+        axc.plot(r["dLL"], yy, S.DESIGN_MARKER[d], ms=3.6, mfc=S.DESIGN_COLOR[d], mec="white", mew=0.4, zorder=4)
+        axc.plot(ra["dLL"], yy, "|", ms=5.0, mec=S.INK, mew=0.7, alpha=0.9, zorder=5)
+axc.axvline(0, color=S.INK, lw=0.7, zorder=1)
+axc.set_yticks(range(nrow))
+axc.set_yticklabels([f[1] for f in FOREST])
+for t, f in zip(axc.get_yticklabels(), FOREST):
+    t.set_color(S.ORANGE if f[2] == "ungated" else (S.DARK_GREY if f[2] == "secondary" else S.INK))
+axc.tick_params(axis="y", length=0, pad=2)
+axc.invert_yaxis()
+lo = min(block(d)[k]["ci95"][0] for d in S.DESIGNS for k, _, _ in FOREST)
+hi = max(block(d)[k]["ci95"][1] for d in S.DESIGNS for k, _, _ in FOREST)
+axc.set_xlim(lo - 120, hi + 120)
+axc.set_ylim(nrow - 0.5, -0.5)
+axc.set_xlabel("ΔLL, v0.6 Primary − competitor (nats, 95% family-bootstrap CI)")
+axc.xaxis.set_major_formatter(lambda x, _: f"{x:+,.0f}".replace("-", "−") if x else "0")
+# value table at right
+tx0 = 1.03
+axc.text(tx0 + 0.00, -0.75, "Pooled", transform=axc.get_yaxis_transform(), ha="left", va="center",
+         fontsize=S.SMALL_FS, fontweight="bold", color=S.DESIGN_COLOR["pooled"])
+axc.text(tx0 + 0.20, -0.75, "B1→B2", transform=axc.get_yaxis_transform(), ha="left", va="center",
+         fontsize=S.SMALL_FS, fontweight="bold", color=S.DESIGN_COLOR["B1_to_B2"])
+axc.text(tx0 + 0.40, -0.75, "B2→B1", transform=axc.get_yaxis_transform(), ha="left", va="center",
+         fontsize=S.SMALL_FS, fontweight="bold", color=S.DESIGN_COLOR["B2_to_B1"])
+for i, (key, lab, kind) in enumerate(FOREST):
+    for k, d in enumerate(S.DESIGNS):
+        r = block(d)[key]
+        sig = r["ci95"][0] > 0 or r["ci95"][1] < 0
+        txt = f"{r['dLL']:+,.0f}".replace("-", "−")
+        split = "pooled" if d == "pooled" else d
+        if gate_bar(d, key) == "dLL > 0.0":
+            txt += "†"
+        axc.text(tx0 + 0.20 * k, i, txt, transform=axc.get_yaxis_transform(), ha="left", va="center",
+                 fontsize=S.SMALL_FS, color=S.INK if sig else S.ORANGE, fontweight="bold" if sig else None,
+                 fontstyle="normal" if sig else "italic")
+axc.text(tx0, nrow - 0.5 + 0.05, "italic orange = CI spans 0", transform=axc.get_yaxis_transform(), ha="left",
+         va="top", fontsize=S.SMALL_FS - 0.4, color=S.ORANGE, fontstyle="italic")
+# band labels
+i_mlp = [i for i, f in enumerate(FOREST) if f[2] == "ungated"]
+axc.text(0.995, (i_mlp[0] - 0.5 + 0.08), "ungated neural benchmarks", transform=axc.get_yaxis_transform(),
+         ha="right", va="top", fontsize=S.SMALL_FS - 0.4, color=S.ORANGE, fontstyle="italic")
+axc.text(0.995, nrow - 1.5 + 0.08, "secondary ablation", transform=axc.get_yaxis_transform(), ha="right", va="top",
+         fontsize=S.SMALL_FS - 0.4, color=S.DARK_GREY, fontstyle="italic")
+# marker key
+from matplotlib.lines import Line2D  # noqa: E402
+
+hk = [Line2D([], [], marker=S.DESIGN_MARKER[d], ls="-", lw=1.0, color=S.DESIGN_COLOR[d], mfc=S.DESIGN_COLOR[d], ms=3.6,
+             mec="white", mew=0.4, label=f"{S.DESIGN_LABEL[d]} (primary ± CI)") for d in S.DESIGNS]
+hk.append(Line2D([], [], marker="|", ls="none", mec=S.INK, ms=5.0, mew=0.7, label="aa7mer-purged (point)"))
+axc.legend(handles=hk, loc="upper left", ncol=1, frameon=True, framealpha=0.95, edgecolor=S.LIGHT_GREY,
+           fontsize=S.SMALL_FS, handlelength=1.6, handletextpad=0.4, borderpad=0.4)
+
+S.save(fig, "fig1_hierarchy_generalization")

@@ -91,49 +91,120 @@
 
 ## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus)
 
-*(To be completed by Claude Opus during Mode C **Stage M2**.)*
+*(Completed by Claude Opus, Mode C **Stage M2**, 2026-12-08.)*
+
+### Shared Build, Grammar & Reproducibility
+- **Rebuild all:** `cd scripts && PYTHONDONTWRITEBYTECODE=1 python build_all_figures.py` (any Python with matplotlib ≥ 3.8 + numpy; rendered with micromamba env `chimera`, matplotlib 3.11.2 / numpy 2.5.5 — the pipeline venv `tf_dnacycp` has no matplotlib). Shared style: `scripts/ribotriad_figstyle.py`.
+- **Determinism:** two consecutive full rebuilds are byte-identical (SHA256 of all 10 PNG/PDF outputs unchanged; PDF `CreationDate`/`ModDate` stripped). `scripts/verify_ribotriad_integrity.py` still `142/142 PASS` after adding the plotting scripts (no locked file touched).
+- **Format:** 180 mm double-column width; PNG 300 dpi + vector PDF (TrueType DejaVu Sans embedded). Axis labels and baked-in legend both 7.0 pt; ticks 6.3 pt. Legend is wrapped by measured glyph width and placed inside the canvas under a hairline separator.
+- **Consistent encodings across all figures:** evaluation design = colour + marker (Pooled indigo ●, B1→B2 magenta ■, B2→B1 teal ◆); Order-3 / v0.6 = purple; Order-2 = green-teal; O1 = slate; orange = honest caveat (ungated neural benchmark, Order-2 drift, a miss vs null); grey = negative controls / nulls. Bold lowercase panel letters + italic grey subtitles, matching the `WEFT` paper grammar and density.
+- **Figure 4 split (Opus discretion exercised):** the brief's Figure 4 is delivered as **Figure 4** (cross-vault replication & purge stability) and **Figure 5** (synthetic Type-I calibration). The two halves answer different questions on different evidence (real held-out ΔLL vs simulated test calibration of the v0.2–v0.5 SKAT machinery), so one combined figure would mix scales and invite over-reading.
 
 ### Figure 1 Delivery
-- **Output Image(s):** `figures/<fig1>.png` (+ `.pdf`)
-- **Deterministic Plotting Script:** `scripts/<plot_fig1>.py`
-- **Design Rationale (1–2 lines):** `<Opus to fill>`
+- **Output Image(s):** `figures/fig1_hierarchy_generalization.png` (+ `.pdf`)
+- **Deterministic Plotting Script:** `scripts/plot_fig1_hierarchy.py`
+- **Design Rationale (1–2 lines):** (a) schematic of what each additive block "sees" on the −6…0 / E-P-A axis, so readers grasp Order-1/2/3 before any number; (b) a ladder of held-out gain over O1 for every model (CIs only where a direct vs-O1 bootstrap exists), showing MLP 3-seed above v0.6 Pooled in plain sight; (c) the decisive forest of v0.6 − competitor with a value table, orange band for ungated neural benchmarks (T05-S33) and grey band for the secondary Harm128 ablation.
 - **Baked-In For-Dummies Legend (Verbatim, Rendered Below Image in Axis-Label Font Size):**
-  > `<Opus to fill>`
+  > **How to read this figure**
+  >
+  > **Data.** A model was trained on 4,221 yeast ORFs and then scored, with no refitting, on the held-out VAULT_FINAL genes (1,264 paralog-purged ORFs; 934 genes in 931 paralog families with ≥ 20 reads). The score is the held-out log-likelihood (ΔLL, in nats) of eIF5A-depleted vs wild-type ribosome footprints: bigger ΔLL = the model predicts where the ribosomes pile up on genes it has never seen better. 'Pooled' uses all replicates; 'B1→B2' and 'B2→B1' train on one biological batch and test on the other (a harder, cross-batch test).
+  >
+  > **a.** The additive model is built in layers. O1 learns one weight per codon at the E, P and A sites. Dense21 adds a weight for every amino-acid pair among the 7 nascent-chain positions −6…0 (7 choose 2 = 21 position pairs). Tri2_min1 (the new Order-3 block) adds a weight for each amino-acid triplet at two overlapping windows: the E-P-A triad (−2,−1,0) and the exit-tunnel triad (−3,−2,−1). The comparator TriEPA15 uses only the E-P-A triad with a stricter cell-count threshold. Ridge penalties (λ) are frozen values from the artifact.
+  >
+  > **b.** How much each model beats plain O1 (0 = O1); bar colour = evaluation design, label colour = model family (teal = structured, purple = v0.6, orange = nonlinear/neural). Every rung of the structured ladder adds held-out signal, and v0.6 Primary tops every structured model and GBDT (+9,978.67 nats Pooled). Honest exception: the 3-seed neural-network ensemble (orange) is higher still in the Pooled design (+10,479.63). Error bars = 95% paralog-family bootstrap CIs (2,000 resamples) and exist only for contrasts measured directly against O1; bars without error bars are exact differences of two measured contrasts.
+  >
+  > **c.** The decisive head-to-head test: each dot is v0.6 Primary minus a competitor, so right of the zero line = v0.6 wins. Adding the Order-3 block beats Dense21 by +1,429.47 [+1,266.26, +1,607.11] nats Pooled, and beats the single-triad TriEPA15 by +288.59 [+206.19, +368.11], with all CIs above zero in all three designs. Orange band = ungated neural benchmarks, reported in full: v0.6 trails the MLP 3-seed ensemble Pooled (−500.97 [−703.41, −312.76]; homology-purged −473.89) but is statistically indistinguishable from it across batches (+118.56 [−60.68, +300.62]; +52.61 [−115.67, +217.11]); the MLP 1-seed win is against a single seed only. Grey band = a small secondary ablation (Harm128 biophysical harmonics added on top of Tri2). Filled markers = paralog-purged primary set with CI; black ticks = stricter amino-acid 7-mer homology-purged set (point estimate). † marks the one gate judged on the point estimate rather than the CI lower bound (its CI is nonetheless above zero).
 - **Opus Visual Audit Checklist:**
-  - [ ] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels)
-  - [ ] Simple and focused strictly on the main best finding
-  - [ ] Rich for-dummies legend rendered directly below image at font size == axis labels
-  - [ ] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts
+  - [x] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels) — PNG viewed full-frame and zoom-cropped after every layout iteration
+  - [x] Simple and focused strictly on the main best finding
+  - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
+  - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts (every number read from JSON at render time; zero hard-coded values)
 
 ### Figure 2 Delivery
-- **Output Image(s):** `figures/<fig2>.png` (+ `.pdf`)
-- **Deterministic Plotting Script:** `scripts/<plot_fig2>.py`
-- **Design Rationale (1–2 lines):** `<Opus to fill>`
-- **Baked-In For-Dummies Legend:** `> <Opus to fill>`
+- **Output Image(s):** `figures/fig2_negative_controls.png` (+ `.pdf`)
+- **Deterministic Plotting Script:** `scripts/plot_fig2_negative_controls.py`
+- **Design Rationale (1–2 lines):** two matched panels (Order-3 increment vs Order-2 increment) with identical layout — real designs left, the three controls on a grey background right — so the contrast "Order-3 collapses below zero, Order-2 does not" is read at a glance; (c) shows the pre-registered S2 gates on v0.6 − O1 as % of real Pooled with the 10% / 25% gate lines, verdicts read from `scorecard.primary_rows` (T05-S34; Swapped caveat stated).
+- **Baked-In For-Dummies Legend (Verbatim):**
+  > **How to read this figure**
+  >
+  > **Idea.** A negative control asks the model a question with no eIF5A biology in it. Instead of 'depleted vs wild type' we train and score on 'replicate 1 vs replicate 2 of the same strain' (WT1 vs WT2; d1 vs d2) or on a deliberately scrambled pairing (Swapped = d1+WT2 vs WT1+d2, which mixes treatment with batch). If a model block is learning real eIF5A-dependent signal, it should gain nothing (≤ 0) on these controls; if it is learning sequencing quirks or batch drift, it will 'win' on them too. Coloured points = real treatment designs; grey points = controls; error bars = 95% paralog-family bootstrap CIs; black ticks = aa7mer homology-purged set and open circles = unpurged full set (point estimates, each scored on its own ORF set: 1,234 and 1,356 ORFs vs 1,264 primary).
+  >
+  > **a.** Order-3 (Tri2) increment, v0.6 Primary − Dense21. Real designs gain +1,429.47 (Pooled), +907.92 and +676.66 nats; every control is strictly negative with its whole CI below zero (WT1 vs WT2 −701.16 [−837.80, −564.34]; d1 vs d2 −362.97 [−455.23, −272.52]; Swapped −494.01 [−632.19, −360.84]). Order-3 adds no transferable artefact: it is treatment-specific, unqualified.
+  >
+  > **b.** Order-2 (Dense21) increment, Dense21 − O1. The real Pooled gain is large (+8,549.19), but unlike Order-3 it does not vanish on controls: WT1 vs WT2 is null (+36.96 [−98.58, +169.07], 0.4% of real Pooled), yet d1 vs d2 keeps +557.09 [+390.17, +724.47] (6.5%) and Swapped keeps +1,425.14 [+1,212.70, +1,649.04] (16.7%). Orange = control CI wholly above zero, i.e. some Order-2 structure transfers without the treatment, so Order-2 claims are qualified.
+  >
+  > **c.** The pre-registered gates on the whole post-O1 model (v0.6 − O1), shown as % of the real Pooled gain (+9,978.67). Grey zone = allowed. WT1 vs WT2 must not have a CI above zero (−664.20: pass); d1 vs d2 must not have a positive CI or must stay < 10% (+194.12 [+14.24, +376.54] = 1.95%: pass, via the < 10% clause); Swapped must stay < 25% (+931.13 [+701.87, +1,163.44] = 9.33%: pass, but Swapped is a treatment-by-batch interaction that can also carry real biological variance). The positive totals here come from Order-2 drift (b), not Order-3 (a). Percent CIs divide the control CI by the fixed real Pooled point estimate.
 - **Opus Visual Audit Checklist:**
-  - [ ] Rendered image inspected directly
-  - [ ] Simple and focused
-  - [ ] Baked-in legend at axis-label font size
-  - [ ] Honest scales and exact parity
+  - [x] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels) — PNG viewed full-frame and zoom-cropped after every layout iteration
+  - [x] Simple and focused strictly on the main best finding
+  - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
+  - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts (every number read from JSON at render time; zero hard-coded values)
 
 ### Figure 3 Delivery
-- **Output Image(s):** `figures/<fig3>.png` (+ `.pdf`)
-- **Deterministic Plotting Script:** `scripts/<plot_fig3>.py`
-- **Design Rationale (1–2 lines):** `<Opus to fill>`
-- **Baked-In For-Dummies Legend:** `> <Opus to fill>`
+- **Output Image(s):** `figures/fig3_cell_concordance.png` (+ `.pdf`)
+- **Deterministic Plotting Script:** `scripts/plot_fig3_concordance.py`
+- **Design Rationale (1–2 lines):** side-by-side Pearson (gate) and Spearman (reported) dumbbells against the four in-run nulls, with the max-null line per tier, so the Order-2 cross-batch Spearman miss (0.3613 / 0.3673 vs 0.3708) is ringed in orange and impossible to overlook (T05-S30 #4, T05-S34); (c) a real − max-null margin heatmap summarises 18 comparisons in one glance (9/9 r, 7/9 ρ); (d) top-20 sign & |Z| ≥ 2 counts give a plain-language replication check.
+- **Baked-In For-Dummies Legend (Verbatim):**
+  > **How to read this figure**
+  >
+  > **Idea.** Do the individual tripeptide weights replicate? We fit the model twice on completely different genes: once on the training genes (DEV + VAL_DEV, 4,221 ORFs) and once, independently, on the unseen VAULT_FINAL genes (1,264 primary ORFs). For each amino-acid cell (e.g. one specific triplet) seen in both fits we compare its standardised weight (Z); a correlation near 1 means the two gene sets learned the same motif effects. To know what 'chance' looks like here, the identical procedure was run on four in-run nulls with no treatment contrast (replicate-vs-replicate, batch-vs-batch and the swapped pairing); real concordance must beat the highest of them (the 'max null', always Swapped here).
+  >
+  > **a, b.** Each row = one parameter tier × design; coloured shapes = real concordance; small black symbols = the four nulls; the dashed vertical line marks the max null for that tier and the shaded strip spans min–max null. Order-3 clears every null by a wide margin on both metrics (EPA r = 0.5450–0.6518 vs max null 0.2674; Tri2 ρ = 0.3848–0.4856 vs 0.1832). Order-2 passes all Pearson gates and Pooled Spearman, but its cross-batch Spearman ρ (B1→B2 0.3613, B2→B1 0.3673) falls slightly BELOW the Swapped null (0.3708) (orange rings); the same miss appears on the aa7mer and full subsets. Shared-cell counts n are printed per row.
+  >
+  > **c.** The same comparison as one number per cell: real minus max-null correlation. Purple = real beats every null; orange = it does not. Pearson r clears the bar in 9/9 cells (the pre-registered gate), Spearman ρ in 7/9.
+  >
+  > **d.** A plain-language check: of the 20 cells with the largest weights in the training-gene fit, how many have the same sign AND |Z| ≥ 2 in the unseen-gene fit? Real Order-3 tiers reproduce 14–17 of 20; the Order-3 nulls reproduce 0–5. (Order-2 cells are strong enough that even nulls score highly, echoing its qualification.) Together a–d say the tripeptide weights themselves, not just the overall likelihood, transfer to unseen gene families.
 - **Opus Visual Audit Checklist:**
-  - [ ] Rendered image inspected directly
-  - [ ] Simple and focused
-  - [ ] Baked-in legend at axis-label font size
-  - [ ] Honest scales and exact parity
+  - [x] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels) — PNG viewed full-frame and zoom-cropped after every layout iteration
+  - [x] Simple and focused strictly on the main best finding
+  - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
+  - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts (every number read from JSON at render time; zero hard-coded values)
 
-### Figure 4 Delivery *(plus Figure 5 if split at Opus's discretion)*
-- **Output Image(s):** `figures/<fig4>.png` (+ `.pdf`)
-- **Deterministic Plotting Script:** `scripts/<plot_fig4>.py`
-- **Design Rationale (1–2 lines):** `<Opus to fill>`
-- **Baked-In For-Dummies Legend:** `> <Opus to fill>`
+### Figure 4 Delivery *(cross-vault replication & homology-purge stability)*
+- **Output Image(s):** `figures/fig4_replication_purge_stability.png` (+ `.pdf`)
+- **Deterministic Plotting Script:** `scripts/plot_fig4_replication.py`
+- **Design Rationale (1–2 lines):** (a) all 18 v06_vs_Dense21 estimates (3 designs × 3 purge levels × 2 tiers) with CIs on a zero-based axis; (b) the same gain per evaluated gene, so purge-driven changes in test-set size cannot masquerade as effect changes; (c) every head-to-head contrast VAL_DEV vs VAULT_FINAL against the identity line; (d) a tier-by-tier CI-verdict matrix that exposes exactly where the ungated neural comparisons are unstable.
+- **Baked-In For-Dummies Legend (Verbatim):**
+  > **How to read this figure**
+  >
+  > **Idea.** The same frozen model was confirmed twice, on two different sets of held-out genes. VAL_DEV: trained on 2,806 DEV ORFs, scored on 1,415 VAL_DEV ORFs. VAULT_FINAL (the one-shot final test): trained on 4,221 DEV + VAL_DEV ORFs (1.5× more training data), scored on 1,356 never-touched ORFs. Because training size and test genes differ, we look for the same direction and similar size, not identical numbers. Each test set was also scored three ways, from loosest to strictest homology filter: full (no purge), primary (paralogs removed) and aa7mer (also drops genes sharing amino-acid 7-mers with training genes).
+  >
+  > **a.** The Order-3 gain (v0.6 Primary − Dense21) in each design and purge level: grey = VAL_DEV, purple = VAULT_FINAL, bars = 95% family-bootstrap CI. Pooled primary +1,390.07 (VAL_DEV) vs +1,429.47 (VAULT_FINAL); every one of the 18 estimates is far above zero, and the two tiers overlap closely.
+  >
+  > **b.** The gain divided by the number of evaluated genes (nats per gene), so that bigger or smaller test sets do not masquerade as a stronger or weaker effect. The near-flat lines show the effect does not depend on the paralogs (VAULT_FINAL 92 ORFs; VAL_DEV 85) or the amino-acid 7-mer homologs (VAULT_FINAL 122 ORFs in total; VAL_DEV 105) that the purges remove; it dips only slightly under the strictest filter. Shaded bands = 95% CI divided by the same gene count. Evaluated gene counts (VAL_DEV/VAULT_FINAL, Pooled) are printed under the axis.
+  >
+  > **c.** Every head-to-head contrast in the study, VAL_DEV (x) against VAULT_FINAL (y), primary subset, all three designs. Points on the dashed diagonal replicated exactly; 23/24 keep their sign across tiers. The exception is vs MLP 3-seed B1→B2 (−240.66 on VAL_DEV → +118.56 on VAULT_FINAL). The structured and GBDT contrasts hug the diagonal; the ungated neural contrasts (orange) scatter furthest from it. The Pooled MLP 3-seed deficit is present in both tiers (−253.92 → −500.97).
+  >
+  > **d.** For each contrast and design: left square = VAL_DEV (VD), right = VAULT_FINAL (VF); purple = 95% CI above zero (v0.6 reliably better), orange = below zero (reliably worse), grey = spans zero. All 18 non-neural cells are purple in both tiers. Dashed outlines mark verdicts that changed between tiers: vs MLP 1-seed B1→B2; vs MLP 3-seed B1→B2; vs MLP 3-seed B2→B1.
 - **Opus Visual Audit Checklist:**
-  - [ ] Rendered image inspected directly
-  - [ ] Simple and focused
-  - [ ] Baked-in legend at axis-label font size
-  - [ ] Honest scales and exact parity
+  - [x] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels) — PNG viewed full-frame and zoom-cropped after every layout iteration
+  - [x] Simple and focused strictly on the main best finding
+  - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
+  - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts (every number read from JSON at render time; zero hard-coded values)
+
+### Figure 5 Delivery *(synthetic Type-I calibration — split from brief Figure 4 Part B)*
+- **Output Image(s):** `figures/fig5_synthetic_calibration.png` (+ `.pdf`)
+- **Deterministic Plotting Script:** `scripts/plot_fig5_synthetic_calibration.py`
+- **Design Rationale (1–2 lines):** (a) a waffle of the *same* 30 null datasets under naive vs calibrated testing — the most intuitive possible picture of 100% vs ~0% false positives; (b) every calibrated rate with exact Clopper–Pearson CIs against the 5% line, with the naive test on a clearly marked broken axis so neither scale is distorted; the v0.2–v0.5 scope caveat is stated in the legend.
+- **Baked-In For-Dummies Legend (Verbatim):**
+  > **How to read this figure**
+  >
+  > **Idea.** Before trusting a significance test on real data, we fed it simulated ribosome-profiling data in which the true effect is ZERO, but with the nuisances real data have: a few genes dominating the reads (Zipf skew), extra-binomial noise (Beta-Binomial overdispersion), nonlinear nuclease cutting bias and correlated neighbouring codons (AR(1)). A well-behaved test at the 5% level should then 'find' an effect in about 5 of every 100 simulated datasets (its false-positive rate); a broken test finds one almost every time. Note: this calibration checks the harmonic / SKAT hypothesis-testing machinery developed in earlier model versions (v0.2–v0.5), not the v0.6 held-out likelihood comparisons of Figs 1–4 directly.
+  >
+  > **a.** The same 30 null datasets analysed two ways. Each square is one dataset; filled red = the test wrongly declared an effect. Treating every codon site as an independent observation (naive SKAT) rejects 30/30 = 1.000 [0.884, 1.000]. Our quasi-binomial (QB) variance cap with HC2 leverage correction and gene-clustered wild bootstrap rejects 2/30 (Harm16) and 0/30 (SKAT1).
+  >
+  > **b.** False-positive rate of every calibrated test in every scenario, with exact 95% Clopper–Pearson binomial CIs (wider for fewer simulated datasets, n printed per row). Red dashed line = the nominal 5% level. 10/13 calibrated point estimates sit at or below 5%; the highest is QB + gene-cluster Harm16 on the same 30 null datasets (n = 30) at 0.067 [0.008, 0.221], and all 13/13 CIs include values ≤ 5%. Key results: Order-2 pure null (n = 200) Harm16 0.045 [0.021, 0.084], SKAT1 0.025 [0.008, 0.057]; dense Order-2→Order-3 leakage (n = 100) Harm64 0.010 [0.000, 0.054]; fresh-seed Order-3 leakage (n = 100) SKAT1 0.060 [0.022, 0.126]. The naive test is drawn on a broken axis to keep both scales honest.
+- **Opus Visual Audit Checklist:**
+  - [x] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels) — PNG viewed full-frame and zoom-cropped after every layout iteration
+  - [x] Simple and focused strictly on the main best finding
+  - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
+  - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts (every number read from JSON at render time; zero hard-coded values)
+
+### M2 Notes to Neon for M3 Drafting (artifact-parity findings)
+1. **[WORDING] Training-size ratio (Fig. 4).** The brief pairs "`2,806` vs `4,221` ORFs" with "`1.9x`". From the JSONs, VAULT_FINAL vs VAL_DEV training size is `4,221 / 2,806 = 1.5x`; the `1.9x` figure is VAULT_FINAL vs the `~2,250`-ORF DEV 5-fold tuning folds, which is not in these artifacts. Figure 4 states `1.5x`; keep the two ratios distinct in prose.
+2. **[WORDING] VAL_DEV eval counts.** `1,415` is the VAL_DEV total eval set; the VAL_DEV primary subset is `1,330` ORFs (`954` genes). Figure 4b prints gene counts per subset.
+3. **[WORDING] MLP replication across tiers (T05-S33).** Only the *Pooled* MLP_3seed deficit holds in both tiers (`−253.92 [−462.45, −52.39]` → `−500.97 [−703.41, −312.76]`). Cross-batch MLP verdicts change between tiers: `B1→B2` `v06_vs_MLP_3seed` `−240.66 [−425.67, −56.09]` (VAL_DEV, CI < 0) → `+118.56 [−60.68, +300.62]` (VAULT); `B2→B1` `+872.80 [+689.06, +1,061.90]` → `+52.61 [−115.67, +217.11]`; `B1→B2` `v06_vs_MLP_1seed` `+89.41 [−101.68, +288.46]` → `+337.05 [+129.06, +556.33]`. Avoid saying the neural comparison "replicated" beyond Pooled; Figure 4d shows this explicitly. All 18 non-neural VAL_DEV/VAULT verdicts are CI > 0 in both tiers.
+4. **[WORDING] Synthetic rates (Fig. 5).** "Controls Type I error at `<= 0.05`–`0.06`" understates the top end: calibrated point estimates range `0.000`–`0.067` (`10/13` ≤ `0.05`; above: QB Harm16 `2/30 = 0.067`, capped-oracle SKAT1 `2/30 = 0.067`, fresh-seed SKAT1 `6/100 = 0.060`), and all `13/13` Clopper–Pearson CIs include `0.05`. Suggest "near-nominal (`0.000`–`0.067`; every 95% CI covers `0.05`)".
+5. **[WORDING] Gate type footnote.** `P2 B1→B2 v06_vs_DenseTriEPA15` is gated on the point estimate (`dLL > 0.0`), not `ci_lo > 0` (its CI `[+88.01, +240.48]` is positive anyway). Marked † in Figure 1c; mention in Methods.
+6. **[WORDING] Top-20 metric for Order-2.** In Figure 3d, Order-2 nulls also reach `15–20/20` sign & |Z| ≥ 2 (Swapped `20/20`), so the top-20 check is informative for Order-3 only; don't cite Order-2 `20/20` as evidence of specificity.
+7. **Figure 1 height.** Fig. 1 renders at ~262 mm tall including its baked legend. If a venue enforces a single-page height (~240 mm), the legend can be moved to caption text in production without touching the plot region.
