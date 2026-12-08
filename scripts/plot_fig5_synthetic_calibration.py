@@ -34,8 +34,8 @@ ROWS = [
     ("Dense O2→O3 leakage", "Harm64 (uncapped)", lk["uncapped_harm64"], lk["n_reps_uncapped"], "cal"),
     ("Dense O2→O3 leakage", "SKAT1 (uncapped)", lk["uncapped_skat1"], lk["n_reps_uncapped"], "cal"),
     ("Dense O2→O3 leakage", "Omnibus (uncapped)", lk["uncapped_omnibus"], lk["n_reps_uncapped"], "cal"),
-    ("Dense O2→O3 leakage", "Harm64 (capped oracle)", lk["capped_oracle_harm64"], lk["n_reps_capped_oracle"], "cal"),
-    ("Dense O2→O3 leakage", "SKAT1 (capped oracle)", lk["capped_oracle_skat1"], lk["n_reps_capped_oracle"], "cal"),
+    ("Dense O2→O3 leakage", "Harm64 (capped)", lk["capped_oracle_harm64"], lk["n_reps_capped_oracle"], "cal"),
+    ("Dense O2→O3 leakage", "SKAT1 (capped)", lk["capped_oracle_skat1"], lk["n_reps_capped_oracle"], "cal"),
     ("Fresh-seed O3 leakage", "Harm64", FS["harm64"], FS["n_reps"], "cal"),
     ("Fresh-seed O3 leakage", "SKAT1", FS["skat1"], FS["n_reps"], "cal"),
     ("Fresh-seed O3 leakage", "Omnibus", FS["omnibus"], FS["n_reps"], "cal"),
@@ -71,7 +71,10 @@ paras = [
         f"{max_cal[0].lower()} (n = {max_cal[3]}) at {pf(max_cal[2])}, and all {n_ci_cover}/{len(cal)} CIs include values ≤ 5%. Key results: Order-2 pure null (n = {o2['n_reps']}) "
         f"Harm16 {pf(o2['harm16'])}, SKAT1 {pf(o2['skat1'])}; dense Order-2→Order-3 leakage (n = {lk['n_reps_uncapped']}) Harm64 "
         f"{pf(lk['uncapped_harm64'])}; fresh-seed Order-3 leakage (n = {FS['n_reps']}) SKAT1 {pf(FS['skat1'])}. "
-        "The naive test is drawn on a broken axis to keep both scales honest."
+        "The naive test is drawn on a broken axis to keep both scales honest. Caveats: the Order-2 pure-null and dense-leakage "
+        "panels reuse the simulation seeds on which an earlier miscalibration was found and fixed, so the fresh-seed rows (new, disjoint "
+        "seeds) are the clean check; the 'capped' leakage rows are a comparison variant, not an oracle (they do not reproduce the capped "
+        "test's failure on real data)."
     )),
 ]
 

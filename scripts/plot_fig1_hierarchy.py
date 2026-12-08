@@ -46,14 +46,14 @@ def ladder(design):
     b = block(design)
     v06 = b["v06_vs_O1"]["dLL"]
     rows = [
-        ("O1 (codons at E/P/A)", 0.0, None, "struct"),
+        ("O1 (codons, all 7 positions)", 0.0, None, "struct"),
         ("+ Dense21 (all AA pairs)", b["Dense21_vs_O1"]["dLL"], b["Dense21_vs_O1"]["ci95"], "struct"),
         ("+ Dense21 + AdjSyn", v06 - b["v06_vs_Dense21_AdjSyn"]["dLL"], None, "struct"),
         ("v0.5 Full", v06 - b["v06_vs_v05_Full"]["dLL"], None, "struct"),
         ("+ Dense21 + TriEPA15 (1 triad)", b["Dense21_vs_O1"]["dLL"] + b["DenseTriEPA15_vs_Dense21"]["dLL"], None, "struct"),
         ("v0.6 Primary (+ Tri2_min1)", v06, b["v06_vs_O1"]["ci95"], "primary"),
         ("v0.6 + Harm128 (secondary)", v06 + b["Harm128Tri2_vs_Tri2"]["dLL"], None, "struct2"),
-        ("GBDT (frozen, 19 rounds)", b["GBDT_vs_O1"]["dLL"], b["GBDT_vs_O1"]["ci95"], "nonlin"),
+        ("GBDT (frozen, 19 rounds)", b["GBDT_vs_O1"]["dLL"], b["GBDT_vs_O1"]["ci95"], "gbdt"),
         ("MLP 1-seed", v06 - b["v06_vs_MLP_1seed"]["dLL"], None, "nonlin"),
         ("MLP 3-seed ensemble", b["MLP_3seed_vs_O1"]["dLL"], b["MLP_3seed_vs_O1"]["ci95"], "nonlin"),
     ]
@@ -89,14 +89,15 @@ paras = [
         "'Pooled' uses all replicates; 'B1→B2' and 'B2→B1' train on one biological batch and test on the other (a harder, cross-batch test)."
     )),
     ("a", (
-        "The additive model is built in layers. O1 learns one weight per codon at the E, P and A sites. Dense21 adds a weight for every "
-        "amino-acid pair among the 7 nascent-chain positions −6…0 (7 choose 2 = 21 position pairs). Tri2_min1 (the new Order-3 block) adds "
+        "The additive model is built in layers, all on the same 7-codon window −6…0 (A site = 0, P = −1, E = −2, exit tunnel = −3…−6). "
+        "O1 learns one weight per codon at each of the 7 positions (a sense-codon indicator per position, rare codons dropped). Dense21 adds a weight for every "
+        "amino-acid pair among those 7 positions (7 choose 2 = 21 position pairs). Tri2_min1 (the new Order-3 block) adds "
         "a weight for each amino-acid triplet at two overlapping windows: the E-P-A triad (−2,−1,0) and the exit-tunnel triad (−3,−2,−1). "
         "The comparator TriEPA15 uses only the E-P-A triad with a stricter cell-count threshold. Ridge penalties (λ) are frozen values from the artifact."
     )),
     ("b", (
-        "How much each model beats plain O1 (0 = O1); bar colour = evaluation design, label colour = model family (teal = structured, "
-        "purple = v0.6, orange = nonlinear/neural). Every rung of the structured ladder adds held-out signal, and v0.6 Primary "
+        "How much each model beats plain O1 (0 = O1); bar colour = evaluation design, label colour = model family (black = structured, "
+        "purple = v0.6, grey = gated GBDT, orange band = ungated neural-network benchmarks). Every rung of the structured ladder adds held-out signal, and v0.6 Primary "
         f"tops every structured model and GBDT ({fmt(pf['v06_vs_O1']['dLL'])} nats Pooled). Honest exception: the 3-seed neural-network "
         f"ensemble (orange) is higher still in the Pooled design ({fmt(pf['MLP_3seed_vs_O1']['dLL'])}). Error bars = 95% paralog-family "
         "bootstrap CIs (2,000 resamples) and exist only for contrasts measured directly against O1; bars without error bars are exact "
@@ -110,7 +111,7 @@ paras = [
         f"ensemble Pooled ({fmt(pf['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(pf['v06_vs_MLP_3seed']['ci95'])}; homology-purged "
         f"{fmt(paf['v06_vs_MLP_3seed']['dLL'])}) but is statistically indistinguishable from it across batches "
         f"({fmt(p12['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p12['v06_vs_MLP_3seed']['ci95'])}; "
-        f"{fmt(p21['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p21['v06_vs_MLP_3seed']['ci95'])}); the MLP 1-seed win is against a single seed only. "
+        f"{fmt(p21['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p21['v06_vs_MLP_3seed']['ci95'])}); the positive v0.6 − MLP 1-seed margins are against one seed only and are not a claim that v0.6 beats the neural model. "
         "Grey band = a small secondary ablation (Harm128 biophysical harmonics added on top of Tri2). Filled markers = paralog-purged primary "
         "set with CI; black ticks = stricter amino-acid 7-mer homology-purged set (point estimate). † marks the one gate judged on the point "
         "estimate rather than the CI lower bound (its CI is nonetheless above zero)."
@@ -159,8 +160,8 @@ def dots(y, ps, col, filled=True):
 
 # O1
 y = rows_y["O1"]
-dots(y, [-2, -1, 0], S.SLATE)
-row_label(y, "O1", f"codon × site, λ={HP['o1_ridge']:g}", S.SLATE)
+dots(y, pos, S.SLATE)
+row_label(y, "O1", f"codon × position, λ={HP['o1_ridge']:g}", S.SLATE)
 # Dense21: all 21 pair arcs
 y = rows_y["Dense21"]
 dots(y - 0.25, pos, S.TEAL)
@@ -207,7 +208,7 @@ names = [r[0] for r in L["pooled"]]
 kinds = [r[3] for r in L["pooled"]]
 n = len(names)
 bh = 0.26
-fam_col = {"struct": S.TEAL, "struct2": S.MID_PURPLE, "primary": S.PURPLE, "nonlin": S.ORANGE}
+fam_col = {"struct": S.TEAL, "struct2": S.MID_PURPLE, "primary": S.PURPLE, "gbdt": S.DARK_GREY, "nonlin": S.ORANGE}
 for k, d in enumerate(S.DESIGNS):
     for i, (nm, val, ci, kind) in enumerate(L[d]):
         yy = i + (k - 1) * bh
@@ -242,7 +243,7 @@ for i, (nm, val, ci, kind) in enumerate(L["pooled"]):
         continue
     xe = ci[1] if ci else val
     axb.text(xe + 110, i - bh, f"{val:,.0f}", va="center", ha="left", fontsize=S.SMALL_FS - 0.3,
-             color=S.PURPLE if kind == "primary" else S.DARK_GREY, fontweight="bold" if kind in ("primary", "nonlin") else None)
+             color=S.PURPLE if kind == "primary" else S.DARK_GREY, fontweight="bold" if kind in ("primary", "gbdt", "nonlin") else None)
 handles = [mpatches.Patch(color=S.DESIGN_COLOR[d], label=S.DESIGN_LABEL[d]) for d in S.DESIGNS]
 axb.legend(handles=handles, loc="upper right", bbox_to_anchor=(1.0, 1.005), ncol=3, frameon=False,
            handlelength=0.9, handletextpad=0.3, columnspacing=0.8, borderpad=0.2, fontsize=S.SMALL_FS)
