@@ -16,15 +16,15 @@
   - Seed reference papers gathered ([`manuscript/references_seed.md`](references_seed.md)).
   - First-draft narrative outline completed ([`manuscript/outline.md`](outline.md)).
   - Abstract figure purposes/messages written ([`manuscript/FIGURE_SPEC.md`](FIGURE_SPEC.md), Section 1 only — zero chart-type prescriptions).
-- [ ] **M2 — Visual Exploration, Figures & Legends (Claude Opus)**
-  - Opus explores, constructs, and visually audits figures (`figures/`).
+- [x] **M2 — Visual Exploration, Figures & Legends (Claude Opus)**
+  - Opus explores, constructs, and visually audits figures (`figures/`, `f1e3abf`).
   - Rich, slightly for-dummies legend rendered directly below each image in axis-label font size.
-  - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
-- [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
-  - Complete draft (`manuscript/draft.md` or `.tex`) explicitly referencing the constructed figures and verified result artifacts (zero hard-coded stale numbers).
-- [ ] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
-  - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, and whether the biological/methodological optimization target & real-world payoff truly land (`manuscript/review_m4_neon.md`).
-  - Substantive structural fixes integrated.
+  - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2). *(M5 minor item: align Fig. 1a `O1` label/legend to 7 positions `-6..0` matching `build_sparse_o1_csr`.)*
+- [x] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
+  - Complete draft ([`manuscript/draft.md`](draft.md)) explicitly referencing Figures 1–5 and verified result artifacts (zero hard-coded stale numbers).
+- [x] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
+  - Fresh, clean-context Neon subagent reviewed `manuscript/draft.md` for big-picture scientific sense, logical coherence, and real-world payoff ([`manuscript/review_m4_neon.md`](review_m4_neon.md)).
+  - Substantive structural and parity fixes integrated into `manuscript/draft.md`.
 - [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
   - Fable/Opus audits sense, meaning, rigor, and visual alignment; fixes/refines images; proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
   - **Neon Salt-Grain & Scope Filter:** Every steer triaged for fussiness/scope creep first (`manuscript/m5_triage.md`) — substantive improvements adopted, low-value pedantry pushed back transparently or flagged to O.J.R.
