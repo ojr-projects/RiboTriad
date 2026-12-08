@@ -1,0 +1,44 @@
+# Mode C — Manuscript Creation & Release Checklist (`MANUSCRIPT_CHECKLIST.md`)
+
+> Governed by [`docs/MANUSCRIPT_PROTOCOL.md`](../docs/MANUSCRIPT_PROTOCOL.md) and [`AGENTS.md`](../AGENTS.md) §2.
+> - **Confirmatory Anchor:** `VAULT_RAW_COMMIT = 350e7b1088f67cc9f856004d3a1321ddc2f123bb` (`AUDIT 3 PASSED`; `30/30` primary gated claims PASS jointly on `primary_multi_mapping_purged` `1,264` ORFs and `sensitivity_aa7mer_homology_purged` `1,234` ORFs; `3/3` secondary `Harm128Tri2_vs_Tri2` PASS; `33/33` L-BFGS `success = True`).
+> - **Target Format & Venue Compatibility:** ~4,500–5,500 words, 4 focused main figures (with M2 discretion to split Fig. 4 into Figs. 4–5 if cleaner), compatible with zero-APC **bioRxiv → *PCI Genomics* → *Peer Community Journal***, zero-fee subscription-track ***Biostatistics*** / ***Journal of Computational Biology*** / ***Genomics***, and ***Bioinformatics*** (if institutional Read & Publish or fee waiver applies).
+> - **Narrative & Claim Guardrails (`T05-S27`, `T05-S30`, `T05-S31`, `T05-S33`–`T05-S35`):**
+>   - Methods-only procedural AI-hillclimbing & antagonistic-audit provenance (`WEFT` → Neon → Fable `AUDIT 1`–`3` → O.J.R.), pre-empting "AI slop / Goodharting / sandbagging / p-hacking" concerns while keeping Abstract, Intro, Results, core math Methods, and Discussion reading as a standard computational biology paper.
+>   - Describe `v0.6_Primary` (`O1 + Dense21 + Tri2_min1`) as an **interpretable additive decomposition**, never `"mechanistic"`.
+>   - Confirmed scope strictly yeast `GSE89704` (`eIF5Ad` vs `WT`); Order-3 confirmed unqualified; Order-2 qualified; `MLP_3seed` pooled gap (`-500.97` prim / `-473.89` AA7) and cross-batch parity (`+118.56`, `+52.61`) plus `T05-S23` `VAL_DEV` demotion disclosed transparently.
+
+---
+
+## Stage Tracker (`M1`–`M7`)
+
+- [x] **M1 — Literature Seed, Narrative Outline & Abstract Figure Briefs (Gemini Neon)**
+  - Seed reference papers gathered ([`manuscript/references_seed.md`](references_seed.md)).
+  - First-draft narrative outline completed ([`manuscript/outline.md`](outline.md)).
+  - Abstract figure purposes/messages written ([`manuscript/FIGURE_SPEC.md`](FIGURE_SPEC.md), Section 1 only — zero chart-type prescriptions).
+- [ ] **M2 — Visual Exploration, Figures & Legends (Claude Opus)**
+  - Opus explores, constructs, and visually audits figures (`figures/`).
+  - Rich, slightly for-dummies legend rendered directly below each image in axis-label font size.
+  - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
+- [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
+  - Complete draft (`manuscript/draft.md` or `.tex`) explicitly referencing the constructed figures and verified result artifacts (zero hard-coded stale numbers).
+- [ ] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
+  - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, and whether the biological/methodological optimization target & real-world payoff truly land (`manuscript/review_m4_neon.md`).
+  - Substantive structural fixes integrated.
+- [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
+  - Fable/Opus audits sense, meaning, rigor, and visual alignment; fixes/refines images; proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
+  - **Neon Salt-Grain & Scope Filter:** Every steer triaged for fussiness/scope creep first (`manuscript/m5_triage.md`) — substantive improvements adopted, low-value pedantry pushed back transparently or flagged to O.J.R.
+  - Converged draft + finalized figures locked.
+- [ ] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
+  - Independent Opus reference-check report (`manuscript/refcheck_opus.md`).
+  - Independent Neon reference-check report (`manuscript/refcheck_neon.md`).
+  - **Paywall Triage List for O.J.R.:**
+    - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `<TBD at M6>`
+    - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `<TBD at M6>`
+- [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
+  - Final package assembled:
+    - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)
+    - [ ] Final Manuscript (`PDF` + source) + concise audit/process transparency summary
+    - [ ] Tool / Data / Database Packaging (`RiboTriad` installable package / reproducibility scripts)
+    - [ ] Resource Website (`N/A — skipped by default per MANUSCRIPT_PROTOCOL.md §3`)
+  - O.J.R. completes full read & approval → Zenodo DOI minted → Assets released.
