@@ -25,16 +25,16 @@
 - [x] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
   - Fresh, clean-context Neon subagent reviewed `manuscript/draft.md` for big-picture scientific sense, logical coherence, and real-world payoff ([`manuscript/review_m4_neon.md`](review_m4_neon.md)).
   - Substantive structural and parity fixes integrated into `manuscript/draft.md`.
-- [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
-  - Fable/Opus audits sense, meaning, rigor, and visual alignment; fixes/refines images; proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
-  - **Neon Salt-Grain & Scope Filter:** Every steer triaged for fussiness/scope creep first (`manuscript/m5_triage.md`) — substantive improvements adopted, low-value pedantry pushed back transparently or flagged to O.J.R.
-  - Converged draft + finalized figures locked.
+- [x] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
+  - Fable/Opus audited sense, meaning, rigor, and visual alignment ([`manuscript/review_m5_opus.md`](review_m5_opus.md), `ab54c2a`), updating Fig. 1a/1b/1c and Fig. 5b.
+  - **Neon Salt-Grain & Scope Filter:** Triaged all 14 steers ([`manuscript/m5_triage.md`](m5_triage.md)) — 13 adopted in full, `M5-12` (AI-use statement) adopted provisionally for O.J.R. sign-off at M7.
+  - Converged draft (`manuscript/draft.md`) + finalized figures (`figures/fig1..fig5`) aligned.
 - [ ] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
-  - Independent Opus reference-check report (`manuscript/refcheck_opus.md`).
-  - Independent Neon reference-check report (`manuscript/refcheck_neon.md`).
+  - [ ] Independent Opus reference-check report (`manuscript/refcheck_opus.md`).
+  - [x] Independent Neon reference-check report ([`manuscript/refcheck_neon.md`](refcheck_neon.md)) — fixed Ref 6 DOI (`10.1016/j.cell.2016.05.070`), Ref 18 published title, and all 21 vol/issue/pages in `draft.md`.
   - **Paywall Triage List for O.J.R.:**
-    - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `<TBD at M6>`
-    - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `<TBD at M6>`
+    - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `NONE (0/21 on Neon check; awaiting Opus check)`
+    - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `Cameron et al. (2008); Ledoit & Wolf (2004); MacKinnon & White (1985)` *(awaiting Opus check)*
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)
