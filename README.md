@@ -39,6 +39,8 @@ RiboTriad/
 └── scratch/data/               # Untracked local tarballs & reference genomes
 ```
 
+> **Path Note for New Scripts:** Frozen archival `scripts/ribo_v01_gateB_yeast_dev.py` stays untouched for SHA256 immutability and still references the legacy `weft-hillclimb` path `SCRIPT_DIR.parents[2] / "scratch" / "05_weft_ribo"`. New `RiboTriad` Mode C plotting or packaging scripts should read frozen `results/*.json` directly or `scratch/data/` when accessing raw tarballs/genomes.
+
 ---
 
 ## Verify Frozen Integrity
