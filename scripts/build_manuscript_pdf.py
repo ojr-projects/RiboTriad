@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Compile manuscript/draft.md + figures/fig1..fig5 into manuscript/RiboTriad_manuscript.pdf.
+"""Compile manuscript/draft.md + figures/fig1..fig5 + figures/edfig1_governance into
+manuscript/RiboTriad_manuscript.pdf.
 
 Mode C, Stage M6.5 (docs/MANUSCRIPT_PROTOCOL.md). Deterministic: same inputs
 -> byte-identical PDF (document date is unset; no timestamps are embedded).
@@ -14,7 +15,14 @@ Pipeline
        - lists directly under a paragraph line are honoured (GitHub-style);
        - each figure is inserted as a full-width float right after the
          paragraph that first cites it ("Fig. N"), captioned with its entry
-         from "Figure Captions & Supplementary Pointers".
+         from "Figure Captions & Supplementary Pointers";
+       - the "Table N. ..." paragraph under each main table becomes that
+         table's caption (number checked against reading order);
+       - Extended Data Fig. 1 (figures/edfig1_governance) is set on its own
+         page in an "Extended Data" section, and the Supplementary Tables
+         start on fresh landscape pages at the end.
+  2b. Typst post-processing of pandoc tables: content-sized columns and
+      booktabs-style top / header / bottom rules (styling in the template).
   3. pandoc (markdown -> typst body), then typst compiles
      scripts/manuscript_template.typ with the vector figure PDFs embedded.
 
@@ -47,6 +55,12 @@ FIGS = {
 # Only Fig. 1 (180 x 268 mm natively) is height-limited: it is scaled to ~94 %,
 # which keeps its baked-in 7 pt legend at ~6.6 pt.
 MAX_FIG_H_MM = 251.0
+ED_FIG = "edfig1_governance"
+ED_CAPTION = ("Development and audit chronology of RiboTriad, read left to right. Procedural context for "
+              "Methods 3.1, not a result: the six read-only audit passes with every numbered steer, the "
+              "exploratory arms that were dropped, withdrawn or demoted, the SHA256-locked pre-registrations, "
+              "and the single looks at the validation holdout and the final test set. All counts are parsed "
+              "from the committed audit log; the legend inside the figure explains every mark.")
 TEXT_W_MM = 174.0
 
 ZW = "​"
@@ -101,6 +115,56 @@ def figure_block(n: int, caption_typ: str) -> str:
             "```\n")
 
 
+RAW_TYP = "\n```{{=typst}}\n{}\n```\n"
+
+
+def ed_block() -> str:
+    pdf = ROOT / "figures" / f"{ED_FIG}.pdf"
+    w_mm, h_mm = pdf_size_mm(pdf)
+    width = min(TEXT_W_MM, w_mm * MAX_FIG_H_MM / h_mm)
+    return RAW_TYP.format(
+        f"#figure(image(\"/figures/{ED_FIG}.pdf\", width: {width:.1f}mm), kind: \"edfig\",\n"
+        f"  supplement: [Extended Data Fig.], caption: [{ED_CAPTION}]) <edfig1>")
+
+
+def table_captions(body: str) -> str:
+    """'Table N. text' paragraph under a main table -> pandoc caption ': text' on the
+    first table of that group (Table 2 is two stacked pipe tables, Parts A and B)."""
+    paras = body.split("\n\n")
+    seen = []
+    for i in range(len(paras) - 1, -1, -1):
+        m = re.match(r"Table (\d+)\. (.+)$", paras[i].strip(), re.S)
+        if not m or not paras[i - 1].lstrip().startswith("|"):
+            continue
+        first = i - 1
+        while first - 1 >= 0 and paras[first - 1].lstrip().startswith("|"):
+            first -= 1
+        seen.append(int(m.group(1)))
+        del paras[i]
+        paras.insert(first + 1, ": " + m.group(2))
+    seen.reverse()
+    assert seen and seen == list(range(1, len(seen) + 1)), f"main table captions out of order: {seen}"
+    return "\n\n".join(paras)
+
+
+def style_tables(typ: str) -> str:
+    """Content-sized columns and top / header / bottom rules for every pandoc table."""
+    n = 0
+
+    def cols(m: re.Match) -> str:
+        k = len([c for c in m.group(1).split(",") if c.strip()])
+        return f"columns: {k},"
+
+    typ, n = re.subn(r"columns: \(([^)]*)\),", cols, typ)
+    typ = re.sub(r"align: \((?:auto,)+\),", "align: left,", typ)
+    typ = typ.replace("align(center)[#table(", "align(left)[#table(")
+    typ = typ.replace("    table.header(", "    table.hline(stroke: 0.8pt),\n    table.header(")
+    typ = typ.replace("    table.hline(),", "    table.hline(stroke: 0.4pt),")
+    typ = re.sub(r"(\],\n)(  \)\])", r"\1    table.hline(stroke: 0.8pt),\n\2", typ)
+    assert typ.count("table.hline(stroke: 0.8pt)") == 2 * n, "table rule insertion mismatch"
+    return typ
+
+
 def build() -> None:
     md = DRAFT.read_text(encoding="utf-8")
 
@@ -135,8 +199,17 @@ def build() -> None:
     for n in sorted(FIGS, key=lambda k: -placed[k]):
         paras.insert(placed[n] + 1, figure_block(n, cap_typ[n]))
     body = "\n\n".join(paras)
+    body = table_captions(body)
 
-    body_typ = pandoc_to_typst(fix_code_spans(body))
+    # ---- Extended Data page, then Supplementary Tables on a fresh page -----
+    sup = "\n## Supplementary Tables\n"
+    assert body.count(sup) == 1
+    brk = RAW_TYP.format("#pagebreak(weak: true)")
+    # the wide six-column supplementary tables are set landscape (one row per line)
+    land = RAW_TYP.format("#set page(flipped: true)")
+    body = body.replace(sup, brk + "\n## Extended Data\n" + ed_block() + land + sup)
+
+    body_typ = style_tables(pandoc_to_typst(fix_code_spans(body)))
     title_typ = pandoc_to_typst(fix_code_spans(title_md))
     meta_typ = pandoc_to_typst(fix_code_spans(meta_md))
     title_plain = re.sub(r"[`*]", "", title_md).replace('"', "'")

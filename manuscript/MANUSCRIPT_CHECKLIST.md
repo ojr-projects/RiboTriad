@@ -41,6 +41,20 @@
   - [x] Every page visually audited at 80 dpi plus a 150 dpi check of Fig. 1's legend. No clipped or overflowing figures, legends, equations or lines. Fig. 1 (180 × 268 mm natively) is scaled to 94 % to fit the 264 mm text block with its caption, leaving its baked-in legend at about 6.6 pt (crisp vector). Figs 2–5 are at 174 mm width. The `ΔLL` math spacing and list rendering were fixed during the audit.
   - [x] Folded the last M6 residue: the §2.5 heading "Homology-Purge Invariance" is now "Homology-Purge Stability", matching R-5/M5-06.
   - [x] `verify_ribotriad_integrity.py`: 142/142 PASS.
+  - [x] **Re-render after the §2.2 overhaul (`c799fcf`), Claude Opus, 2026-12-08:**
+    - Figs 1–5 were regenerated from `scripts/build_all_figures.py` and audited at 300 dpi. Two collisions from the changed label widths were fixed. In Fig. 1a, the formula rule no longer strikes through the "RiboTriad = …" line. In Fig. 3b, the null-key box moved beside the double-triad tier, so it no longer hides the 0.486 and 0.484 value labels.
+    - Extended Data Fig. 1 (`figures/edfig1_governance.pdf` + `.png`, `scripts/plot_edfig1_governance.py`, protocol §1.4) was built and added to `build_all_figures.py`.
+      - Every count in it is parsed with asserts from `docs/audit/AUDIT_LOG_TRACK05_ARCHIVE.md`: 6 passes; 35 steers, of which 15 are BLOCKING and 3 partly waived; validation gates 32/32; final test 30/30 + 3/3.
+      - The steer-kind colours are our own grouping, and the legend says so.
+    - PDF build:
+      - Main Tables 1–2 are captioned above the table, with the number checked against reading order. Table 2's Parts A and B now share one caption.
+      - Tables use booktabs-style top, header and bottom rules, with 7.3 pt tabular lining figures and header rows that repeat across page breaks.
+      - Extended Data Fig. 1 has its own "Extended Data" page.
+      - Supplementary Tables S1–S4 are in a final section on landscape pages, so every row of the six-column CI tables fits on one line.
+      - Inline code spans (file paths) are now set in the body serif. Monospace remains only in the §3.6 hash-split listing and the commit hashes inside Extended Data Fig. 1.
+    - The PDF is A4, 16 pp, and two builds are byte-identical. Every page was visually audited.
+    - `verify_ribotriad_integrity.py`: 142/142 PASS.
+    - Open for Neon: `draft.md` never cites "Extended Data Fig. 1". Suggest a one-clause pointer in §3.1, e.g. "(Extended Data Fig. 1)" after "…one final-test audit)".
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)

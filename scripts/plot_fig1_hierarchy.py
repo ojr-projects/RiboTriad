@@ -194,7 +194,7 @@ axa.text(0.55, rows_y["Dense21"] - 0.1, "Order-2", ha="left", va="center", fonts
          fontweight="bold")
 axa.text(0.55, rows_y["O1"], "Order-1", ha="left", va="center", fontsize=S.SMALL_FS - 0.2, color=S.SLATE, fontweight="bold")
 # RiboTriad brace
-axa.annotate("", xy=(-0.15, -0.25), xytext=(-5.9, -0.25),
+axa.annotate("", xy=(0.75, -0.06), xytext=(-6.75, -0.06),
              arrowprops=dict(arrowstyle="-", color=S.PURPLE, lw=0.6))
 axa.text(-3.0, -0.27, "RiboTriad = Single-codon + All-pairs + Double-triad", ha="center", va="top", fontsize=S.SMALL_FS,
          color=S.PURPLE, fontweight="bold")

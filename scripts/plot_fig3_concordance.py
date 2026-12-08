@@ -139,7 +139,7 @@ S.panel_label(axb, "b", "Spearman ρ: real vs 4 nulls", x=-0.05, y=1.015)
 concord_panel(axb, *METRICS[1], show_y=False)
 hk = [Line2D([], [], marker=NULL_MARK[n], ls="none", color=S.INK, ms=3.6, label=S.NULL_LABEL[n]) for n in S.NULLS]
 hk.append(Line2D([], [], marker="o", ls="none", mfc="none", mec=S.ORANGE, ms=8, mew=1.2, label="below max null"))
-axb.legend(handles=hk, loc="center right", bbox_to_anchor=(1.0, 0.50), frameon=True, framealpha=0.95, edgecolor=S.LIGHT_GREY, fontsize=S.SMALL_FS - 0.2,
+axb.legend(handles=hk, loc="center left", bbox_to_anchor=(0.655, 0.50), frameon=True, framealpha=0.95, edgecolor=S.LIGHT_GREY, fontsize=S.SMALL_FS - 0.2,
            title="in-run nulls", title_fontsize=S.SMALL_FS - 0.2, handlelength=1.0, borderpad=0.4, labelspacing=0.3)
 
 # ============================ panel c: margin heatmap =======================

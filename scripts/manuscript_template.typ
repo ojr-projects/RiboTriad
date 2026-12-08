@@ -45,8 +45,9 @@
   block(above: 1.0em, below: 0.5em, sticky: true, it.body)
 }
 
-// code: inline identifiers in a compact mono, block code in a tinted box
-#show raw.where(block: false): it => text(font: mono, size: 0.82em, fill: rgb("#30343b"), it)
+// code: inline spans (file paths, identifiers) stay in the body serif so the
+// prose keeps one typeface; only the single block listing is monospace.
+#show raw.where(block: false): it => text(font: serif, size: 1.25em, it.text)  // undo the default 0.8em raw size
 #show raw.where(block: true): it => block(
   width: 100%, fill: rgb("#f4f4f6"), inset: (x: 7pt, y: 6pt), radius: 2pt,
   text(font: mono, size: 7.6pt, it),
@@ -62,6 +63,20 @@
   [*#it.supplement #context it.counter.display(it.numbering).* #it.body]
 }
 #set figure(gap: 0.55em)
+
+// tables: booktabs-style rules (inserted by the build script), small tabular
+// lining figures, header repeated on page breaks, captions above.
+#show figure.where(kind: table): set figure.caption(position: top)
+#show figure.where(kind: table): set block(breakable: true)
+#show figure.where(kind: table): set align(left)
+#show figure.where(kind: table): set block(above: 1.1em, below: 1.2em)
+#set table(stroke: none, inset: (x: 3.2pt, y: 2.6pt))
+#show table: set text(size: 7.3pt, number-type: "lining", number-width: "tabular")
+#show table: set par(justify: false, leading: 0.42em)
+#show table.cell.where(y: 0): set text(weight: "bold")
+
+// extended data figures: own counter, top of their own page
+#show figure.where(kind: "edfig"): set block(breakable: false)
 
 // ---------------------------------------------------------------- title block
 #block(width: 100%, below: 1.1em)[

@@ -15,6 +15,7 @@ SCRIPTS = [
     "plot_fig3_concordance.py",
     "plot_fig4_replication.py",
     "plot_fig5_synthetic_calibration.py",
+    "plot_edfig1_governance.py",
 ]
 
 if __name__ == "__main__":
