@@ -38,7 +38,8 @@ All plotting and manuscript preparation follow [`docs/MANUSCRIPT_PROTOCOL.md`](d
   4. **M4 (Independent Neon Subagent):** Audit big-picture scientific sense, logical arc, and payoff (`review_m4_neon.md`).
   5. **M5 (Fable/Opus ↔ Neon Back-and-Forth):** Iterative sense/rigor/visual refinement (`review_m5_opus.md`), triaged via **Salt-Grain Rule (`m5_triage.md`)**.
   6. **M6 (Dual Independent Reference Check):** Independent Opus + Independent Neon verify all citations (`refcheck_opus.md`, `refcheck_neon.md`) with paywall triage.
-  7. **M7 (O.J.R. Deep Read & Release):** Deliver figures + manuscript + installable `RiboTriad` package (**NO interactive website by default**). Mint Zenodo DOI on O.J.R.'s approval.
+  7. **M6.5 (Opus Single-PDF Typesetting & Visual Audit):** Opus compiles converged text + embedded figures + math into one single PDF (`manuscript/RiboTriad_manuscript.pdf`) and visually audits every rendered page.
+  8. **M7 (O.J.R. Deep Read & Release):** Deliver figures + single manuscript PDF + installable `RiboTriad` package (**NO interactive website by default**). Mint Zenodo DOI on O.J.R.'s approval.
 
 ---
 

@@ -31,11 +31,14 @@
   - Converged draft (`manuscript/draft.md`) + finalized figures (`figures/fig1..fig5`) aligned.
 - [x] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
   - [x] Independent Opus reference-check report ([`manuscript/refcheck_opus.md`](refcheck_opus.md)) — 21/21 DOIs + metadata verified from scratch against Crossref; `GSE89704` ↔ Schuller et al. 2017 (PMID 28392174) verified in GEO; Neon's Ref 6 / Ref 18 fixes confirmed. Reconciled with Neon: 1 disagreement (Ref 7 eIF5A history), 0 escalations.
-  - **Residual `[WORDING]` items for Neon to fold in at M7 assembly (non-blocking):** R-1 eIF5A "originally identified as an initiation factor" (§1); R-2 do not attribute the `(-3,-2,-1)` exit-tunnel extension to Schuller/Pelechano (§4); R-3 state `HS` = high-salt-wash libraries and auxin-induced depletion (`yCW33` vs `yCW30`) in §3.1; R-4 optional Clopper–Pearson / L-BFGS / software citations; R-5 Fig. 4 caption "invariance" → "stability" (M5 residue).
+  - **Residual `[WORDING]` items folded into `manuscript/draft.md`:** R-1 (`eIF5A` initiation-factor history, §1), R-2 (not attributing `(-3,-2,-1)` exit-tunnel extension to prior work, §4), R-3 (`HS` high-salt-wash + auxin-depletion `yCW33`/`yCW30` provenance, §3.1), R-4 (grouped `Ingolia et al., 2009` placement, §1; `Walsh et al.` `et al.` formatting, Ref 19), R-5 (Fig. 4 caption `"stability"`).
   - [x] Independent Neon reference-check report ([`manuscript/refcheck_neon.md`](refcheck_neon.md)) — fixed Ref 6 DOI (`10.1016/j.cell.2016.05.070`), Ref 18 published title, and all 21 vol/issue/pages in `draft.md`.
   - **Paywall Triage List for O.J.R.:**
     - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `NONE (0/21 on both Neon and Opus checks)`
     - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `Cameron et al. (2008); Ledoit & Wolf (2004); MacKinnon & White (1985)` *(agreed by both checks)*
+- [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)**
+  - Deterministic build script (`scripts/build_manuscript_pdf.py` or `.typ`/`.tex`) compiles `manuscript/draft.md` + embedded `figures/fig1..fig5` + math/references into a single publication-ready PDF (`manuscript/RiboTriad_manuscript.pdf`).
+  - Claude Opus visually audits every rendered page of `RiboTriad_manuscript.pdf` (zero clipped figures/legends, legible equations, clean page breaks).
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)

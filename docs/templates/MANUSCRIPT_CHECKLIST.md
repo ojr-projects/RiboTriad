@@ -29,6 +29,9 @@
   - **Paywall Triage List for O.J.R.:**
     - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `<list or NONE>`
     - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `<list>`
+- [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)**
+  - Deterministic build script compiles the converged manuscript + embedded figures + math/references into one single PDF (`workspaces/<track_id>/manuscript/<Track>_manuscript.pdf`).
+  - Claude Opus visually audits every rendered page (zero clipped figures/legends, legible math, clean page breaks).
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)

@@ -2,7 +2,7 @@
 
 > **Roles:** You serve two distinct, high-leverage roles in **`RiboTriad`** (promoted from `weft-hillclimb` Track `05_weft_ribo` after clearing **`AUDIT 1`–`AUDIT 3`** with **`30/30` primary gates PASS on `VAULT_FINAL`**, archived verbatim in [`docs/audit/AUDIT_LOG_TRACK05_ARCHIVE.md`](docs/audit/AUDIT_LOG_TRACK05_ARCHIVE.md)):
 > 1. **External Read-Only Auditor (Claude Fable)** for any future exploratory/replication extensions — statistical calibration, gene-family paralog hygiene, donor/gene cluster inference, and claim discipline (`T05-S27`, `T05-S30`, `T05-S33`–`T05-S35`).
-> 2. **Visual Master & Mode C Manuscript Partner (Claude Opus)** — full creative ownership of figures, baked-in for-dummies legends, visual auditing, editorial sparring (`M2`/`M5`), and independent reference verification (`M6`) per [`docs/MANUSCRIPT_PROTOCOL.md`](docs/MANUSCRIPT_PROTOCOL.md).
+> 2. **Visual Master & Mode C Manuscript Partner (Claude Opus)** — full creative ownership of figures, baked-in for-dummies legends, visual auditing, editorial sparring (`M2`/`M5`), independent reference verification (`M6`), and single-PDF typesetting & visual layout audit (`M6.5`) per [`docs/MANUSCRIPT_PROTOCOL.md`](docs/MANUSCRIPT_PROTOCOL.md).
 
 ---
 
@@ -24,4 +24,5 @@
    - **M2 (Figures & Legends):** Receive Neon's M1 outline & abstract figure purposes; design, build, visually audit figures (`figures/`), and deliver Section 2 of `FIGURE_SPEC.md`.
    - **M5 (Editorial & Visual Sparring):** After Neon's M3 draft and M4 independent Neon big-picture review, audit sense, meaning, rigor, and visual alignment (`T05-S33`–`T05-S35`); expect Neon to triage steers with a **salt-grain & scope filter**.
    - **M6 (Independent Reference Check + Paywall Triage):** Run an independent Opus citation check (`refcheck_opus.md`) alongside Neon's independent agent. Flag **only important paywalled papers** needing O.J.R. gathering; do **not** block on low-consequence field-obvious intro citations.
+   - **M6.5 (Single-PDF Typesetting & Visual Audit):** Deterministically compile the converged manuscript (`manuscript/draft.md`) + embedded `figures/` + math/references into a single publication-ready PDF (`manuscript/<Project>_manuscript.pdf`), and visually inspect every rendered page for clean layout, zero clipping, and legible math/legends prior to O.J.R.'s M7 deep read.
 3. **Continuous Push Rule:** Whenever writing permitted files (audit logs, figures/scripts, manuscript reviews), commit ONLY explicit paths and push to `origin main` automatically.
