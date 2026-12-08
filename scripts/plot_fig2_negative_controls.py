@@ -15,7 +15,7 @@ import ribotriad_figstyle as S
 S.setup_rc()
 V = S.load("v06_vault_final_confirmatory.json")
 CONTROLS = ["WT1_vs_WT2", "d1_vs_d2", "Swapped_d1WT2_vs_WT1d2"]
-CTRL_LABEL = {"WT1_vs_WT2": "WT1 vs\nWT2", "d1_vs_d2": "d1 vs\nd2", "Swapped_d1WT2_vs_WT1d2": "Swapped"}
+CTRL_LABEL = {"WT1_vs_WT2": "WT1 vs\nWT2", "d1_vs_d2": "eIF5Ad1 vs\neIF5Ad2", "Swapped_d1WT2_vs_WT1d2": "Swapped\nbatch"}
 CTRL_COLOR = {"WT1_vs_WT2": "#6b6b6b", "d1_vs_d2": "#6b6b6b", "Swapped_d1WT2_vs_WT1d2": "#6b6b6b"}
 
 
@@ -59,35 +59,35 @@ pct = lambda x, ref, nd=1: f"{100 * x / ref:.{nd}f}%"  # noqa: E731
 paras = [
     ("Idea", (
         "A negative control asks the model a question with no eIF5A biology in it. Instead of 'depleted vs wild type' we train and score "
-        "on 'replicate 1 vs replicate 2 of the same strain' (WT1 vs WT2; d1 vs d2) or on a deliberately scrambled pairing (Swapped = "
-        "d1+WT2 vs WT1+d2, which mixes treatment with batch). If a model block is learning real eIF5A-dependent signal, it should gain "
+        "on 'replicate 1 vs replicate 2 of the same strain' (WT1 vs WT2; eIF5Ad1 vs eIF5Ad2) or on a deliberately scrambled pairing (Swapped batch = "
+        "eIF5Ad1+WT2 vs WT1+eIF5Ad2, which mixes treatment with batch). If a model block is learning real eIF5A-dependent signal, it should gain "
         "nothing (≤ 0) on these controls; if it is learning sequencing quirks or batch drift, it will 'win' on them too. "
         "Coloured points = real treatment designs; grey points = controls; error bars = 95% paralog-family bootstrap CIs; "
-        "black ticks = aa7mer homology-purged set and open circles = unpurged full set (point estimates, each scored on its own ORF set: 1,234 and 1,356 ORFs vs 1,264 primary)."
+        "black ticks = 7-mer homology-purged set and open circles = unpurged set (point estimates, each scored on its own ORF set: 1,234 and 1,356 ORFs vs 1,264 paralog-purged)."
     )),
     ("a", (
-        f"Order-3 (Tri2) increment, v0.6 Primary − Dense21. Real designs gain {fmt(get('real', 'pooled', 'v06_vs_Dense21')['dLL'])} "
-        f"(Pooled), {fmt(get('real', 'B1_to_B2', 'v06_vs_Dense21')['dLL'])} and {fmt(get('real', 'B2_to_B1', 'v06_vs_Dense21')['dLL'])} nats; "
+        f"Order-3 (double-triad) increment, RiboTriad − all-pairs. Real designs gain {fmt(get('real', 'pooled', 'v06_vs_Dense21')['dLL'])} "
+        f"(pooled), {fmt(get('real', 'B1_to_B2', 'v06_vs_Dense21')['dLL'])} and {fmt(get('real', 'B2_to_B1', 'v06_vs_Dense21')['dLL'])} nats; "
         f"every control is strictly negative with its whole CI below zero (WT1 vs WT2 {fmt(w['v06_vs_Dense21']['dLL'])} "
-        f"{S.fmt_ci(w['v06_vs_Dense21']['ci95'])}; d1 vs d2 {fmt(d['v06_vs_Dense21']['dLL'])} {S.fmt_ci(d['v06_vs_Dense21']['ci95'])}; "
-        f"Swapped {fmt(sw['v06_vs_Dense21']['dLL'])} {S.fmt_ci(sw['v06_vs_Dense21']['ci95'])}). Order-3 adds no transferable artefact: "
+        f"{S.fmt_ci(w['v06_vs_Dense21']['ci95'])}; eIF5Ad1 vs eIF5Ad2 {fmt(d['v06_vs_Dense21']['dLL'])} {S.fmt_ci(d['v06_vs_Dense21']['ci95'])}; "
+        f"Swapped batch {fmt(sw['v06_vs_Dense21']['dLL'])} {S.fmt_ci(sw['v06_vs_Dense21']['ci95'])}). Order-3 adds no transferable artefact: "
         "it is treatment-specific, unqualified."
     )),
     ("b", (
-        f"Order-2 (Dense21) increment, Dense21 − O1. The real Pooled gain is large ({fmt(P1_D21)}), but unlike Order-3 it does not vanish on "
+        f"Order-2 (all-pairs) increment, all-pairs − single-codon. The real pooled gain is large ({fmt(P1_D21)}), but unlike Order-3 it does not vanish on "
         f"controls: WT1 vs WT2 is null ({fmt(w['Dense21_vs_O1']['dLL'])} {S.fmt_ci(w['Dense21_vs_O1']['ci95'])}, {pct(w['Dense21_vs_O1']['dLL'], P1_D21)} of real "
-        f"Pooled), yet d1 vs d2 keeps {fmt(d['Dense21_vs_O1']['dLL'])} {S.fmt_ci(d['Dense21_vs_O1']['ci95'])} ({pct(d['Dense21_vs_O1']['dLL'], P1_D21)}) "
-        f"and Swapped keeps {fmt(sw['Dense21_vs_O1']['dLL'])} {S.fmt_ci(sw['Dense21_vs_O1']['ci95'])} ({pct(sw['Dense21_vs_O1']['dLL'], P1_D21)}). "
+        f"pooled), yet eIF5Ad1 vs eIF5Ad2 keeps {fmt(d['Dense21_vs_O1']['dLL'])} {S.fmt_ci(d['Dense21_vs_O1']['ci95'])} ({pct(d['Dense21_vs_O1']['dLL'], P1_D21)}) "
+        f"and Swapped batch keeps {fmt(sw['Dense21_vs_O1']['dLL'])} {S.fmt_ci(sw['Dense21_vs_O1']['ci95'])} ({pct(sw['Dense21_vs_O1']['dLL'], P1_D21)}). "
         "Orange = control CI wholly above zero, i.e. some Order-2 structure transfers without the treatment, so Order-2 claims are qualified."
     )),
     ("c", (
-        "The pre-registered gates on the whole post-O1 model (v0.6 − O1), shown as % of the real Pooled gain "
+        "The pre-registered gates on the whole post-codon model (RiboTriad − single-codon), shown as % of the real pooled gain "
         f"({fmt(P1_O1)}). Grey zone = allowed. WT1 vs WT2 must not have a CI above zero ({fmt(w['v06_vs_O1']['dLL'])}: {s2_pass('WT1_vs_WT2').lower()}); "
-        f"d1 vs d2 must not have a positive CI or must stay < 10% ({fmt(d['v06_vs_O1']['dLL'])} {S.fmt_ci(d['v06_vs_O1']['ci95'])} "
-        f"= {pct(d['v06_vs_O1']['dLL'], P1_O1, 2)}: {s2_pass('d1_vs_d2').lower()}, via the < 10% clause); Swapped must stay < 25% ({fmt(sw['v06_vs_O1']['dLL'])} "
-        f"{S.fmt_ci(sw['v06_vs_O1']['ci95'])} = {pct(sw['v06_vs_O1']['dLL'], P1_O1, 2)}: {s2_pass('Swapped_d1WT2_vs_WT1d2').lower()}, but Swapped is a treatment-by-batch "
+        f"eIF5Ad1 vs eIF5Ad2 must not have a positive CI or must stay < 10% ({fmt(d['v06_vs_O1']['dLL'])} {S.fmt_ci(d['v06_vs_O1']['ci95'])} "
+        f"= {pct(d['v06_vs_O1']['dLL'], P1_O1, 2)}: {s2_pass('d1_vs_d2').lower()}, via the < 10% clause); Swapped batch must stay < 25% ({fmt(sw['v06_vs_O1']['dLL'])} "
+        f"{S.fmt_ci(sw['v06_vs_O1']['ci95'])} = {pct(sw['v06_vs_O1']['dLL'], P1_O1, 2)}: {s2_pass('Swapped_d1WT2_vs_WT1d2').lower()}, but Swapped batch is a treatment-by-batch "
         "interaction that can also carry real biological variance). The positive totals here come from Order-2 drift (b), not Order-3 (a). "
-        "Percent CIs divide the control CI by the fixed real Pooled point estimate."
+        "Percent CIs divide the control CI by the fixed real pooled point estimate."
     )),
 ]
 
@@ -134,7 +134,7 @@ def dot_panel(ax, metric, symlog=False):
 
 # ---------------- panel a: Order-3 ----------------
 axa = place(0.62, 1.95, 2.98, 2.65)
-S.panel_label(axa, "a", "Order-3 increment (v0.6 − Dense21)", x=-0.17, y=1.07)
+S.panel_label(axa, "a", "Order-3 increment (RiboTriad − all-pairs)", x=-0.17, y=1.07)
 dot_panel(axa, "v06_vs_Dense21")
 axa.set_ylabel("Held-out ΔLL (nats)")
 lo = min(get(k, c, "v06_vs_Dense21")["ci95"][0] for k, c in COLS)
@@ -146,7 +146,7 @@ axa.text(4.0, lo * 0.06, "all 3 controls < 0\n(CIs wholly negative)", ha="center
 
 # ---------------- panel b: Order-2 ----------------
 axb = place(4.12, 1.95, 2.90, 2.65)
-S.panel_label(axb, "b", "Order-2 increment (Dense21 − O1)", x=-0.20, y=1.07)
+S.panel_label(axb, "b", "Order-2 increment (all-pairs − single-codon)", x=-0.20, y=1.07)
 dot_panel(axb, "Dense21_vs_O1")
 hi = max(get(k, c, "Dense21_vs_O1")["ci95"][1] for k, c in COLS)
 lo = min(get(k, c, "Dense21_vs_O1")["ci95"][0] for k, c in COLS)
@@ -159,15 +159,15 @@ for c in CONTROLS:
                  color=S.ORANGE if v["ci95"][0] > 0 else S.DARK_GREY)
 
 # shared key for a/b
-hk = [Line2D([], [], marker="_", ls="none", color=S.INK, ms=6, mew=1.0, label="aa7mer-purged"),
-      Line2D([], [], marker="o", ls="none", mfc="white", mec=S.INK, ms=2.6, mew=0.6, label="full (unpurged)"),
+hk = [Line2D([], [], marker="_", ls="none", color=S.INK, ms=6, mew=1.0, label="7-mer purged"),
+      Line2D([], [], marker="o", ls="none", mfc="white", mec=S.INK, ms=2.6, mew=0.6, label="unpurged"),
       Line2D([], [], marker="o", ls="-", color=S.ORANGE, mfc=S.ORANGE, mec="white", ms=5, label="control CI > 0 (drift)")]
 axb.legend(handles=hk, loc="upper right", frameon=True, framealpha=0.95, edgecolor=S.LIGHT_GREY, fontsize=S.SMALL_FS,
            handlelength=1.4, borderpad=0.4)
 
 # ---------------- panel c: gates as % of P1 ----------------
 axc = place(1.05, 0.30, 4.05, 1.20)
-S.panel_label(axc, "c", "Pre-registered control gates on the full model (v0.6 − O1), % of real Pooled gain",
+S.panel_label(axc, "c", "Pre-registered control gates on full model (RiboTriad − single-codon), % of pooled gain",
               x=-0.17, y=1.06)
 S.clean(axc, "x")
 limits = {"WT1_vs_WT2": None, "d1_vs_d2": 10.0, "Swapped_d1WT2_vs_WT1d2": 25.0}
@@ -197,7 +197,7 @@ axc.set_yticklabels([CTRL_LABEL[c].replace("\n", " ") for c in CONTROLS])
 axc.set_ylim(2.55, -0.55)
 axc.tick_params(axis="y", length=0)
 axc.set_xlim(-10, 30)
-axc.set_xlabel("Control (v0.6 − O1) as % of real Pooled (v0.6 − O1)")
+axc.set_xlabel("Control (RiboTriad − single-codon) as % of real pooled gain")
 axc.xaxis.set_major_formatter(lambda v, _: f"{v:+.0f}%".replace("-", "−") if v else "0%")
 axc.axvline(0, color=S.INK, lw=0.6, zorder=1)
 

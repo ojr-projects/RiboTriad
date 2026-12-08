@@ -17,6 +17,7 @@
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
 - [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
   - Complete draft (`manuscript/draft.md` or `.tex`) explicitly referencing the constructed figures and verified result artifacts (zero hard-coded stale numbers).
+  - **Prose, Tables, Typography & Terminology (`docs/MANUSCRIPT_PROTOCOL.md` §2.2):** Linear Minimap2-style prose with explicit **Main Tables + Extended/Supplementary Tables** (never peppering exhaustive matrices into body paragraphs), single body typeface (zero backtick spam), zero bold-for-emphasis in body paragraphs, and plain scientific terminology (zero leaked `DEV`/`VAL_DEV`/`VAULT_FINAL`/code tokens in prose or main figures).
   - **Methods §X.1 Lead-In included:** concise procedural AI-hillclimbing + antagonistic Fable audit + anti-leakage framing cross-referencing `Extended Data Fig. 1` and pre-empting AI-slop / Goodharting / sandbagging pushback, cleanly separated so core Methods (§X.2+) read like a standard standalone paper.
 - [ ] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
   - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, biological/clinical/methodological payoff, and clean Methods §X.1 framing-vs-meat boundary (`manuscript/review_m4_neon.md`).

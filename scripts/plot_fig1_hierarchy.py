@@ -46,14 +46,14 @@ def ladder(design):
     b = block(design)
     v06 = b["v06_vs_O1"]["dLL"]
     rows = [
-        ("O1 (codons, all 7 positions)", 0.0, None, "struct"),
-        ("+ Dense21 (all AA pairs)", b["Dense21_vs_O1"]["dLL"], b["Dense21_vs_O1"]["ci95"], "struct"),
-        ("+ Dense21 + AdjSyn", v06 - b["v06_vs_Dense21_AdjSyn"]["dLL"], None, "struct"),
-        ("v0.5 Full", v06 - b["v06_vs_v05_Full"]["dLL"], None, "struct"),
-        ("+ Dense21 + TriEPA15 (1 triad)", b["Dense21_vs_O1"]["dLL"] + b["DenseTriEPA15_vs_Dense21"]["dLL"], None, "struct"),
-        ("v0.6 Primary (+ Tri2_min1)", v06, b["v06_vs_O1"]["ci95"], "primary"),
-        ("v0.6 + Harm128 (secondary)", v06 + b["Harm128Tri2_vs_Tri2"]["dLL"], None, "struct2"),
-        ("GBDT (frozen, 19 rounds)", b["GBDT_vs_O1"]["dLL"], b["GBDT_vs_O1"]["ci95"], "gbdt"),
+        ("Single-codon (7 positions)", 0.0, None, "struct"),
+        ("+ All-pairs (21 AA pairs)", b["Dense21_vs_O1"]["dLL"], b["Dense21_vs_O1"]["ci95"], "struct"),
+        ("+ All-pairs + dicodons", v06 - b["v06_vs_Dense21_AdjSyn"]["dLL"], None, "struct"),
+        ("Prior hybrid", v06 - b["v06_vs_v05_Full"]["dLL"], None, "struct"),
+        ("+ Single triad (E–P–A)", b["Dense21_vs_O1"]["dLL"] + b["DenseTriEPA15_vs_Dense21"]["dLL"], None, "struct"),
+        ("RiboTriad (+ double-triad)", v06, b["v06_vs_O1"]["ci95"], "primary"),
+        ("RiboTriad + 128 harmonics", v06 + b["Harm128Tri2_vs_Tri2"]["dLL"], None, "struct2"),
+        ("GBDT (19 rounds)", b["GBDT_vs_O1"]["dLL"], b["GBDT_vs_O1"]["ci95"], "gbdt"),
         ("MLP 1-seed", v06 - b["v06_vs_MLP_1seed"]["dLL"], None, "nonlin"),
         ("MLP 3-seed ensemble", b["MLP_3seed_vs_O1"]["dLL"], b["MLP_3seed_vs_O1"]["ci95"], "nonlin"),
     ]
@@ -61,17 +61,17 @@ def ladder(design):
 
 
 # ---------------------------------------------------------------------------
-# Forest (panel c): v0.6_Primary head-to-head.
+# Forest (panel c): RiboTriad head-to-head.
 # ---------------------------------------------------------------------------
 FOREST = [
-    ("v06_vs_Dense21", "vs Dense21", "gated"),
-    ("v06_vs_Dense21_AdjSyn", "vs Dense21 + AdjSyn", "gated"),
-    ("v06_vs_v05_Full", "vs v0.5 Full", "gated"),
-    ("v06_vs_DenseTriEPA15", "vs Dense21 + TriEPA15", "gated"),
+    ("v06_vs_Dense21", "vs All-pairs", "gated"),
+    ("v06_vs_Dense21_AdjSyn", "vs All-pairs + dicodons", "gated"),
+    ("v06_vs_v05_Full", "vs Prior hybrid", "gated"),
+    ("v06_vs_DenseTriEPA15", "vs Single triad (E–P–A)", "gated"),
     ("v06_vs_GBDT", "vs GBDT", "gated"),
     ("v06_vs_MLP_1seed", "vs MLP 1-seed", "ungated"),
     ("v06_vs_MLP_3seed", "vs MLP 3-seed", "ungated"),
-    ("Harm128Tri2_vs_Tri2", "Harm128 added on Tri2", "secondary"),
+    ("Harm128Tri2_vs_Tri2", "+128 harmonics added", "secondary"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -83,37 +83,37 @@ fmt = S.fmt_signed
 paras = [
     ("Data", (
         f"A model was trained on {SC['n_train_orfs']:,} yeast ORFs and then scored, with no refitting, on the held-out "
-        f"VAULT_FINAL genes ({SC['n_primary_multi_mapping_purged']:,} paralog-purged ORFs; {n_gene:,} genes in {n_fam:,} "
+        f"final test set ({SC['n_primary_multi_mapping_purged']:,} paralog-purged ORFs; {n_gene:,} genes in {n_fam:,} "
         "paralog families with ≥ 20 reads). The score is the held-out log-likelihood (ΔLL, in nats) of eIF5A-depleted "
         "vs wild-type ribosome footprints: bigger ΔLL = the model predicts where the ribosomes pile up on genes it has never seen better. "
         "'Pooled' uses all replicates; 'B1→B2' and 'B2→B1' train on one biological batch and test on the other (a harder, cross-batch test)."
     )),
     ("a", (
         "The additive model is built in layers, all on the same 7-codon window −6…0 (A site = 0, P = −1, E = −2, exit tunnel = −3…−6). "
-        "O1 learns one weight per codon at each of the 7 positions (a sense-codon indicator per position, rare codons dropped). Dense21 adds a weight for every "
-        "amino-acid pair among those 7 positions (7 choose 2 = 21 position pairs). Tri2_min1 (the new Order-3 block) adds "
-        "a weight for each amino-acid triplet at two overlapping windows: the E-P-A triad (−2,−1,0) and the exit-tunnel triad (−3,−2,−1). "
-        "The comparator TriEPA15 uses only the E-P-A triad with a stricter cell-count threshold. Ridge penalties (λ) are frozen values from the artifact."
+        "The single-codon layer learns one weight per sense codon at each of the 7 positions (rare codons dropped). All-pairs adds a weight for every "
+        "amino-acid pair among those 7 positions (7 choose 2 = 21 position pairs). The double-triad block (the new Order-3 layer) adds "
+        "a weight for each amino-acid triplet at two overlapping windows: the E–P–A triad (−2,−1,0) and the exit-tunnel triad (−3,−2,−1). "
+        "The single-triad comparator uses only the E–P–A triad with a stricter count threshold. Ridge penalties (λ) are frozen values."
     )),
     ("b", (
-        "How much each model beats plain O1 (0 = O1); bar colour = evaluation design, label colour = model family (black = structured, "
-        "purple = v0.6, grey = gated GBDT, orange band = ungated neural-network benchmarks). Every rung of the structured ladder adds held-out signal, and v0.6 Primary "
-        f"tops every structured model and GBDT ({fmt(pf['v06_vs_O1']['dLL'])} nats Pooled). Honest exception: the 3-seed neural-network "
-        f"ensemble (orange) is higher still in the Pooled design ({fmt(pf['MLP_3seed_vs_O1']['dLL'])}). Error bars = 95% paralog-family "
-        "bootstrap CIs (2,000 resamples) and exist only for contrasts measured directly against O1; bars without error bars are exact "
+        "How much each model beats the single-codon baseline (0 = single-codon); bar colour = evaluation design, label colour = model family (black = structured, "
+        "purple = RiboTriad, grey = gated GBDT, orange band = ungated neural-network benchmarks). Every rung of the structured ladder adds held-out signal, and RiboTriad "
+        f"tops every structured model and GBDT ({fmt(pf['v06_vs_O1']['dLL'])} nats pooled). Honest exception: the 3-seed neural-network "
+        f"ensemble (orange) is higher still in the pooled design ({fmt(pf['MLP_3seed_vs_O1']['dLL'])}). Error bars = 95% paralog-family "
+        "bootstrap CIs (2,000 resamples) and exist only for contrasts measured directly against the single-codon baseline; bars without error bars are exact "
         "differences of two measured contrasts."
     )),
     ("c", (
-        "The decisive head-to-head test: each dot is v0.6 Primary minus a competitor, so right of the zero line = v0.6 wins. "
-        f"Adding the Order-3 block beats Dense21 by {fmt(pf['v06_vs_Dense21']['dLL'])} {S.fmt_ci(pf['v06_vs_Dense21']['ci95'])} nats Pooled, "
-        f"and beats the single-triad TriEPA15 by {fmt(pf['v06_vs_DenseTriEPA15']['dLL'])} {S.fmt_ci(pf['v06_vs_DenseTriEPA15']['ci95'])}, "
-        "with all CIs above zero in all three designs. Orange band = ungated neural benchmarks, reported in full: v0.6 trails the MLP 3-seed "
-        f"ensemble Pooled ({fmt(pf['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(pf['v06_vs_MLP_3seed']['ci95'])}; homology-purged "
+        "The decisive head-to-head test: each dot is RiboTriad minus a competitor, so right of the zero line = RiboTriad wins. "
+        f"Adding the Order-3 block beats all-pairs by {fmt(pf['v06_vs_Dense21']['dLL'])} {S.fmt_ci(pf['v06_vs_Dense21']['ci95'])} nats pooled, "
+        f"and beats the single-triad (E–P–A) model by {fmt(pf['v06_vs_DenseTriEPA15']['dLL'])} {S.fmt_ci(pf['v06_vs_DenseTriEPA15']['ci95'])}, "
+        "with all CIs above zero in all three designs. Orange band = ungated neural benchmarks, reported in full: RiboTriad trails the MLP 3-seed "
+        f"ensemble pooled ({fmt(pf['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(pf['v06_vs_MLP_3seed']['ci95'])}; 7-mer purged "
         f"{fmt(paf['v06_vs_MLP_3seed']['dLL'])}) but is statistically indistinguishable from it across batches "
         f"({fmt(p12['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p12['v06_vs_MLP_3seed']['ci95'])}; "
-        f"{fmt(p21['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p21['v06_vs_MLP_3seed']['ci95'])}); the positive v0.6 − MLP 1-seed margins are against one seed only and are not a claim that v0.6 beats the neural model. "
-        "Grey band = a small secondary ablation (Harm128 biophysical harmonics added on top of Tri2). Filled markers = paralog-purged primary "
-        "set with CI; black ticks = stricter amino-acid 7-mer homology-purged set (point estimate). † marks the one gate judged on the point "
+        f"{fmt(p21['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p21['v06_vs_MLP_3seed']['ci95'])}); the positive RiboTriad − MLP 1-seed margins are against one seed only and are not a claim that RiboTriad beats the neural model. "
+        "Grey band = a small secondary ablation (+128 biophysical harmonics added on top of double-triads). Filled markers = paralog-purged "
+        "test set with CI; black ticks = stricter amino-acid 7-mer homology-purged set (point estimate). † marks the one gate judged on the point "
         "estimate rather than the CI lower bound (its CI is nonetheless above zero)."
     )),
 ]
@@ -158,11 +158,11 @@ def dots(y, ps, col, filled=True):
                  mec=col if on else S.LIGHT_GREY, mew=0.8, zorder=3)
 
 
-# O1
+# Single-codon
 y = rows_y["O1"]
 dots(y, pos, S.SLATE)
-row_label(y, "O1", f"codon × position, λ={HP['o1_ridge']:g}", S.SLATE)
-# Dense21: all 21 pair arcs
+row_label(y, "Single-codon", f"codon × position, λ={HP['o1_ridge']:g}", S.SLATE)
+# All-pairs: all 21 pair arcs
 y = rows_y["Dense21"]
 dots(y - 0.25, pos, S.TEAL)
 pairs = [(i, j) for i in pos for j in pos if i < j]
@@ -170,7 +170,7 @@ for i, j in pairs:
     t = np.linspace(0, np.pi, 40)
     xm, rx = (i + j) / 2, (j - i) / 2
     axa.plot(xm - rx * np.cos(t), y - 0.25 + 0.11 * (j - i) * np.sin(t), color=S.TEAL, lw=0.45, alpha=0.75, zorder=2)
-row_label(y - 0.25, "Dense21", f"{len(pairs)} AA pairs, λ={HP['dense21_ridge']:g}", S.TEAL)
+row_label(y - 0.25, "All-pairs", f"{len(pairs)} AA pairs, λ={HP['dense21_ridge']:g}", S.TEAL)
 
 
 def triad_bracket(y, a, b, col, lw=1.6, dy=0.0):
@@ -182,26 +182,26 @@ def triad_bracket(y, a, b, col, lw=1.6, dy=0.0):
 y = rows_y["EPA"]
 dots(y, [-6, -5, -4, -3], S.GREY, filled=False)
 triad_bracket(y, -2, 0, S.MID_PURPLE)
-row_label(y, "TriEPA15", f"1 triad, λ={HP['epa15_ridge']:g}", S.MID_PURPLE)
+row_label(y, "Single triad", f"1 triad, λ={HP['epa15_ridge']:g}", S.MID_PURPLE)
 y = rows_y["Tri2"]
 for p_ in (-6, -5, -4):
     axa.plot(p_, y, "o", ms=2.6, mfc="white", mec=S.LIGHT_GREY, mew=0.8)
 triad_bracket(y, -2, 0, S.PURPLE, dy=0.17)
 triad_bracket(y, -3, -1, S.PURPLE, dy=-0.17)
-row_label(y, "Tri2_min1", f"2 triads, λ={HP['tri2_min1_ridge']:g}", S.PURPLE)
+row_label(y, "Double-triad", f"2 triads, λ={HP['tri2_min1_ridge']:g}", S.PURPLE)
 axa.text(0.55, y, "Order-3\n(new)", ha="left", va="center", fontsize=S.SMALL_FS - 0.2, color=S.PURPLE, fontweight="bold")
 axa.text(0.55, rows_y["Dense21"] - 0.1, "Order-2", ha="left", va="center", fontsize=S.SMALL_FS - 0.2, color=S.TEAL,
          fontweight="bold")
 axa.text(0.55, rows_y["O1"], "Order-1", ha="left", va="center", fontsize=S.SMALL_FS - 0.2, color=S.SLATE, fontweight="bold")
-# v0.6 brace
+# RiboTriad brace
 axa.annotate("", xy=(-0.15, -0.25), xytext=(-5.9, -0.25),
              arrowprops=dict(arrowstyle="-", color=S.PURPLE, lw=0.6))
-axa.text(-3.0, -0.27, "v0.6 Primary = O1 + Dense21 + Tri2_min1", ha="center", va="top", fontsize=S.SMALL_FS,
+axa.text(-3.0, -0.27, "RiboTriad = Single-codon + All-pairs + Double-triad", ha="center", va="top", fontsize=S.SMALL_FS,
          color=S.PURPLE, fontweight="bold")
 
 # ============================ panel b: ladder ================================
 axb = place(4.62, 3.62, 2.30, 2.58)
-S.panel_label(axb, "b", "Held-out gain over O1 (VAULT_FINAL, primary)", x=-0.62, y=1.02)
+S.panel_label(axb, "b", "Held-out gain over single-codon (final test, paralog-purged)", x=-0.62, y=1.02)
 S.clean(axb, "x")
 L = {d: ladder(d) for d in S.DESIGNS}
 names = [r[0] for r in L["pooled"]]
@@ -230,7 +230,7 @@ for t, kind in zip(axb.get_yticklabels(), kinds):
     if kind == "primary":
         t.set_fontweight("bold")
 axb.invert_yaxis()
-axb.set_xlabel("ΔLL over O1 (nats, held-out)")
+axb.set_xlabel("ΔLL over single-codon (nats, held-out)")
 xmax = max(r[2][1] if r[2] else r[1] for d in S.DESIGNS for r in L[d])
 axb.set_xlim(0, xmax * 1.20)
 axb.tick_params(axis="y", length=0, pad=2)
@@ -250,7 +250,7 @@ axb.legend(handles=handles, loc="upper right", bbox_to_anchor=(1.0, 1.005), ncol
 
 # ============================ panel c: forest ================================
 axc = place(1.55, 0.40, 3.55, 2.55)
-S.panel_label(axc, "c", "v0.6 Primary minus each competitor (> 0 = v0.6 better)", x=-0.40, y=1.02)
+S.panel_label(axc, "c", "RiboTriad minus each competitor (> 0 = RiboTriad better)", x=-0.40, y=1.02)
 S.clean(axc, "x")
 nrow = len(FOREST)
 off = {"pooled": -0.25, "B1_to_B2": 0.0, "B2_to_B1": 0.25}
@@ -277,7 +277,7 @@ lo = min(block(d)[k]["ci95"][0] for d in S.DESIGNS for k, _, _ in FOREST)
 hi = max(block(d)[k]["ci95"][1] for d in S.DESIGNS for k, _, _ in FOREST)
 axc.set_xlim(lo - 120, hi + 120)
 axc.set_ylim(nrow - 0.5, -0.5)
-axc.set_xlabel("ΔLL, v0.6 Primary − competitor (nats, 95% family-bootstrap CI)")
+axc.set_xlabel("ΔLL, RiboTriad − competitor (nats, 95% family-bootstrap CI)")
 axc.xaxis.set_major_formatter(lambda x, _: f"{x:+,.0f}".replace("-", "−") if x else "0")
 # value table at right
 tx0 = 1.03
@@ -310,8 +310,8 @@ axc.text(0.995, nrow - 1.5 + 0.08, "secondary ablation", transform=axc.get_yaxis
 from matplotlib.lines import Line2D  # noqa: E402
 
 hk = [Line2D([], [], marker=S.DESIGN_MARKER[d], ls="-", lw=1.0, color=S.DESIGN_COLOR[d], mfc=S.DESIGN_COLOR[d], ms=3.6,
-             mec="white", mew=0.4, label=f"{S.DESIGN_LABEL[d]} (primary ± CI)") for d in S.DESIGNS]
-hk.append(Line2D([], [], marker="|", ls="none", mec=S.INK, ms=5.0, mew=0.7, label="aa7mer-purged (point)"))
+             mec="white", mew=0.4, label=f"{S.DESIGN_LABEL[d]} (paralog-purged ± CI)") for d in S.DESIGNS]
+hk.append(Line2D([], [], marker="|", ls="none", mec=S.INK, ms=5.0, mew=0.7, label="7-mer purged (point)"))
 axc.legend(handles=hk, loc="upper left", ncol=1, frameon=True, framealpha=0.95, edgecolor=S.LIGHT_GREY,
            fontsize=S.SMALL_FS, handlelength=1.6, handletextpad=0.4, borderpad=0.4)
 

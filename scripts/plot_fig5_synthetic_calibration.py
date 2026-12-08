@@ -26,18 +26,18 @@ lk = SC["dense_o2_to_o3_leakage_100"]
 # rows of panel b: (scenario, test label, record, n, kind)
 ROWS = [
     ("Same 30 null datasets", "Naive SKAT (site-level, Fisher)", naive, nv["n_reps"], "naive"),
-    ("Same 30 null datasets", "QB + gene-cluster Harm16", qb_h, nv["n_reps"], "cal"),
-    ("Same 30 null datasets", "QB + gene-cluster SKAT1", qb_s, nv["n_reps"], "cal"),
-    ("Order-2 pure null", "Harm16", o2["harm16"], o2["n_reps"], "cal"),
-    ("Order-2 pure null", "SKAT1", o2["skat1"], o2["n_reps"], "cal"),
+    ("Same 30 null datasets", "QB + gene-cluster 16-df", qb_h, nv["n_reps"], "cal"),
+    ("Same 30 null datasets", "QB + gene-cluster 1-df SKAT", qb_s, nv["n_reps"], "cal"),
+    ("Order-2 pure null", "16-df harmonic", o2["harm16"], o2["n_reps"], "cal"),
+    ("Order-2 pure null", "1-df SKAT", o2["skat1"], o2["n_reps"], "cal"),
     ("Order-2 pure null", "Omnibus", o2["omnibus"], o2["n_reps"], "cal"),
-    ("Dense O2→O3 leakage", "Harm64 (uncapped)", lk["uncapped_harm64"], lk["n_reps_uncapped"], "cal"),
-    ("Dense O2→O3 leakage", "SKAT1 (uncapped)", lk["uncapped_skat1"], lk["n_reps_uncapped"], "cal"),
+    ("Dense O2→O3 leakage", "64-df harmonic (uncapped)", lk["uncapped_harm64"], lk["n_reps_uncapped"], "cal"),
+    ("Dense O2→O3 leakage", "1-df SKAT (uncapped)", lk["uncapped_skat1"], lk["n_reps_uncapped"], "cal"),
     ("Dense O2→O3 leakage", "Omnibus (uncapped)", lk["uncapped_omnibus"], lk["n_reps_uncapped"], "cal"),
-    ("Dense O2→O3 leakage", "Harm64 (capped)", lk["capped_oracle_harm64"], lk["n_reps_capped_oracle"], "cal"),
-    ("Dense O2→O3 leakage", "SKAT1 (capped)", lk["capped_oracle_skat1"], lk["n_reps_capped_oracle"], "cal"),
-    ("Fresh-seed O3 leakage", "Harm64", FS["harm64"], FS["n_reps"], "cal"),
-    ("Fresh-seed O3 leakage", "SKAT1", FS["skat1"], FS["n_reps"], "cal"),
+    ("Dense O2→O3 leakage", "64-df harmonic (capped)", lk["capped_oracle_harm64"], lk["n_reps_capped_oracle"], "cal"),
+    ("Dense O2→O3 leakage", "1-df SKAT (capped)", lk["capped_oracle_skat1"], lk["n_reps_capped_oracle"], "cal"),
+    ("Fresh-seed O3 leakage", "64-df harmonic", FS["harm64"], FS["n_reps"], "cal"),
+    ("Fresh-seed O3 leakage", "1-df SKAT", FS["skat1"], FS["n_reps"], "cal"),
     ("Fresh-seed O3 leakage", "Omnibus", FS["omnibus"], FS["n_reps"], "cal"),
 ]
 SCEN_COLOR = {"Same 30 null datasets": S.DARK_GREY, "Order-2 pure null": S.TEAL, "Dense O2→O3 leakage": S.MID_PURPLE,
@@ -55,22 +55,22 @@ paras = [
         "but with the nuisances real data have: a few genes dominating the reads (Zipf skew), extra-binomial noise (Beta-Binomial "
         "overdispersion), nonlinear nuclease cutting bias and correlated neighbouring codons (AR(1)). A well-behaved test at the 5% level "
         "should then 'find' an effect in about 5 of every 100 simulated datasets (its false-positive rate); a broken test finds one almost every time. "
-        "Note: this calibration checks the harmonic / SKAT hypothesis-testing machinery developed in earlier model versions (v0.2–v0.5), "
-        "not the v0.6 held-out likelihood comparisons of Figs 1–4 directly."
+        "Note: this calibration checks the harmonic / SKAT hypothesis-testing machinery from the earlier development framework, "
+        "not the RiboTriad held-out likelihood comparisons of Figs 1–4 directly."
     )),
     ("a", (
         f"The same {nv['n_reps']} null datasets analysed two ways. Each square is one dataset; filled red = the test wrongly declared an effect. "
         f"Treating every codon site as an independent observation (naive SKAT) rejects {naive['rej']}/{nv['n_reps']} = "
         f"{naive['rate']:.3f} [{naive['ci95'][0]:.3f}, {naive['ci95'][1]:.3f}]. Our quasi-binomial (QB) variance cap with HC2 leverage "
-        f"correction and gene-clustered wild bootstrap rejects {qb_h['rej']}/{nv['n_reps']} (Harm16) and {qb_s['rej']}/{nv['n_reps']} (SKAT1)."
+        f"correction and gene-clustered wild bootstrap rejects {qb_h['rej']}/{nv['n_reps']} (16-df harmonic) and {qb_s['rej']}/{nv['n_reps']} (1-df SKAT)."
     )),
     ("b", (
         "False-positive rate of every calibrated test in every scenario, with exact 95% Clopper–Pearson binomial CIs (wider for fewer "
         "simulated datasets, n printed per row). Red dashed line = the nominal 5% level. "
         f"{n_point_le}/{len(cal)} calibrated point estimates sit at or below 5%; the highest is {max_cal[1]} on the "
         f"{max_cal[0].lower()} (n = {max_cal[3]}) at {pf(max_cal[2])}, and all {n_ci_cover}/{len(cal)} CIs include values ≤ 5%. Key results: Order-2 pure null (n = {o2['n_reps']}) "
-        f"Harm16 {pf(o2['harm16'])}, SKAT1 {pf(o2['skat1'])}; dense Order-2→Order-3 leakage (n = {lk['n_reps_uncapped']}) Harm64 "
-        f"{pf(lk['uncapped_harm64'])}; fresh-seed Order-3 leakage (n = {FS['n_reps']}) SKAT1 {pf(FS['skat1'])}. "
+        f"16-df harmonic {pf(o2['harm16'])}, 1-df SKAT {pf(o2['skat1'])}; dense Order-2→Order-3 leakage (n = {lk['n_reps_uncapped']}) 64-df harmonic "
+        f"{pf(lk['uncapped_harm64'])}; fresh-seed Order-3 leakage (n = {FS['n_reps']}) 1-df SKAT {pf(FS['skat1'])}. "
         "The naive test is drawn on a broken axis to keep both scales honest. Caveats: the Order-2 pure-null and dense-leakage "
         "panels reuse the simulation seeds on which an earlier miscalibration was found and fixed, so the fresh-seed rows (new, disjoint "
         "seeds) are the clean check; the 'capped' leakage rows are a comparison variant, not an oracle (they do not reproduce the capped "
@@ -87,8 +87,8 @@ S.panel_label(axa, "a", f"One set of {nv['n_reps']} null datasets", x=0.0, y=1.0
 axa.set_xlim(-0.2, 6.6)
 axa.set_ylim(17.0, -1.4)
 axa.axis("off")
-panels = [("Naive SKAT", naive, S.RED, 0.0), ("QB + HC2 + gene-cluster\nbootstrap: Harm16", qb_h, S.PURPLE, 6.2),
-          ("QB + HC2 + gene-cluster\nbootstrap: SKAT1", qb_s, S.PURPLE, 11.4)]
+panels = [("Naive SKAT", naive, S.RED, 0.0), ("QB + HC2 + gene-cluster\nbootstrap: 16-df harmonic", qb_h, S.PURPLE, 6.2),
+          ("QB + HC2 + gene-cluster\nbootstrap: 1-df SKAT", qb_s, S.PURPLE, 11.4)]
 n = nv["n_reps"]
 ncol = 10
 for title, rec, col, y0 in panels:

@@ -62,9 +62,9 @@ DESIGN_MARKER = {"pooled": "o", "B1_to_B2": "s", "B2_to_B1": "D"}
 
 SUBSETS = ["sensitivity_full_unpurged", "primary_multi_mapping_purged", "sensitivity_aa7mer_homology_purged"]
 SUBSET_LABEL = {
-    "sensitivity_full_unpurged": "full\n(unpurged)",
-    "primary_multi_mapping_purged": "primary\n(paralog-purged)",
-    "sensitivity_aa7mer_homology_purged": "aa7mer\n(homology-purged)",
+    "sensitivity_full_unpurged": "unpurged",
+    "primary_multi_mapping_purged": "paralog-purged",
+    "sensitivity_aa7mer_homology_purged": "7-mer purged",
 }
 PRIM = "primary_multi_mapping_purged"
 AA7 = "sensitivity_aa7mer_homology_purged"
@@ -73,8 +73,8 @@ FULL = "sensitivity_full_unpurged"
 NULLS = ["WT1_vs_WT2", "d1_vs_d2", "Swapped_d1WT2_vs_WT1d2", "Batch_B1_vs_B2"]
 NULL_LABEL = {
     "WT1_vs_WT2": "WT1 vs WT2",
-    "d1_vs_d2": "d1 vs d2",
-    "Swapped_d1WT2_vs_WT1d2": "Swapped",
+    "d1_vs_d2": "eIF5Ad1 vs eIF5Ad2",
+    "Swapped_d1WT2_vs_WT1d2": "Swapped batch",
     "Batch_B1_vs_B2": "Batch B1 vs B2",
 }
 

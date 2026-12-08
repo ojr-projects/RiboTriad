@@ -21,12 +21,12 @@ NUL = {n: V["S1_null_concordance_pooled_design"][n]["subsets"][S.PRIM] for n in 
 SUMM = V["S1_real_vs_max_null_summary"][S.PRIM]
 TIERS = ["order3_epa_only_post_uncapped_o2", "order3_tri2_post_uncapped_o2", "order2_all21_post_o1"]
 TIER_LABEL = {
-    "order3_epa_only_post_uncapped_o2": "Order-3 E-P-A triad",
-    "order3_tri2_post_uncapped_o2": "Order-3 Tri2 (both triads)",
-    "order2_all21_post_o1": "Order-2 all-21 AA pairs",
+    "order3_epa_only_post_uncapped_o2": "Order-3 single triad (E–P–A)",
+    "order3_tri2_post_uncapped_o2": "Order-3 double-triad",
+    "order2_all21_post_o1": "Order-2 all-pairs",
 }
-TIER_SHORT = {"order3_epa_only_post_uncapped_o2": "O3-EPA", "order3_tri2_post_uncapped_o2": "O3-Tri2",
-              "order2_all21_post_o1": "O2-Dense21"}
+TIER_SHORT = {"order3_epa_only_post_uncapped_o2": "Single triad", "order3_tri2_post_uncapped_o2": "Double-triad",
+              "order2_all21_post_o1": "All-pairs"}
 TIER_COLOR = {"order3_epa_only_post_uncapped_o2": S.PURPLE, "order3_tri2_post_uncapped_o2": S.MID_PURPLE,
               "order2_all21_post_o1": S.TEAL}
 NULL_MARK = {"WT1_vs_WT2": "v", "d1_vs_d2": "^", "Swapped_d1WT2_vs_WT1d2": "X", "Batch_B1_vs_B2": "P"}
@@ -53,21 +53,21 @@ f4 = lambda x: f"{x:.4f}"  # noqa: E731
 paras = [
     ("Idea", (
         "Do the individual tripeptide weights replicate? We fit the model twice on completely different genes: once on the training genes "
-        "(DEV + VAL_DEV, 4,221 ORFs) and once, independently, on the unseen VAULT_FINAL genes (1,264 primary ORFs). For each amino-acid "
+        "(development + validation, 4,221 ORFs) and once, independently, on the unseen final test genes (1,264 paralog-purged ORFs). For each amino-acid "
         "cell (e.g. one specific triplet) seen in both fits we compare its standardised weight (Z); a correlation near 1 means the two gene "
         "sets learned the same motif effects. To know what 'chance' looks like here, the identical procedure was run on four in-run nulls "
         "with no treatment contrast (replicate-vs-replicate, batch-vs-batch and the swapped pairing); real concordance must beat the "
-        "highest of them (the 'max null'" + (", always Swapped here)." if all_swapped else ").")
+        "highest of them (the 'max null'" + (", always Swapped batch here)." if all_swapped else ").")
     )),
     ("a, b", (
         "Each row = one parameter tier × design; coloured shapes = real concordance; small black symbols = the four nulls; the dashed "
         "vertical line marks the max null for that tier and the shaded strip spans min–max null. Order-3 clears every null by a wide margin on "
-        f"both metrics (EPA r = {f4(e3['splits']['B2_to_B1']['real_r'])}–{f4(e3['splits']['pooled']['real_r'])} vs max null "
-        f"{f4(e3['max_null_r'])}; Tri2 ρ = {f4(t3['splits']['B2_to_B1']['real_spearman_rho'])}–{f4(t3['splits']['pooled']['real_spearman_rho'])} "
-        f"vs {f4(t3['max_null_spearman_rho'])}). Order-2 passes all Pearson gates and Pooled Spearman, but its cross-batch Spearman ρ "
+        f"both metrics (Single triad r = {f4(e3['splits']['B2_to_B1']['real_r'])}–{f4(e3['splits']['pooled']['real_r'])} vs max null "
+        f"{f4(e3['max_null_r'])}; Double-triad ρ = {f4(t3['splits']['B2_to_B1']['real_spearman_rho'])}–{f4(t3['splits']['pooled']['real_spearman_rho'])} "
+        f"vs {f4(t3['max_null_spearman_rho'])}). Order-2 passes all Pearson gates and pooled Spearman, but its cross-batch Spearman ρ "
         f"(B1→B2 {f4(o2['splits']['B1_to_B2']['real_spearman_rho'])}, B2→B1 {f4(o2['splits']['B2_to_B1']['real_spearman_rho'])}) falls "
-        f"slightly BELOW the Swapped null ({f4(o2['max_null_spearman_rho'])}) (orange rings)"
-        + ("; the same miss appears on the aa7mer and full subsets." if miss_consistent else ".")
+        f"slightly BELOW the Swapped batch null ({f4(o2['max_null_spearman_rho'])}) (orange rings)"
+        + ("; the same miss appears on the 7-mer purged and unpurged subsets." if miss_consistent else ".")
         + " Shared-cell counts n are printed per row."
     )),
     ("c", (
