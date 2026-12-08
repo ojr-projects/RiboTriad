@@ -29,12 +29,13 @@
   - Fable/Opus audited sense, meaning, rigor, and visual alignment ([`manuscript/review_m5_opus.md`](review_m5_opus.md), `ab54c2a`), updating Fig. 1a/1b/1c and Fig. 5b.
   - **Neon Salt-Grain & Scope Filter:** Triaged all 14 steers ([`manuscript/m5_triage.md`](m5_triage.md)) — 13 adopted in full, `M5-12` (AI-use statement) adopted provisionally for O.J.R. sign-off at M7.
   - Converged draft (`manuscript/draft.md`) + finalized figures (`figures/fig1..fig5`) aligned.
-- [ ] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
-  - [ ] Independent Opus reference-check report (`manuscript/refcheck_opus.md`).
+- [x] **M6 — Dual Independent Reference Verification (Independent Opus Agent + Independent Neon Agent)**
+  - [x] Independent Opus reference-check report ([`manuscript/refcheck_opus.md`](refcheck_opus.md)) — 21/21 DOIs + metadata verified from scratch against Crossref; `GSE89704` ↔ Schuller et al. 2017 (PMID 28392174) verified in GEO; Neon's Ref 6 / Ref 18 fixes confirmed. Reconciled with Neon: 1 disagreement (Ref 7 eIF5A history), 0 escalations.
+  - **Residual `[WORDING]` items for Neon to fold in at M7 assembly (non-blocking):** R-1 eIF5A "originally identified as an initiation factor" (§1); R-2 do not attribute the `(-3,-2,-1)` exit-tunnel extension to Schuller/Pelechano (§4); R-3 state `HS` = high-salt-wash libraries and auxin-induced depletion (`yCW33` vs `yCW30`) in §3.1; R-4 optional Clopper–Pearson / L-BFGS / software citations; R-5 Fig. 4 caption "invariance" → "stability" (M5 residue).
   - [x] Independent Neon reference-check report ([`manuscript/refcheck_neon.md`](refcheck_neon.md)) — fixed Ref 6 DOI (`10.1016/j.cell.2016.05.070`), Ref 18 published title, and all 21 vol/issue/pages in `draft.md`.
   - **Paywall Triage List for O.J.R.:**
-    - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `NONE (0/21 on Neon check; awaiting Opus check)`
-    - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `Cameron et al. (2008); Ledoit & Wolf (2004); MacKinnon & White (1985)` *(awaiting Opus check)*
+    - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `NONE (0/21 on both Neon and Opus checks)`
+    - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `Cameron et al. (2008); Ledoit & Wolf (2004); MacKinnon & White (1985)` *(agreed by both checks)*
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)
