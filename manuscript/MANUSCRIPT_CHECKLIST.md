@@ -36,9 +36,11 @@
   - **Paywall Triage List for O.J.R.:**
     - *Important paywalled papers needing O.J.R. gathering (core methods, numbers, or claims relied upon):* `NONE (0/21 on both Neon and Opus checks)`
     - *Unaccessed paywalled papers explicitly accepted as low-consequence field-obvious citations (e.g., standard intro background):* `Cameron et al. (2008); Ledoit & Wolf (2004); MacKinnon & White (1985)` *(agreed by both checks)*
-- [ ] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)**
-  - Deterministic build script (`scripts/build_manuscript_pdf.py` or `.typ`/`.tex`) compiles `manuscript/draft.md` + embedded `figures/fig1..fig5` + math/references into a single publication-ready PDF (`manuscript/RiboTriad_manuscript.pdf`).
-  - Claude Opus visually audits every rendered page of `RiboTriad_manuscript.pdf` (zero clipped figures/legends, legible equations, clean page breaks).
+- [x] **M6.5 — Single-PDF Typesetting, Rendering & Visual Layout Audit (Claude Opus)**
+  - [x] Deterministic build: [`scripts/build_manuscript_pdf.py`](../scripts/build_manuscript_pdf.py) + [`scripts/manuscript_template.typ`](../scripts/manuscript_template.typ) (pandoc 3.14 → Typst 0.15.1, micromamba env `typeset` from conda-forge: `pandoc typst poppler`) compile `manuscript/draft.md` + vector `figures/fig1..fig5.pdf` into [`manuscript/RiboTriad_manuscript.pdf`](RiboTriad_manuscript.pdf) (A4, 13 pp, line-numbered for the M7 read; two builds byte-identical, all 32 fonts embedded). Preprocessing is formatting-only (numeric code spans set in body font, break points in long identifiers, GitHub-style lists honoured, each figure floated after the paragraph that first cites it).
+  - [x] Every page visually audited at 80 dpi plus a 150 dpi check of Fig. 1's legend. No clipped or overflowing figures, legends, equations or lines. Fig. 1 (180 × 268 mm natively) is scaled to 94 % to fit the 264 mm text block with its caption, leaving its baked-in legend at about 6.6 pt (crisp vector). Figs 2–5 are at 174 mm width. The `ΔLL` math spacing and list rendering were fixed during the audit.
+  - [x] Folded the last M6 residue: the §2.5 heading "Homology-Purge Invariance" is now "Homology-Purge Stability", matching R-5/M5-06.
+  - [x] `verify_ribotriad_integrity.py`: 142/142 PASS.
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)
