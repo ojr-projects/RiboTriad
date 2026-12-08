@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# RiboTriad local scratch, raw archives & secrets (never track)
+scratch/
+*.tar
+*.fna.gz
+*.gff.gz
+*.ft.gz
+*.npz
+*.pem
+*.key
+.env.*
+
+# Keep frozen confirmatory stdout logs tracked
+!results/*_stdout.log
+

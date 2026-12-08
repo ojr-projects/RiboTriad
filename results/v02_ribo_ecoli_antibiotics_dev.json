@@ -1,0 +1,905 @@
+{
+  "engine_sha256": "0987c5dc831de868964374b574aff3c6320c915d5c4c95a260061fed6e2662c1",
+  "elapsed_sec": 1084.0,
+  "orf_counts": {
+    "total_cds": 4266,
+    "dev_checked": 2168,
+    "sealed_skipped": 2098,
+    "dev_valid": 2055
+  },
+  "cal_gse86536": {
+    "calibrated_delta_nt": -2,
+    "cliff_delta_nt": -2,
+    "frame_periodicity": 0.46,
+    "dominant_frame": 1
+  },
+  "cal_gse61619": {
+    "calibrated_delta_nt": 0,
+    "cliff_delta_nt": -1,
+    "frame_periodicity": 0.3434,
+    "dominant_frame": 2
+  },
+  "GSE86536_CHL": {
+    "n_dev_sites": 40447,
+    "n_dev_genes": 738,
+    "top50_gene_read_share": 0.5779,
+    "o2_scan": {
+      "rho_hat": 0.197,
+      "n_sig_harm16": 12,
+      "n_sig_skat1": 14,
+      "top_pairs": [
+        {
+          "pair": "(-2,0)",
+          "t_harm_16df": 203.74,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 17552.95,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "G-I(-8.1)",
+            "A-A(-6.6)",
+            "Y-G(-6.5)"
+          ]
+        },
+        {
+          "pair": "(-2,-1)",
+          "t_harm_16df": 185.28,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 11079.77,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "P-N(+7.8)",
+            "T-D(+5.8)",
+            "G-L(+5.7)"
+          ]
+        },
+        {
+          "pair": "(-3,-2)",
+          "t_harm_16df": 172.85,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 6138.35,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "P-S(-6.1)",
+            "W-G(-4.9)",
+            "K-T(+4.8)"
+          ]
+        },
+        {
+          "pair": "(-3,-1)",
+          "t_harm_16df": 140.11,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 2343.16,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "G-K(+4.4)",
+            "K-T(+4.2)",
+            "V-K(-4.0)"
+          ]
+        },
+        {
+          "pair": "(-1,0)",
+          "t_harm_16df": 98.37,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 3137.92,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "K-T(+4.5)",
+            "K-G(-4.3)",
+            "S-G(+4.0)"
+          ]
+        },
+        {
+          "pair": "(-4,-2)",
+          "t_harm_16df": 82.61,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 3202.43,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "K-G(+5.7)",
+            "K-T(+4.1)",
+            "L-G(-4.0)"
+          ]
+        }
+      ]
+    },
+    "o3_epa": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.19695035885822526,
+      "n_nuis_cols": 575,
+      "n_active_tri_cells": 666,
+      "t_harm_64df": 111.64,
+      "p_harm_64df": 0.0033,
+      "t_skat_1df": 1253.92,
+      "p_skat_1df": 0.0033,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "G-I-A",
+          "z_gene": -4.76,
+          "z2": 22.62
+        },
+        {
+          "motif": "G-V-S",
+          "z_gene": -3.68,
+          "z2": 13.56
+        },
+        {
+          "motif": "G-G-E",
+          "z_gene": -3.43,
+          "z2": 11.75
+        },
+        {
+          "motif": "L-V-D",
+          "z_gene": -3.21,
+          "z2": 10.32
+        },
+        {
+          "motif": "E-A-A",
+          "z_gene": 3.2,
+          "z2": 10.23
+        },
+        {
+          "motif": "G-A-L",
+          "z_gene": -3.15,
+          "z2": 9.94
+        },
+        {
+          "motif": "G-A-I",
+          "z_gene": -3.08,
+          "z2": 9.5
+        },
+        {
+          "motif": "T-L-E",
+          "z_gene": -3.03,
+          "z2": 9.17
+        }
+      ]
+    },
+    "cv_5fold": {
+      "folds": [
+        {
+          "fold": 0,
+          "dLL_ixnos_vs_o1": 158.74,
+          "dLL_v2adj_vs_o1": 111.72,
+          "dLL_v2_naharm_vs_adj": 252.9,
+          "dLL_v2_nabperp_vs_naharm": 87.69,
+          "dLL_v2_o3harm_vs_o2": -5.44,
+          "dLL_v2_o3bperp_vs_o3harm": 0.63,
+          "dLL_v2_full_vs_o1": 447.51,
+          "dLL_v2_full_vs_ixnos": 288.76
+        },
+        {
+          "fold": 1,
+          "dLL_ixnos_vs_o1": 188.01,
+          "dLL_v2adj_vs_o1": 109.95,
+          "dLL_v2_naharm_vs_adj": 273.79,
+          "dLL_v2_nabperp_vs_naharm": 67.3,
+          "dLL_v2_o3harm_vs_o2": -7.75,
+          "dLL_v2_o3bperp_vs_o3harm": 5.42,
+          "dLL_v2_full_vs_o1": 448.71,
+          "dLL_v2_full_vs_ixnos": 260.7
+        },
+        {
+          "fold": 2,
+          "dLL_ixnos_vs_o1": 159.09,
+          "dLL_v2adj_vs_o1": 106.67,
+          "dLL_v2_naharm_vs_adj": 250.31,
+          "dLL_v2_nabperp_vs_naharm": 51.57,
+          "dLL_v2_o3harm_vs_o2": 21.61,
+          "dLL_v2_o3bperp_vs_o3harm": 0.33,
+          "dLL_v2_full_vs_o1": 430.49,
+          "dLL_v2_full_vs_ixnos": 271.4
+        },
+        {
+          "fold": 3,
+          "dLL_ixnos_vs_o1": 172.46,
+          "dLL_v2adj_vs_o1": 121.57,
+          "dLL_v2_naharm_vs_adj": 260.94,
+          "dLL_v2_nabperp_vs_naharm": 75.89,
+          "dLL_v2_o3harm_vs_o2": -2.64,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 455.75,
+          "dLL_v2_full_vs_ixnos": 283.29
+        },
+        {
+          "fold": 4,
+          "dLL_ixnos_vs_o1": 124.39,
+          "dLL_v2adj_vs_o1": 100.04,
+          "dLL_v2_naharm_vs_adj": 199.58,
+          "dLL_v2_nabperp_vs_naharm": 34.85,
+          "dLL_v2_o3harm_vs_o2": 8.21,
+          "dLL_v2_o3bperp_vs_o3harm": -0.04,
+          "dLL_v2_full_vs_o1": 342.64,
+          "dLL_v2_full_vs_ixnos": 218.25
+        }
+      ],
+      "summary": {
+        "total_dLL_ixnos_vs_o1": 802.69,
+        "total_dLL_v2adj_vs_o1": 549.95,
+        "total_dLL_v2_naharm_vs_adj": 1237.52,
+        "total_dLL_v2_nabperp_vs_naharm": 317.3,
+        "total_dLL_v2_o3harm_vs_o2": 13.99,
+        "total_dLL_v2_o3bperp_vs_o3harm": 6.34,
+        "total_dLL_v2_full_vs_o1": 2125.1,
+        "total_dLL_v2_full_vs_ixnos": 1322.4,
+        "folds_v2_beats_ixnos": 5,
+        "folds_o3_total_pos": 2
+      }
+    },
+    "mnase_shift_sensitivity": {
+      "shift_-2nt": {
+        "n_sites": 16223,
+        "n_sig_harm16": 9,
+        "top_pair": "(-3,-1)",
+        "top_harm16": 136.8
+      },
+      "shift_-1nt": {
+        "n_sites": 17070,
+        "n_sig_harm16": 8,
+        "top_pair": "(-3,-1)",
+        "top_harm16": 135.0
+      },
+      "shift_+0nt": {
+        "n_sites": 27989,
+        "n_sig_harm16": 9,
+        "top_pair": "(-2,0)",
+        "top_harm16": 165.6
+      },
+      "shift_+1nt": {
+        "n_sites": 16224,
+        "n_sig_harm16": 8,
+        "top_pair": "(-2,0)",
+        "top_harm16": 134.5
+      },
+      "shift_+2nt": {
+        "n_sites": 17058,
+        "n_sig_harm16": 6,
+        "top_pair": "(-2,0)",
+        "top_harm16": 135.3
+      }
+    }
+  },
+  "GSE86536_LZD": {
+    "n_dev_sites": 37379,
+    "n_dev_genes": 732,
+    "top50_gene_read_share": 0.5942,
+    "o2_scan": {
+      "rho_hat": 0.165,
+      "n_sig_harm16": 14,
+      "n_sig_skat1": 10,
+      "top_pairs": [
+        {
+          "pair": "(-2,-1)",
+          "t_harm_16df": 176.0,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 35871.8,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "A-A(-11.7)",
+            "G-G(+7.4)",
+            "A-V(+7.2)"
+          ]
+        },
+        {
+          "pair": "(-3,-2)",
+          "t_harm_16df": 174.29,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 61575.42,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "A-A(-14.9)",
+            "L-A(+6.9)",
+            "K-A(+6.8)"
+          ]
+        },
+        {
+          "pair": "(-4,-3)",
+          "t_harm_16df": 98.42,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 3943.9,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "A-A(-5.8)",
+            "K-A(+5.5)",
+            "L-A(+5.2)"
+          ]
+        },
+        {
+          "pair": "(-2,0)",
+          "t_harm_16df": 73.76,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 2593.02,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "F-V(-4.1)",
+            "Y-A(+4.0)",
+            "Y-Q(+3.7)"
+          ]
+        },
+        {
+          "pair": "(-4,-2)",
+          "t_harm_16df": 68.92,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 4257.83,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "W-P(+7.1)",
+            "L-A(-4.9)",
+            "V-A(+4.2)"
+          ]
+        },
+        {
+          "pair": "(-5,-2)",
+          "t_harm_16df": 59.98,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 899.55,
+          "p_fwer_skat": 0.01,
+          "top_bperp_spikes": [
+            "E-A(+4.0)",
+            "G-S(+3.7)",
+            "G-D(-3.3)"
+          ]
+        }
+      ]
+    },
+    "o3_epa": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.16503553124567816,
+      "n_nuis_cols": 554,
+      "n_active_tri_cells": 601,
+      "t_harm_64df": 84.27,
+      "p_harm_64df": 0.0166,
+      "t_skat_1df": 912.66,
+      "p_skat_1df": 0.0033,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "T-K-A",
+          "z_gene": -3.55,
+          "z2": 12.58
+        },
+        {
+          "motif": "G-A-I",
+          "z_gene": -3.43,
+          "z2": 11.76
+        },
+        {
+          "motif": "D-A-G",
+          "z_gene": -3.4,
+          "z2": 11.53
+        },
+        {
+          "motif": "S-L-V",
+          "z_gene": -3.21,
+          "z2": 10.32
+        },
+        {
+          "motif": "S-K-S",
+          "z_gene": 3.21,
+          "z2": 10.3
+        },
+        {
+          "motif": "E-V-A",
+          "z_gene": -3.21,
+          "z2": 10.28
+        },
+        {
+          "motif": "G-I-S",
+          "z_gene": 3.15,
+          "z2": 9.95
+        },
+        {
+          "motif": "E-A-V",
+          "z_gene": 3.11,
+          "z2": 9.67
+        }
+      ]
+    },
+    "cv_5fold": {
+      "folds": [
+        {
+          "fold": 0,
+          "dLL_ixnos_vs_o1": 201.48,
+          "dLL_v2adj_vs_o1": 118.3,
+          "dLL_v2_naharm_vs_adj": 86.82,
+          "dLL_v2_nabperp_vs_naharm": 73.53,
+          "dLL_v2_o3harm_vs_o2": -8.15,
+          "dLL_v2_o3bperp_vs_o3harm": 0.07,
+          "dLL_v2_full_vs_o1": 270.57,
+          "dLL_v2_full_vs_ixnos": 69.09
+        },
+        {
+          "fold": 1,
+          "dLL_ixnos_vs_o1": 199.92,
+          "dLL_v2adj_vs_o1": 145.51,
+          "dLL_v2_naharm_vs_adj": 114.23,
+          "dLL_v2_nabperp_vs_naharm": 99.35,
+          "dLL_v2_o3harm_vs_o2": -3.52,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 355.57,
+          "dLL_v2_full_vs_ixnos": 155.65
+        },
+        {
+          "fold": 2,
+          "dLL_ixnos_vs_o1": 198.16,
+          "dLL_v2adj_vs_o1": 141.86,
+          "dLL_v2_naharm_vs_adj": 142.38,
+          "dLL_v2_nabperp_vs_naharm": 102.88,
+          "dLL_v2_o3harm_vs_o2": -21.67,
+          "dLL_v2_o3bperp_vs_o3harm": -1.73,
+          "dLL_v2_full_vs_o1": 363.73,
+          "dLL_v2_full_vs_ixnos": 165.57
+        },
+        {
+          "fold": 3,
+          "dLL_ixnos_vs_o1": 142.08,
+          "dLL_v2adj_vs_o1": 107.47,
+          "dLL_v2_naharm_vs_adj": 90.42,
+          "dLL_v2_nabperp_vs_naharm": 72.39,
+          "dLL_v2_o3harm_vs_o2": -8.53,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 261.74,
+          "dLL_v2_full_vs_ixnos": 119.66
+        },
+        {
+          "fold": 4,
+          "dLL_ixnos_vs_o1": 194.26,
+          "dLL_v2adj_vs_o1": 152.18,
+          "dLL_v2_naharm_vs_adj": 93.0,
+          "dLL_v2_nabperp_vs_naharm": 62.21,
+          "dLL_v2_o3harm_vs_o2": -9.31,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 298.09,
+          "dLL_v2_full_vs_ixnos": 103.83
+        }
+      ],
+      "summary": {
+        "total_dLL_ixnos_vs_o1": 935.9,
+        "total_dLL_v2adj_vs_o1": 665.32,
+        "total_dLL_v2_naharm_vs_adj": 526.85,
+        "total_dLL_v2_nabperp_vs_naharm": 410.36,
+        "total_dLL_v2_o3harm_vs_o2": -51.18,
+        "total_dLL_v2_o3bperp_vs_o3harm": -1.66,
+        "total_dLL_v2_full_vs_o1": 1549.7,
+        "total_dLL_v2_full_vs_ixnos": 613.8,
+        "folds_v2_beats_ixnos": 5,
+        "folds_o3_total_pos": 0
+      }
+    },
+    "mnase_shift_sensitivity": null
+  },
+  "GSE61619_ERY": {
+    "n_dev_sites": 70670,
+    "n_dev_genes": 859,
+    "top50_gene_read_share": 0.6008,
+    "o2_scan": {
+      "rho_hat": 0.1568,
+      "n_sig_harm16": 10,
+      "n_sig_skat1": 10,
+      "top_pairs": [
+        {
+          "pair": "(-2,0)",
+          "t_harm_16df": 188.43,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 4429.77,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "R-R(+5.4)",
+            "Q-R(-4.9)",
+            "K-W(+4.9)"
+          ]
+        },
+        {
+          "pair": "(-3,-1)",
+          "t_harm_16df": 151.02,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 2245.38,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "K-P(+5.1)",
+            "E-E(-4.0)",
+            "K-W(+3.8)"
+          ]
+        },
+        {
+          "pair": "(-1,0)",
+          "t_harm_16df": 109.31,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 10351.77,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "D-K(+8.8)",
+            "K-P(+5.6)",
+            "R-L(+4.8)"
+          ]
+        },
+        {
+          "pair": "(-2,-1)",
+          "t_harm_16df": 93.3,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 6963.22,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "D-K(+5.7)",
+            "G-P(-5.5)",
+            "I-D(+5.1)"
+          ]
+        },
+        {
+          "pair": "(-4,-2)",
+          "t_harm_16df": 82.93,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 982.48,
+          "p_fwer_skat": 0.01,
+          "top_bperp_spikes": [
+            "K-P(+3.8)",
+            "K-W(+3.6)",
+            "I-K(+3.5)"
+          ]
+        },
+        {
+          "pair": "(-3,0)",
+          "t_harm_16df": 61.55,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 867.05,
+          "p_fwer_skat": 0.0233,
+          "top_bperp_spikes": [
+            "F-P(+4.1)",
+            "G-V(-3.3)",
+            "K-L(+3.0)"
+          ]
+        }
+      ]
+    },
+    "o3_epa": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.15679683313421736,
+      "n_nuis_cols": 540,
+      "n_active_tri_cells": 1522,
+      "t_harm_64df": 98.3,
+      "p_harm_64df": 0.0033,
+      "t_skat_1df": 2535.32,
+      "p_skat_1df": 0.0033,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "I-D-K",
+          "z_gene": 4.87,
+          "z2": 23.69
+        },
+        {
+          "motif": "A-T-Q",
+          "z_gene": 3.99,
+          "z2": 15.94
+        },
+        {
+          "motif": "K-D-K",
+          "z_gene": 3.89,
+          "z2": 15.16
+        },
+        {
+          "motif": "T-P-D",
+          "z_gene": 3.67,
+          "z2": 13.5
+        },
+        {
+          "motif": "G-K-S",
+          "z_gene": 3.53,
+          "z2": 12.43
+        },
+        {
+          "motif": "N-A-L",
+          "z_gene": 3.47,
+          "z2": 12.06
+        },
+        {
+          "motif": "P-N-G",
+          "z_gene": 3.44,
+          "z2": 11.84
+        },
+        {
+          "motif": "R-R-R",
+          "z_gene": -3.39,
+          "z2": 11.47
+        }
+      ]
+    },
+    "cv_5fold": {
+      "folds": [
+        {
+          "fold": 0,
+          "dLL_ixnos_vs_o1": 155.91,
+          "dLL_v2adj_vs_o1": 90.92,
+          "dLL_v2_naharm_vs_adj": 133.88,
+          "dLL_v2_nabperp_vs_naharm": 2.06,
+          "dLL_v2_o3harm_vs_o2": -2.79,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 224.06,
+          "dLL_v2_full_vs_ixnos": 68.16
+        },
+        {
+          "fold": 1,
+          "dLL_ixnos_vs_o1": 94.2,
+          "dLL_v2adj_vs_o1": 54.09,
+          "dLL_v2_naharm_vs_adj": 98.46,
+          "dLL_v2_nabperp_vs_naharm": -9.61,
+          "dLL_v2_o3harm_vs_o2": -0.42,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 142.51,
+          "dLL_v2_full_vs_ixnos": 48.32
+        },
+        {
+          "fold": 2,
+          "dLL_ixnos_vs_o1": 119.09,
+          "dLL_v2adj_vs_o1": 95.8,
+          "dLL_v2_naharm_vs_adj": 175.19,
+          "dLL_v2_nabperp_vs_naharm": -7.71,
+          "dLL_v2_o3harm_vs_o2": -8.1,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 255.18,
+          "dLL_v2_full_vs_ixnos": 136.09
+        },
+        {
+          "fold": 3,
+          "dLL_ixnos_vs_o1": 112.33,
+          "dLL_v2adj_vs_o1": 74.33,
+          "dLL_v2_naharm_vs_adj": 85.81,
+          "dLL_v2_nabperp_vs_naharm": -9.29,
+          "dLL_v2_o3harm_vs_o2": -12.7,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 138.15,
+          "dLL_v2_full_vs_ixnos": 25.83
+        },
+        {
+          "fold": 4,
+          "dLL_ixnos_vs_o1": 118.08,
+          "dLL_v2adj_vs_o1": 28.47,
+          "dLL_v2_naharm_vs_adj": 113.65,
+          "dLL_v2_nabperp_vs_naharm": 1.59,
+          "dLL_v2_o3harm_vs_o2": -7.23,
+          "dLL_v2_o3bperp_vs_o3harm": 1.36,
+          "dLL_v2_full_vs_o1": 137.84,
+          "dLL_v2_full_vs_ixnos": 19.76
+        }
+      ],
+      "summary": {
+        "total_dLL_ixnos_vs_o1": 599.61,
+        "total_dLL_v2adj_vs_o1": 343.61,
+        "total_dLL_v2_naharm_vs_adj": 606.99,
+        "total_dLL_v2_nabperp_vs_naharm": -22.96,
+        "total_dLL_v2_o3harm_vs_o2": -31.24,
+        "total_dLL_v2_o3bperp_vs_o3harm": 1.36,
+        "total_dLL_v2_full_vs_o1": 897.74,
+        "total_dLL_v2_full_vs_ixnos": 298.16,
+        "folds_v2_beats_ixnos": 5,
+        "folds_o3_total_pos": 0
+      }
+    },
+    "mnase_shift_sensitivity": null
+  },
+  "GSE61619_TEL": {
+    "n_dev_sites": 68787,
+    "n_dev_genes": 817,
+    "top50_gene_read_share": 0.6058,
+    "o2_scan": {
+      "rho_hat": 0.148,
+      "n_sig_harm16": 8,
+      "n_sig_skat1": 9,
+      "top_pairs": [
+        {
+          "pair": "(-2,0)",
+          "t_harm_16df": 184.32,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 10133.99,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "R-R(+8.9)",
+            "Q-R(-5.8)",
+            "K-W(+5.7)"
+          ]
+        },
+        {
+          "pair": "(-3,-1)",
+          "t_harm_16df": 148.71,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 4133.94,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "R-R(+6.2)",
+            "K-W(+5.4)",
+            "R-Q(-4.7)"
+          ]
+        },
+        {
+          "pair": "(-4,-2)",
+          "t_harm_16df": 113.45,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 2057.47,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "R-R(+5.4)",
+            "K-W(+4.6)",
+            "H-R(-3.9)"
+          ]
+        },
+        {
+          "pair": "(-1,0)",
+          "t_harm_16df": 100.93,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 3109.92,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "D-K(+6.0)",
+            "R-L(+5.3)",
+            "K-T(+4.7)"
+          ]
+        },
+        {
+          "pair": "(-5,-3)",
+          "t_harm_16df": 80.2,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 715.83,
+          "p_fwer_skat": 0.2359,
+          "top_bperp_spikes": [
+            "H-R(-3.5)",
+            "K-W(+3.5)",
+            "R-R(+3.3)"
+          ]
+        },
+        {
+          "pair": "(-2,-1)",
+          "t_harm_16df": 72.27,
+          "p_fwer_harm": 0.0033,
+          "t_skat_1df": 2394.64,
+          "p_fwer_skat": 0.0033,
+          "top_bperp_spikes": [
+            "R-L(+4.7)",
+            "F-R(+4.4)",
+            "G-P(-4.4)"
+          ]
+        }
+      ]
+    },
+    "o3_epa": {
+      "triad": [
+        -2,
+        -1,
+        0
+      ],
+      "rho_hat": 0.1479882832746584,
+      "n_nuis_cols": 512,
+      "n_active_tri_cells": 1474,
+      "t_harm_64df": 85.26,
+      "p_harm_64df": 0.0033,
+      "t_skat_1df": 1675.44,
+      "p_skat_1df": 0.0133,
+      "p_omnibus": 0.0066,
+      "top_bperp_tripeptides": [
+        {
+          "motif": "D-K-I",
+          "z_gene": 4.08,
+          "z2": 16.63
+        },
+        {
+          "motif": "K-D-K",
+          "z_gene": 4.01,
+          "z2": 16.12
+        },
+        {
+          "motif": "P-D-K",
+          "z_gene": 3.48,
+          "z2": 12.13
+        },
+        {
+          "motif": "I-A-E",
+          "z_gene": 3.41,
+          "z2": 11.61
+        },
+        {
+          "motif": "R-K-K",
+          "z_gene": 3.37,
+          "z2": 11.38
+        },
+        {
+          "motif": "R-R-R",
+          "z_gene": -3.24,
+          "z2": 10.48
+        },
+        {
+          "motif": "K-V-I",
+          "z_gene": 3.22,
+          "z2": 10.37
+        },
+        {
+          "motif": "I-E-G",
+          "z_gene": 3.21,
+          "z2": 10.3
+        }
+      ]
+    },
+    "cv_5fold": {
+      "folds": [
+        {
+          "fold": 0,
+          "dLL_ixnos_vs_o1": 37.06,
+          "dLL_v2adj_vs_o1": 35.54,
+          "dLL_v2_naharm_vs_adj": 376.0,
+          "dLL_v2_nabperp_vs_naharm": 19.28,
+          "dLL_v2_o3harm_vs_o2": -0.97,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 429.85,
+          "dLL_v2_full_vs_ixnos": 392.79
+        },
+        {
+          "fold": 1,
+          "dLL_ixnos_vs_o1": 72.54,
+          "dLL_v2adj_vs_o1": 17.94,
+          "dLL_v2_naharm_vs_adj": 219.13,
+          "dLL_v2_nabperp_vs_naharm": 41.61,
+          "dLL_v2_o3harm_vs_o2": -11.04,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 267.64,
+          "dLL_v2_full_vs_ixnos": 195.1
+        },
+        {
+          "fold": 2,
+          "dLL_ixnos_vs_o1": 65.89,
+          "dLL_v2adj_vs_o1": 48.75,
+          "dLL_v2_naharm_vs_adj": 166.69,
+          "dLL_v2_nabperp_vs_naharm": 31.14,
+          "dLL_v2_o3harm_vs_o2": 5.53,
+          "dLL_v2_o3bperp_vs_o3harm": 0.45,
+          "dLL_v2_full_vs_o1": 252.55,
+          "dLL_v2_full_vs_ixnos": 186.66
+        },
+        {
+          "fold": 3,
+          "dLL_ixnos_vs_o1": 48.51,
+          "dLL_v2adj_vs_o1": 48.96,
+          "dLL_v2_naharm_vs_adj": 198.93,
+          "dLL_v2_nabperp_vs_naharm": 39.9,
+          "dLL_v2_o3harm_vs_o2": -16.7,
+          "dLL_v2_o3bperp_vs_o3harm": -0.36,
+          "dLL_v2_full_vs_o1": 270.74,
+          "dLL_v2_full_vs_ixnos": 222.22
+        },
+        {
+          "fold": 4,
+          "dLL_ixnos_vs_o1": 62.16,
+          "dLL_v2adj_vs_o1": 28.24,
+          "dLL_v2_naharm_vs_adj": 160.69,
+          "dLL_v2_nabperp_vs_naharm": 60.68,
+          "dLL_v2_o3harm_vs_o2": -13.23,
+          "dLL_v2_o3bperp_vs_o3harm": 0.0,
+          "dLL_v2_full_vs_o1": 236.38,
+          "dLL_v2_full_vs_ixnos": 174.23
+        }
+      ],
+      "summary": {
+        "total_dLL_ixnos_vs_o1": 286.16,
+        "total_dLL_v2adj_vs_o1": 179.43,
+        "total_dLL_v2_naharm_vs_adj": 1121.44,
+        "total_dLL_v2_nabperp_vs_naharm": 192.61,
+        "total_dLL_v2_o3harm_vs_o2": -36.41,
+        "total_dLL_v2_o3bperp_vs_o3harm": 0.09,
+        "total_dLL_v2_full_vs_o1": 1457.16,
+        "total_dLL_v2_full_vs_ixnos": 1171.0,
+        "folds_v2_beats_ixnos": 5,
+        "folds_o3_total_pos": 1
+      }
+    },
+    "mnase_shift_sensitivity": null
+  }
+}
