@@ -1,4 +1,4 @@
-"""Figure 1 -- Hierarchical decomposition & Order-3 generalisation on VAULT_FINAL.
+"""Fig. 2 (file stem fig1_hierarchy_generalization) -- Hierarchical decomposition & Order-3 generalisation on VAULT_FINAL.
 
 Source (read-only): results/v06_vault_final_confirmatory.json
   P1_pooled.subsets.{primary, aa7mer}, P2_cross_batch.{B1_to_B2,B2_to_B1}.subsets.{...},
@@ -81,21 +81,21 @@ p21 = block("B2_to_B1")
 paf = block("pooled", S.AA7)
 fmt = S.fmt_signed
 paras = [
-    ("Data", (
-        f"A model was trained on {SC['n_train_orfs']:,} yeast ORFs and then scored, with no refitting, on the held-out "
-        f"final test set ({SC['n_primary_multi_mapping_purged']:,} paralog-purged ORFs; {n_gene:,} genes in {n_fam:,} "
-        "paralog families with ≥ 20 reads). The score is the held-out log-likelihood (ΔLL, in nats) of eIF5A-depleted "
-        "vs wild-type ribosome footprints: bigger ΔLL = the model predicts where the ribosomes pile up on genes it has never seen better. "
-        "'Pooled' uses all replicates; 'B1→B2' and 'B2→B1' train on one biological batch and test on the other (a harder, cross-batch test)."
+    ("", (
+        f"Models were trained on {SC['n_train_orfs']:,} yeast ORFs and scored without refitting on unseen final-test genes "
+        f"({SC['n_primary_multi_mapping_purged']:,} paralog-purged ORFs; {n_gene:,} genes in {n_fam:,} paralog families with "
+        "≥ 20 reads); a larger held-out log-likelihood gain (ΔLL, nats) means better prediction of where ribosomes pile up in "
+        "eIF5A-depleted versus wild-type cells. 'Pooled' uses all replicates, while 'B1→B2' and 'B2→B1' train on one "
+        "biological batch and test on the other (a harder, cross-batch test)."
     )),
-    ("a", (
+    ("a)", (
         "The additive model is built in layers, all on the same 7-codon window −6…0 (A site = 0, P = −1, E = −2, exit tunnel = −3…−6). "
         "The single-codon layer learns one weight per sense codon at each of the 7 positions (rare codons dropped). All-pairs adds a weight for every "
         "amino-acid pair among those 7 positions (7 choose 2 = 21 position pairs). The double-triad block (the new Order-3 layer) adds "
         "a weight for each amino-acid triplet at two overlapping windows: the E–P–A triad (−2,−1,0) and the exit-tunnel triad (−3,−2,−1). "
         "The single-triad comparator uses only the E–P–A triad with a stricter count threshold. Ridge penalties (λ) are frozen values."
     )),
-    ("b", (
+    ("b)", (
         "How much each model beats the single-codon baseline (0 = single-codon); bar colour = evaluation design, label colour = model family (black = structured, "
         "purple = RiboTriad, grey = gated GBDT, orange band = ungated neural-network benchmarks). Every rung of the structured ladder adds held-out signal, and RiboTriad "
         f"tops every structured model and GBDT ({fmt(pf['v06_vs_O1']['dLL'])} nats pooled). Honest exception: the 3-seed neural-network "
@@ -103,7 +103,7 @@ paras = [
         "bootstrap CIs (2,000 resamples) and exist only for contrasts measured directly against the single-codon baseline; bars without error bars are exact "
         "differences of two measured contrasts."
     )),
-    ("c", (
+    ("c)", (
         "The decisive head-to-head test: each dot is RiboTriad minus a competitor, so right of the zero line = RiboTriad wins. "
         f"Adding the Order-3 block beats all-pairs by {fmt(pf['v06_vs_Dense21']['dLL'])} {S.fmt_ci(pf['v06_vs_Dense21']['ci95'])} nats pooled, "
         f"and beats the single-triad (E–P–A) model by {fmt(pf['v06_vs_DenseTriEPA15']['dLL'])} {S.fmt_ci(pf['v06_vs_DenseTriEPA15']['ci95'])}, "
@@ -118,7 +118,8 @@ paras = [
     )),
 ]
 
-fig, place = S.make_figure(6.55, paras)
+fig, place = S.make_figure(6.55, paras,
+                          title="Fig. 2 | Double-triads add held-out likelihood beyond pairs and single triads on unseen gene families.")
 W = S.FULL_W
 
 # ============================ panel a: schematic =============================

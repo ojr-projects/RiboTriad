@@ -1,4 +1,4 @@
-"""Figure 4 -- Cross-vault replication (VAL_DEV -> VAULT_FINAL) and homology-purge invariance.
+"""Extended Data Fig. 3 (file stem fig4_replication_purge_stability) -- Cross-vault replication (VAL_DEV -> VAULT_FINAL) and homology-purge invariance.
 
 Sources (read-only):
   results/v06_val_dev_confirmatory.json    P1_pooled / P2_cross_batch .subsets.<subset>.<contrast>, subset_counts
@@ -57,41 +57,42 @@ drop_mm = {t: J["subset_counts"]["n_eval_orfs_total"] - J["subset_counts"]["n_pr
            for t, J in TIER.items()}
 drop_aa7 = {t: J["subset_counts"]["n_dropped_aa7_ge_020_including_mm"] for t, J in TIER.items()}
 paras = [
-    ("Idea", (
-        "The same frozen model was confirmed twice, on two different sets of held-out genes. Validation holdout: trained on "
-        f"{scd['n_train_orfs']:,} development ORFs, scored on {scd['n_eval_orfs_total']:,} validation ORFs. Final test set (the one-shot final test): "
-        f"trained on {scf['n_train_orfs']:,} development + validation ORFs ({ratio:.1f}× more training data), scored on {scf['n_eval_orfs_total']:,} "
-        "never-touched ORFs. Because training size and test genes differ, we look for the same direction and similar size, not identical "
-        "numbers. Each test set was also scored three ways, from loosest to strictest homology filter: unpurged (no purge), paralog-purged "
-        "and 7-mer purged (also drops genes sharing amino-acid 7-mers with training genes)."
+    ("", (
+        "The same frozen model was scored on two different held-out gene sets: the validation holdout (trained on "
+        f"{scd['n_train_orfs']:,} development ORFs, scored on {scd['n_eval_orfs_total']:,}) and the final test set (trained on "
+        f"{scf['n_train_orfs']:,} development + validation ORFs, {ratio:.1f}× more, scored on {scf['n_eval_orfs_total']:,} "
+        "never-touched ORFs), so we look for the same direction and similar size rather than identical numbers. Each test set "
+        "was scored with three homology filters, loosest to strictest: unpurged, paralog-purged and 7-mer purged (also "
+        "dropping genes that share amino-acid 7-mers with training genes)."
     )),
-    ("a", (
+    ("a)", (
         "The Order-3 gain (RiboTriad − all-pairs) in each design and purge level: grey = validation holdout, purple = final test set, bars = 95% "
         f"family-bootstrap CI. Pooled paralog-purged {fmt(vdp['v06_vs_Dense21']['dLL'])} (validation) vs {fmt(vfp['v06_vs_Dense21']['dLL'])} "
         "(final test); every one of the 18 estimates is far above zero, and the two tiers overlap closely."
     )),
-    ("b", (
+    ("b)", (
         "The gain divided by the number of evaluated genes (nats per gene), so that bigger or smaller test sets do not masquerade as a "
         "stronger or weaker effect. The near-flat lines show the effect does not depend on the paralogs (final test "
         f"{drop_mm['VAULT_FINAL']} ORFs; validation {drop_mm['VAL_DEV']}) or the amino-acid 7-mer homologs (final test {drop_aa7['VAULT_FINAL']} "
         f"ORFs in total; validation {drop_aa7['VAL_DEV']}) that the purges remove; it dips only slightly under the strictest filter. "
         "Shaded bands = 95% CI divided by the same gene count. Evaluated gene counts (validation/final test, pooled) are printed under the axis."
     )),
-    ("c", (
+    ("c)", (
         "Every head-to-head contrast in the study, validation holdout (x) against final test set (y), paralog-purged subset, all three designs. Points on the "
         f"dashed diagonal replicated exactly; {n_same_sign}/{len(pairs)} keep their sign across tiers. "
         + "".join(f"The exception is {lab_} {dl} ({fmt(a)} on validation → {fmt(b)} on final test). " for lab_, dl, a, b in flips)
         + "The structured and GBDT contrasts hug the diagonal; the ungated neural contrasts (orange) scatter furthest from it. "
         f"The pooled MLP 3-seed deficit is present in both tiers ({fmt(vdp['v06_vs_MLP_3seed']['dLL'])} → {fmt(vfp['v06_vs_MLP_3seed']['dLL'])})."
     )),
-    ("d", (
+    ("d)", (
         "For each contrast and design: left square = validation holdout (Val), right = final test set (Test); purple = 95% CI above zero (RiboTriad reliably "
         f"better), orange = below zero (reliably worse), grey = spans zero. All {n_gated_stable} non-neural cells are purple in both tiers. "
         "Dashed outlines mark verdicts that changed between tiers: " + "; ".join(f"{a} {b}" for a, b in changed) + "."
     )),
 ]
 
-fig, place = S.make_figure(4.95, paras)
+fig, place = S.make_figure(4.95, paras,
+                          title="Extended Data Fig. 3 | The Order-3 gain replicates across held-out gene sets and is stable under homology purging.")
 
 # ========================= panel a =========================================
 axa = place(0.55, 2.55, 4.05, 2.15)

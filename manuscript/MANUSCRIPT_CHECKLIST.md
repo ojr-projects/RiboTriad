@@ -60,10 +60,36 @@
     - `## Extended Data Note 1` is lifted from its position after the figure captions and set as a subsection on a fresh portrait page inside "Extended Data", after Extended Data Fig. 4 and before the landscape Supplementary Tables.
     - `manuscript/RiboTriad_manuscript.pdf`: A4, 21 pp, line-numbered, two builds byte-identical. Every page visually audited (Abstract, Methods §3.1 lead-in, all figure pages, Extended Data Note 1 on p18, Supplementary Tables pp19–21). Nothing clipped or overlapping.
     - `verify_ribotriad_integrity.py`: 142/142 PASS.
+  - [x] **§2.3 preprint standard (`5bbe7a5`) applied, Claude Opus, 2026-12-10:**
+    - Front matter and abstract in `draft.md`:
+      - Title block: Oliver J. Rimington, 10 December 2026; PDF metadata `pdfauthor` set.
+      - Structured abstract (Motivation / Results / Conclusion), 251 words, no Availability block.
+    - Process wording removed from Abstract and Results; that material now lives only in Methods 4.1, Extended Data Fig. 1, Extended Data Note 1, and one Discussion sentence. In detail:
+      - Unsealing / pre-registered / locked / one-shot / gate wording removed.
+      - The validation-vs-final-test framing is now "two independent held-out gene sets".
+      - The 30/30 criteria, the 33 converged fits and the demoted 31st neural-parity criterion moved to Methods 4.4.
+      - Table 1 and 2 status columns are now "Role" and "Control criterion".
+    - Sections and citations in `draft.md`:
+      - Canonical section order: Abstract → 1 Introduction → 2 Results → 3 Discussion → 4 Methods → Code and Data Availability (now including the AI-assisted development note and artifact pointers) → References → Extended Data → Supplementary Material.
+      - The Figure Captions dump is removed.
+      - Citations are numbered [n] by first appearance; 21 references reordered.
+      - Inline code is limited to Code and Data Availability.
+      - No verified number was changed.
+    - All 9 figure legends re-rendered in the classic format (`Fig. N | Headline.`, 1–2 sentence overview, run-in `a)`/`b)` panel lines); FIGURE_SPEC quotes synced.
+    - `scripts/build_manuscript_pdf.py` now runs pandoc → XeLaTeX via tectonic with `docs/templates/MANUSCRIPT_PREAMBLE.tex`:
+      - Latin Modern Roman / Math / Mono, loaded by file name because tectonic cannot resolve system font names.
+      - 24 mm margins, 1.12 leading, booktabs, no line numbers.
+      - It enforces the §2.3.6 lint gate before typesetting.
+      - Two preamble fixes are applied at build time and should be fixed upstream: `amsmath` must load before `unicode-math`, and `amssymb` clashes with it.
+    - `manuscript/RiboTriad_manuscript.pdf`:
+      - A4, 29 pp, byte-deterministic.
+      - Zero overfull lines and zero missing glyphs; λ ρ ≤ ≥ are drawn from Latin Modern Math.
+      - Every page visually audited.
+    - `verify_ribotriad_integrity.py`: 142/142 PASS; package tests (`tests/`): 7/7 OK.
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [x] Final Figures (`PNG` + `PDF`, **5 Main + 4 Extended Data**, with baked-in for-dummies legends in axis-label font size; `d3bc540`)
-    - [x] Final Manuscript (`PDF` + source; `c8f6903`-synced ultra-brief Methods §3.1 + `Extended Data Note 1`, trimmed Abstract `961f42e`, prose polish `8a6253b`; `build_manuscript_pdf.py` refreshed by Opus at M6.5, see note below; O.J.R. author list still a placeholder) + concise audit/process transparency summary
+    - [x] Final Manuscript (`PDF` + source; §2.3-compliant XeLaTeX build 2026-12-10; `c8f6903`-synced ultra-brief Methods §4.1 + `Extended Data Note 1`, trimmed Abstract `961f42e`, prose polish `8a6253b`; `build_manuscript_pdf.py` refreshed by Opus at M6.5, see note below; O.J.R. author list still a placeholder) + concise audit/process transparency summary
     - [x] Tool / Data / Database Packaging (`ribotriad` v0.6.0 installable package in `pyproject.toml` + `src/ribotriad/` + `tests/test_ribotriad.py` + `scripts/verify_ribotriad_integrity.py`)
     - [x] Resource Website (`N/A — skipped by default per MANUSCRIPT_PROTOCOL.md §3`)
   - O.J.R. completes full read & approval → Zenodo DOI minted → Assets released.

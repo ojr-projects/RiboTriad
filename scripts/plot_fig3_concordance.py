@@ -1,4 +1,4 @@
-"""Figure 3 -- Gene-disjoint cell-parameter concordance vs in-run empirical nulls.
+"""Fig. 4 (file stem fig3_cell_concordance) -- Gene-disjoint cell-parameter concordance vs in-run empirical nulls.
 
 Source (read-only): results/v06_vault_final_confirmatory.json
   S1_disjoint_gene_cell_concordance.primary_multi_mapping_purged.{pooled,B1_to_B2,B2_to_B1}
@@ -51,15 +51,14 @@ e3 = SUMM["order3_epa_only_post_uncapped_o2"]
 t3 = SUMM["order3_tri2_post_uncapped_o2"]
 f4 = lambda x: f"{x:.4f}"  # noqa: E731
 paras = [
-    ("Idea", (
-        "Do the individual tripeptide weights replicate? We fit the model twice on completely different genes: once on the training genes "
-        "(development + validation, 4,221 ORFs) and once, independently, on the unseen final test genes (1,264 paralog-purged ORFs). For each amino-acid "
-        "cell (e.g. one specific triplet) seen in both fits we compare its standardised weight (Z); a correlation near 1 means the two gene "
-        "sets learned the same motif effects. To know what 'chance' looks like here, the identical procedure was run on four in-run nulls "
-        "with no treatment contrast (replicate-vs-replicate, batch-vs-batch and the swapped pairing); real concordance must beat the "
-        "highest of them (the 'max null'" + (", always Swapped batch here)." if all_swapped else ").")
+    ("", (
+        "To test whether individual weights replicate, the model was fitted independently on the training genes (development + "
+        "validation, 4,221 ORFs) and on the unseen final-test genes (1,264 paralog-purged ORFs), and the standardised weight (Z) "
+        "of every amino-acid cell seen in both fits was compared (a correlation near 1 = the same motif effects). Real "
+        "concordance must beat the highest of four in-run nulls with no treatment contrast (replicate-vs-replicate, "
+        "batch-vs-batch and the swapped pairing; the 'max null'" + (", always Swapped batch here)." if all_swapped else ").")
     )),
-    ("a, b", (
+    ("a, b)", (
         "Each row = one parameter tier × design; coloured shapes = real concordance; small black symbols = the four nulls; the dashed "
         "vertical line marks the max null for that tier and the shaded strip spans min–max null. Order-3 clears every null by a wide margin on "
         f"both metrics (Single triad r = {f4(e3['splits']['B2_to_B1']['real_r'])}–{f4(e3['splits']['pooled']['real_r'])} vs max null "
@@ -70,11 +69,11 @@ paras = [
         + ("; the same miss appears on the 7-mer purged and unpurged subsets." if miss_consistent else ".")
         + " Shared-cell counts n are printed per row."
     )),
-    ("c", (
+    ("c)", (
         "The same comparison as one number per cell: real minus max-null correlation. Purple = real beats every null; orange = it does "
         f"not. Pearson r clears the bar in {n_pass_r}/9 cells (the pre-registered gate), Spearman ρ in {n_pass_rho}/9."
     )),
-    ("d", (
+    ("d)", (
         "A plain-language check: of the 20 cells with the largest weights in the training-gene fit, how many have the same sign AND |Z| ≥ 2 "
         f"in the unseen-gene fit? Real Order-3 tiers reproduce {min(top_real)}–{max(top_real)} of 20; the Order-3 nulls reproduce "
         f"{min(top_null)}–{max(top_null)}. (Order-2 cells are strong enough that even nulls score highly, echoing its qualification.) "
@@ -82,7 +81,8 @@ paras = [
     )),
 ]
 
-fig, place = S.make_figure(5.36, paras)
+fig, place = S.make_figure(5.36, paras,
+                          title="Fig. 4 | Individual tripeptide weights replicate across disjoint gene sets, beyond every empirical null.")
 
 
 # ============================ panels a, b ===================================

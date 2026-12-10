@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fig. 6 -- Shape of the data: genome-wide split topography, development-set
+"""Fig. 1 (file stem fig6_data_panorama) -- Shape of the data: genome-wide split topography, development-set
 footprint structure, and how the quasi-binomial weight cap tames read-depth skew.
 
 Sources (read-only):
@@ -106,12 +106,10 @@ HOT = S.ORANGE
 
 # ---------------------------------------------------------------- legend
 paras = [
-    ("What", "The raw material behind every other figure, before any model is fitted. Panel a is the whole yeast "
-             "genome; b counts how it was divided; c–e use ribosome footprints from the development set ONLY "
-             f"({oc['DEV_valid']:,} ORFs, {pan['n_dev_sites']:,} codon sites with ≥ 20 reads in {pan['n_dev_genes']:,} "
-             "genes). The validation holdout and final test set appear only as positions on the genome: their "
-             "footprints are never shown, so the locked test results stay untouched. Development-set exploratory."),
-    ("a", f"Every one of the {oc['valid_single_exon_total']:,} valid single-exon ORFs on the 16 chromosomes. Above "
+    ("", "Panels a–b use genome annotation and the split manifests only; panels c–e use ribosome footprints from the "
+         f"development set only ({oc['DEV_valid']:,} ORFs; {pan['n_dev_sites']:,} codon sites with ≥ 20 reads in "
+         f"{pan['n_dev_genes']:,} genes), so no held-out footprints are shown (development-set exploratory)."),
+    ("a)", f"Every one of the {oc['valid_single_exon_total']:,} valid single-exon ORFs on the 16 chromosomes. Above "
           "the line: one bar per development-set ORF, height = total footprint reads (log scale); the 50 "
           f"most-read genes (orange) carry {share_reads * 100:.1f}% of all reads. Below the line: where the "
           "development, validation and final-test ORFs sit (the split is a hash of the systematic ORF name, so the three "
@@ -119,23 +117,23 @@ paras = [
           f"paralog families ({cs['n_multigene_orfs']} ORFs, up to {cs['max_family_size']} members); orange arcs "
           f"touch the {len(par_purged)} final-test ORFs removed because a relative sat in the training genes, and "
           f"orange ticks mark the {len(aa_only)} further ORFs removed by the stricter 7-mer filter."),
-    ("b", f"From {oc['total_nuclear_orfs']:,} nuclear ORFs to the scored sets: {oc['valid_single_exon_total']:,} pass "
+    ("b)", f"From {oc['total_nuclear_orfs']:,} nuclear ORFs to the scored sets: {oc['valid_single_exon_total']:,} pass "
           f"the single-exon / length / start–stop checks, then split {oc['DEV_valid']:,} / {oc['VAL_DEV_valid']:,} / "
           f"{oc['VAULT_FINAL_valid']:,}. The final test set loses {len(par_purged)} paralogs (→ "
           f"{ps['n_primary_multi_mapping_purged_retained']:,}) and {len(aa_only)} more by 7-mer similarity "
           f"(→ {ps['n_aa7mer_sensitivity_ge_020_retained']:,}); the validation holdout lost {len(val_purged)} paralogs."),
-    ("c", "Where footprint ends pile up around the start and stop codon, summed over development-set ORFs (WT1 "
+    ("c)", "Where footprint ends pile up around the start and stop codon, summed over development-set ORFs (WT1 "
           "library, as used for calibration). Dark bars = reading frame 0. Reads switch on sharply 15 nt after the "
           "start codon (the first ribosome, with AUG in its P-site), so a read's A-site codon sits 12 nt in; at the "
           f"stop codon the A-site position holds {cal['stop_at_asite_delta']:,} reads and the next codon only "
           f"{cal['stop_after_asite_delta']:,}. {FRAME0 * 100:.2f}% of gene-body reads fall in frame 0: the data "
           "really is codon-resolved."),
-    ("d", "Genes ranked from most to least read (left to right) and the running share they hold. Reads (orange) "
+    ("d)", "Genes ranked from most to least read (left to right) and the running share they hold. Reads (orange) "
           f"are extremely skewed: the top 50 genes hold {share_reads * 100:.1f}% of reads but only "
           f"{share_sites * 100:.1f}% of codon sites (grey). After the weight cap of panel e (purple) the same 50 "
           f"genes carry {share_w[RHO_MID] * 100:.1f}% of the statistical weight, close to their share of sites, so "
           "a few very highly expressed genes cannot dominate the fit."),
-    ("e", "The cap itself. A plain binomial model trusts a site with n reads n-fold (orange line). The quasi-binomial "
+    ("e)", "The cap itself. A plain binomial model trusts a site with n reads n-fold (orange line). The quasi-binomial "
           "weight w = n / (1 + ρ(n − 1)) (purple) grows like n for shallow sites but flattens towards 1/ρ, because "
           "reads at the same site are not independent draws (overdispersion ρ, estimated on the development set at "
           f"{rho_lo:.4f}–{rho_hi:.4f}; band). Grey bars: how many sites have each read depth (median {med_n} reads, "
@@ -144,7 +142,8 @@ paras = [
 ]
 
 PLOT_H = 6.77
-fig, place = S.make_figure(PLOT_H, paras)
+fig, place = S.make_figure(PLOT_H, paras,
+                          title="Fig. 1 | The shape of the data: genome-wide split and paralog topography, and development-set footprint structure.")
 W = S.FULL_W
 
 # ================================================================= a: genome panorama

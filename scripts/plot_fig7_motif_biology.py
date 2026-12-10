@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fig. 7 -- Where and what: positional geometry of eIF5A-dependent interactions across the
+"""Fig. 5 (file stem fig7_motif_biology) -- Where and what: positional geometry of eIF5A-dependent interactions across the
 7-codon window and the amino-acid pairs / tripeptides that carry them.
 
 DEVELOPMENT-SET EXPLORATORY ONLY (T05-S35). Every number comes from development-set scans;
@@ -73,24 +73,22 @@ O2C = S.TEAL
 
 # ---------------------------------------------------------------- legend
 paras = [
-    ("What", "Which positions and which amino acids carry the eIF5A-dependent signal. DEVELOPMENT-SET EXPLORATORY: "
-             "every value here comes from scans of the development set only, run while the model was being built. "
-             "They show where to look and what the model is made of; the confirmatory evidence that tripeptide "
-             "effects are real is the held-out likelihood and unseen-gene concordance of Figs 2–4, not these motifs. "
-             "Positions: 0 = A-site, −1 = P-site, −2 = E-site, −3 … −6 = exit tunnel."),
-    ("a", f"Every pair of positions in the 7-codon window was tested for an amino-acid-pair effect after single "
+    ("", "Every value here comes from development-set scans run while the model was being built (development-set "
+         "exploratory); the confirmatory evidence that tripeptide effects are real is the held-out likelihood and "
+         "unseen-gene concordance of Figs 2–4. Positions: 0 = A-site, −1 = P-site, −2 = E-site, −3 … −6 = exit tunnel."),
+    ("a)", f"Every pair of positions in the 7-codon window was tested for an amino-acid-pair effect after single "
           f"codons are accounted for; {o2['n_sig_harm16']}/21 pairs pass family-wise error < 0.05 "
           f"({o2['n_sig_skat1']}/21 with the 1-df test). Arcs show the 8 strongest (the only ones stored "
           "individually); width and number = test statistic. The strongest pair is not two neighbours but the "
           f"E-site with the A-site (−2, 0; {pairs[0][2]:.0f}), ahead of the neighbouring (−1, 0) and (−2, −1), with "
           "exit-tunnel pairs (−3, −1) and (−3, −2) next. That geometry is why RiboTriad uses two overlapping "
           "triads, (−2, −1, 0) and (−3, −2, −1), rather than the E–P–A triad alone."),
-    ("b", "Individual amino-acid pair cells, fitted separately in biological batch 1 (x) and batch 2 (y). Shown: the "
+    ("b)", "Individual amino-acid pair cells, fitted separately in biological batch 1 (x) and batch 2 (y). Shown: the "
           "10 strongest cells found in either batch (z-scores; 10/10 keep their sign and |z| ≥ 2 in the other "
           f"batch, both ways). Across all {L2['n_active_cells_both_batches']:,} pair cells the two batches agree at "
           f"r = {L2['all_cells_pearson_r']:.2f}, against r = {L2['null_wt1vsWT2_vs_d1vsd2_r']:.2f} for the "
           "no-treatment replicate comparison. Label = positions: residues."),
-    ("c", "E–P–A tripeptides after all pair effects are removed, so what is left is cooperativity: each row is "
+    ("c)", "E–P–A tripeptides after all pair effects are removed, so what is left is cooperativity: each row is "
           "one tripeptide scored in batch 1 (○) and batch 2 (●); shown = the 10 strongest found in either batch "
           f"({len(cells3)} motifs, all keeping their sign and |z| ≥ 2 in the other batch). Purple, positive = the three "
           "residues together stall more than their pairs predict (super-additive: G-D-L, K-D-K, N-D-P, G-G-S, and "
@@ -98,7 +96,7 @@ paras = [
           "(sub-additive: the classic eIF5A motifs P-P-P and K-K-K, whose stall the pair terms already over-count). "
           f"All {L3['n_active_cells_both_batches']:,} tripeptide cells: r = {L3['all_cells_pearson_r']:.2f} between "
           f"batches (replicate null r = {L3['null_wt1vsWT2_vs_d1vsd2_r']:.2f})."),
-    ("d", "The strongest tripeptides in each RiboTriad window once smooth physico-chemical trends (harmonics) are "
+    ("d)", "The strongest tripeptides in each RiboTriad window once smooth physico-chemical trends (harmonics) are "
           "also removed (orthogonal residual, gene-clustered z). Left, E–P–A: non-proline motifs stall more "
           "(G-G-S, G-D-L, …), two proline-centred motifs less; small dots = the same motif scored separately in "
           "batch 1 (○) and batch 2 (●), all 8 agreeing in sign. Right, exit tunnel (−3, −2, −1): a separate set "
@@ -106,7 +104,8 @@ paras = [
 ]
 
 PLOT_H = 5.52
-fig, place = S.make_figure(PLOT_H, paras)
+fig, place = S.make_figure(PLOT_H, paras,
+                          title="Fig. 5 | Positional geometry and batch-replicated amino-acid motifs of eIF5A-dependent stalling (development-set exploratory).")
 W = S.FULL_W
 fig.text(0.995, 1 - 0.02 / fig.get_figheight(), "development-set exploratory", ha="right", va="top",
          fontsize=S.SMALL_FS, color=S.ORANGE, fontstyle="italic")

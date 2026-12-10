@@ -150,11 +150,13 @@ def _text_width_pt(s: str, prop: FontProperties) -> float:
     return w
 
 
-def _wrap(text: str, width_pt: float, prop: FontProperties) -> list[str]:
+def _wrap(text: str, width_pt: float, prop: FontProperties, first_offset_pt: float = 0.0) -> list[str]:
+    """Greedy word wrap; the first line is ``first_offset_pt`` narrower (room for a run-in label)."""
     lines, cur = [], ""
     for word in text.split():
         trial = word if not cur else cur + " " + word
-        if _text_width_pt(trial, prop) <= width_pt:
+        room = width_pt - (first_offset_pt if not lines else 0.0)
+        if _text_width_pt(trial, prop) <= room:
             cur = trial
         else:
             if cur:
@@ -166,49 +168,68 @@ def _wrap(text: str, width_pt: float, prop: FontProperties) -> list[str]:
 
 
 LINE_SPACING = 1.32
+PARA_GAP = 0.42  # extra space between legend paragraphs, in line heights
 
 
-def layout_legend(paragraphs: list[tuple[str, str]], width_in: float, indent_pt: float = 34.0):
-    """Wrap (label, body) paragraphs. Returns (wrapped, height_in)."""
-    prop = FontProperties(family="DejaVu Sans", size=LABEL_FS)
-    usable = (width_in * 72.0 - indent_pt - 6.0) * 0.93
-    wrapped, n_lines, n_gaps = [], 0, 0
+def _props():
+    reg = FontProperties(family="DejaVu Sans", size=LABEL_FS)
+    bold = FontProperties(family="DejaVu Sans", size=LABEL_FS, weight="bold")
+    return reg, bold
+
+
+def layout_legend(title: str, paragraphs: list[tuple[str, str]], width_in: float):
+    """Classic legend layout (MANUSCRIPT_PROTOCOL §2.3.4).
+
+    ``title`` = bold first line ("Fig. N | Headline."). Each (label, body) paragraph starts on a new
+    line; a non-empty label (e.g. "a)") is set in bold, run in before the body. Returns (layout, height_in).
+    """
+    reg, bold = _props()
+    usable = (width_in * 72.0 - 6.0) * 0.95
+    space = _text_width_pt(" ", reg)
+    layout = [("title", _wrap(title, usable, bold), 0.0)]
+    n_lines = len(layout[0][1])
     for label, body in paragraphs:
-        ls = _wrap(body, usable, prop)
-        wrapped.append((label, ls))
+        off = _text_width_pt(label, bold) + 1.6 * space if label else 0.0
+        ls = _wrap(body, usable, reg, first_offset_pt=off)
+        layout.append((label, ls, off))
         n_lines += len(ls)
-        n_gaps += 1
     line_h = LABEL_FS * LINE_SPACING / 72.0
-    height = n_lines * line_h + n_gaps * 0.42 * line_h + 0.12
-    return wrapped, height
+    height = n_lines * line_h + len(paragraphs) * PARA_GAP * line_h + 0.12
+    return layout, height
 
 
-def draw_legend(fig, wrapped, top_in: float, left_in: float, indent_pt: float = 34.0) -> None:
-    """Draw wrapped paragraphs starting ``top_in`` inches from the figure top."""
+def draw_legend(fig, layout, top_in: float, left_in: float) -> None:
+    """Draw the laid-out legend starting ``top_in`` inches from the figure top."""
     H = fig.get_figheight()
     W = fig.get_figwidth()
     line_h = LABEL_FS * LINE_SPACING / 72.0
     y = top_in
-    for label, lines in wrapped:
+    for k, (label, lines, off) in enumerate(layout):
+        if k == 0:  # title
+            for ln in lines:
+                fig.text(left_in / W, 1 - y / H, ln, fontsize=LABEL_FS, fontweight="bold", va="top",
+                         ha="left", color=INK)
+                y += line_h
+            continue
+        y += PARA_GAP * line_h
         if label:
-            fig.text(left_in / W, 1 - y / H, label, fontsize=LABEL_FS, fontweight="bold",
-                     va="top", ha="left", color=PURPLE)
-        for ln in lines:
-            fig.text((left_in + indent_pt / 72.0) / W, 1 - y / H, ln, fontsize=LABEL_FS,
-                     va="top", ha="left", color=INK)
+            fig.text(left_in / W, 1 - y / H, label, fontsize=LABEL_FS, fontweight="bold", va="top",
+                     ha="left", color=INK)
+        for n, ln in enumerate(lines):
+            x = left_in + (off / 72.0 if n == 0 else 0.0)
+            fig.text(x / W, 1 - y / H, ln, fontsize=LABEL_FS, va="top", ha="left", color=INK)
             y += line_h
-        y += 0.42 * line_h
 
 
-def make_figure(plot_h_in: float, paragraphs: list[tuple[str, str]], width_in: float = FULL_W,
-                legend_title: str = "How to read this figure"):
-    """Create a figure with a plot region of ``plot_h_in`` and a baked-in legend below.
+def make_figure(plot_h_in: float, paragraphs: list[tuple[str, str]], title: str, width_in: float = FULL_W):
+    """Create a figure with a plot region of ``plot_h_in`` and a baked-in classic legend below.
 
+    ``title`` is the bold legend headline ("Fig. N | ..."); ``paragraphs`` are (label, text) pairs, where
+    label "" is a plain overview sentence and "a)", "b)", ... are run-in panel labels.
     Returns (fig, place) where ``place(l, b, w, h)`` adds an axes using inch
     coordinates measured inside the plot region (origin bottom-left).
     """
-    paras = [("", legend_title)] + paragraphs
-    wrapped, leg_h = layout_legend(paras, width_in - 0.10)
+    layout, leg_h = layout_legend(title, paragraphs, width_in - 0.10)
     sep = 0.16
     H = plot_h_in + sep + leg_h
     fig = plt.figure(figsize=(width_in, H))
@@ -221,13 +242,7 @@ def make_figure(plot_h_in: float, paragraphs: list[tuple[str, str]], width_in: f
     y_line = (off - sep * 0.45) / H
     fig.add_artist(mpl.lines.Line2D([0.01, 0.99], [y_line, y_line], color=LIGHT_GREY, lw=0.6,
                                     transform=fig.transFigure))
-    # title line in bold ink, then the paragraphs
-    title_label, title_lines = wrapped[0]
-    top = plot_h_in + sep
-    fig.text(0.05 / width_in, 1 - top / H, legend_title, fontsize=LABEL_FS, fontweight="bold",
-             va="top", ha="left", color=INK)
-    line_h = LABEL_FS * LINE_SPACING / 72.0
-    draw_legend(fig, wrapped[1:], top + 1.42 * line_h, 0.05)
+    draw_legend(fig, layout, plot_h_in + sep, 0.05)
     return fig, place
 
 

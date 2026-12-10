@@ -1,4 +1,4 @@
-"""Figure 5 -- Synthetic Type-I calibration under realistic Ribo-seq nuisance.
+"""Extended Data Fig. 4 (file stem fig5_synthetic_calibration) -- Synthetic Type-I calibration under realistic Ribo-seq nuisance.
 
 Sources (read-only):
   results/v05_ribo_synth_cal_pass2.json    o2_pure_null_200, naive_skat_oracle_fail_30, dense_o2_to_o3_leakage_100
@@ -50,21 +50,20 @@ n_ci_cover = sum(r[2]["ci95"][0] <= ALPHA for r in cal)
 P = FS["params"]
 pf = lambda r: f"{r['rate']:.3f} [{r['ci95'][0]:.3f}, {r['ci95'][1]:.3f}]"  # noqa: E731
 paras = [
-    ("Idea", (
-        "Before trusting a significance test on real data, we fed it simulated ribosome-profiling data in which the true effect is ZERO, "
-        "but with the nuisances real data have: a few genes dominating the reads (Zipf skew), extra-binomial noise (Beta-Binomial "
-        "overdispersion), nonlinear nuclease cutting bias and correlated neighbouring codons (AR(1)). A well-behaved test at the 5% level "
-        "should then 'find' an effect in about 5 of every 100 simulated datasets (its false-positive rate); a broken test finds one almost every time. "
-        "Note: this calibration checks the harmonic / SKAT hypothesis-testing machinery from the earlier development framework, "
-        "not the RiboTriad held-out likelihood comparisons of Figs 2–4 and Extended Data Fig. 3 directly."
+    ("", (
+        "Simulated ribosome-profiling data with zero true effect but realistic nuisances (Zipf read skew, Beta-Binomial "
+        "overdispersion, nonlinear nuclease bias and AR(1) neighbouring-codon correlation), so a well-behaved 5%-level test "
+        "flags about 5 in 100 datasets and a broken one nearly all. This calibrates the harmonic / SKAT hypothesis-testing "
+        "machinery of the earlier development framework, not the RiboTriad held-out likelihood comparisons of Figs 2–4 and "
+        "Extended Data Fig. 3 directly."
     )),
-    ("a", (
+    ("a)", (
         f"The same {nv['n_reps']} null datasets analysed two ways. Each square is one dataset; filled red = the test wrongly declared an effect. "
         f"Treating every codon site as an independent observation (naive SKAT) rejects {naive['rej']}/{nv['n_reps']} = "
         f"{naive['rate']:.3f} [{naive['ci95'][0]:.3f}, {naive['ci95'][1]:.3f}]. Our quasi-binomial (QB) variance cap with HC2 leverage "
         f"correction and gene-clustered wild bootstrap rejects {qb_h['rej']}/{nv['n_reps']} (16-df harmonic) and {qb_s['rej']}/{nv['n_reps']} (1-df SKAT)."
     )),
-    ("b", (
+    ("b)", (
         "False-positive rate of every calibrated test in every scenario, with exact 95% Clopper–Pearson binomial CIs (wider for fewer "
         "simulated datasets, n printed per row). Red dashed line = the nominal 5% level. "
         f"{n_point_le}/{len(cal)} calibrated point estimates sit at or below 5%; the highest is {max_cal[1]} on the "
@@ -79,7 +78,8 @@ paras = [
 ]
 
 PH = 3.42
-fig, place = S.make_figure(PH, paras)
+fig, place = S.make_figure(PH, paras,
+                          title="Extended Data Fig. 4 | Quasi-binomial, gene-clustered inference holds the false-positive rate near nominal on simulated null data.")
 
 # ===================== panel a: waffles =====================================
 axa = place(0.12, 0.40, 2.05, 2.70)

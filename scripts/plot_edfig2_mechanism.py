@@ -89,12 +89,10 @@ BLOCKS = [  # label, columns key or fixed count, ridge getter, colour
 ]
 
 paras = [
-    ("What", "What happens inside the additive model, measured by 5-fold cross-validation within the development set "
-             "(train on four-fifths of the genes, score held-out log-likelihood on the rest, never splitting a "
-             "paralog family). DEVELOPMENT-SET EXPLORATORY: these numbers guided the design; they are not the "
-             "confirmatory final-test results of Figs 2–4 and Extended Data Fig. 3. All gains are in nats summed over the 5 folds; small ticks, "
-             "inset bars and dots show individual folds."),
-    ("a", f"Where single-codon and pair signal lives. The single-codon gain (+{o1_tot:,.0f} nats) splits into "
+    ("", "Measured by 5-fold cross-validation within the development set, never splitting a paralog family; these "
+         "development-set exploratory numbers guided the design and are not the confirmatory results of Figs 2–4 and "
+         "Extended Data Fig. 3. Gains are nats summed over the 5 folds; small ticks, inset bars and dots show individual folds."),
+    ("a)", f"Where single-codon and pair signal lives. The single-codon gain (+{o1_tot:,.0f} nats) splits into "
           f"{SH['dLL_o1_g6']:.1f}% from six coarse chemistry groups, "
           f"{SH['dLL_o1_aa_given_g6']:.1f}% from the exact amino acid within its group and "
           f"{SH['dLL_o1_syn_given_aa']:.1f}% from which synonymous codon is used. For pairs "
@@ -103,26 +101,27 @@ paras = [
           f"{SH['dLL_o2_g6_all21']:.1f}% for chemistry groups) and adjacent synonymous dicodons "
           f"add nothing ({S.fmt_signed(es['total_dLL_o2_syn_adj_given_o2aa'], 1)} nats, negative in 3 of 5 folds). This is why "
           "RiboTriad's higher-order blocks use amino acids, not codons."),
-    ("b", "The additive ladder, one block at a time, each scored against the step before it. Each order is split "
+    ("b)", "The additive ladder, one block at a time, each scored against the step before it. Each order is split "
           "into a smooth part (harmonics: low-dimensional physico-chemical trends) and the orthogonal residual "
           "left over (specific pair or triplet cells). At the triplet level the residual cells earn more than the "
           f"smooth trend (+{A['summary']['total_dLL_v2_o3bperp_vs_o3harm']:,.1f} vs "
           f"+{A['summary']['total_dLL_v2_o3harm_vs_o2full']:,.1f} nats; both positive in 5/5 folds): the Order-3 "
           "signal is carried by specific tripeptides, not a smooth chemical gradient. Inset: the two triplet steps "
           "fold by fold."),
-    ("c", "Why the pair block is dense and ridge-shrunk rather than sparsely screened. Training genes were "
+    ("c)", "Why the pair block is dense and ridge-shrunk rather than sparsely screened. Training genes were "
           "subsampled to 25% and 50% of each fold (100% = full fold). Dense all-pairs ridge beats sparse "
           f"empirical-Bayes screening at every size, in every fold (gap {S.fmt_signed(gap[0])}, "
           f"{S.fmt_signed(gap[1])}, {S.fmt_signed(gap[2])} nats; 0/5 folds favour screening), and the gap widens "
           "with more data. Harmonics on top of dense pairs add little."),
-    ("d", "How hard each block is shrunk. Each dot is one fold's cross-validated ridge penalty λ against the "
+    ("d)", "How hard each block is shrunk. Each dot is one fold's cross-validated ridge penalty λ against the "
           "block's number of parameters (log scales). The 128-harmonic block, with few smooth parameters, needed "
           "very heavy shrinkage (λ up to 128,000), consistent with its small secondary gain; the cell-level blocks "
           f"settle at λ = 25–200. Fitted overdispersion ρ in these folds: {min(rho6):.4f}–{max(rho6):.4f}."),
 ]
 
 PLOT_H = 4.15
-fig, place = S.make_figure(PLOT_H, paras)
+fig, place = S.make_figure(PLOT_H, paras,
+                          title="Extended Data Fig. 2 | Inside the additive decomposition: signal partition, additive ladder, sample efficiency and shrinkage.")
 fig.text(0.995, 1 - 0.02 / fig.get_figheight(), "development-set exploratory", ha="right", va="top",
          fontsize=S.SMALL_FS, color=S.ORANGE, fontstyle="italic")
 

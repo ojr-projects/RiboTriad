@@ -1,4 +1,4 @@
-"""Extended Data Fig. 1 -- research and audit governance behind RiboTriad (procedural context for Methods 3.1).
+"""Extended Data Fig. 1 -- research and audit governance behind RiboTriad (procedural context for Methods 4.1).
 
 Modelled on weft-repair/figures/edfig1_governance (docs/MANUSCRIPT_PROTOCOL.md section 1.4).
 Not an empirical result. Every count is parsed from committed files, with assert checks:
@@ -88,25 +88,24 @@ fmt_day = lambda d: f"{int(d[8:])} Dec"  # noqa: E731
 
 # ------------------------------------------------------------------ legend text
 paras = [
-    ("What", (
-        "How RiboTriad was actually built and checked, read left to right. The model was developed by open exploration on the "
-        "development set only. An external, read-only auditor (a separate AI model family that read code and results but never "
-        "edited them) had to say GO before the validation holdout could be opened once; a second locked look then opened the final "
-        "test set once, after which it counts as spent. Procedural context for Methods 3.1, not a result in its own right."
+    ("", (
+        "How RiboTriad was built and checked, read left to right: open exploration on the development set only, with "
+        "read-only audits by a separate AI model family that had to say GO before the validation holdout and then the final "
+        "test set were each opened once. Procedural context for Methods 4.1 and Extended Data Note 1, not a result in its own right."
     )),
-    ("Audits", (
+    ("Audits:", (
         f"Circles 1–6 are the audit passes in order (1–3 before the validation run, 4 after it, 5 before the final test, 6 after it; orange = NO-GO, black = GO). The small squares under each circle are the auditor's "
         f"numbered requests ('steers', {N_STEER} in total, all parsed from the committed audit log). Square colour = the kind of "
         f"problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead until it was fixed ({N_BLOCK} of "
         f"them); outline = WORDING, a change to how a result may be described; black dot = partly waived by O.J.R. "
         f"({len(WAIVED)}, all about the E. coli cohorts that were then excluded)."
     )),
-    ("Arms", (
+    ("Arms:", (
         "Lines above the rail are ideas pursued alongside the main model (dashed = exploratory). Red × = failed on data; "
         "orange × = claim withdrawn, demoted or narrowed after an audit; grey ring = dropped from scope. Labels hanging under the "
         "rail list further claims closed or qualified at that point."
     )),
-    ("Tests", (
+    ("Tests:", (
         f"Dots above each one-shot run are its pre-registered gates (filled = passed; small grey = secondary ablation checks). The "
         f"open red dot is the 3-seed neural-network parity gate, demoted to a reported comparison before the validation run; scored "
         f"as originally written it would have failed in both tiers ({S.fmt_signed(mlp_vd['dLL'])} and {S.fmt_signed(mlp_vf['dLL'])} "
@@ -115,7 +114,8 @@ paras = [
     )),
 ]
 
-fig, place = S.make_figure(4.95, paras)
+fig, place = S.make_figure(4.95, paras,
+                          title="Extended Data Fig. 1 | Development and audit chronology of RiboTriad.")
 W = S.FULL_W
 ax_w, ax_h = W - 0.12, 4.80
 ax = place(0.06, 0.08, ax_w, ax_h)

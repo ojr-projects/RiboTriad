@@ -1,4 +1,4 @@
-"""Figure 2 -- Negative controls: unqualified Order-3 specificity vs transferable Order-2 drift.
+"""Fig. 3 (file stem fig2_negative_controls) -- Negative controls: unqualified Order-3 specificity vs transferable Order-2 drift.
 
 Source (read-only): results/v06_vault_final_confirmatory.json
   P1_pooled / P2_cross_batch .subsets.<subset>.{v06_vs_Dense21, Dense21_vs_O1, v06_vs_O1}
@@ -57,15 +57,14 @@ d = ctrl("d1_vs_d2")
 sw = ctrl("Swapped_d1WT2_vs_WT1d2")
 pct = lambda x, ref, nd=1: f"{100 * x / ref:.{nd}f}%"  # noqa: E731
 paras = [
-    ("Idea", (
-        "A negative control asks the model a question with no eIF5A biology in it. Instead of 'depleted vs wild type' we train and score "
-        "on 'replicate 1 vs replicate 2 of the same strain' (WT1 vs WT2; eIF5Ad1 vs eIF5Ad2) or on a deliberately scrambled pairing (Swapped batch = "
-        "eIF5Ad1+WT2 vs WT1+eIF5Ad2, which mixes treatment with batch). If a model block is learning real eIF5A-dependent signal, it should gain "
-        "nothing (≤ 0) on these controls; if it is learning sequencing quirks or batch drift, it will 'win' on them too. "
-        "Coloured points = real treatment designs; grey points = controls; error bars = 95% paralog-family bootstrap CIs; "
-        "black ticks = 7-mer homology-purged set and open circles = unpurged set (point estimates, each scored on its own ORF set: 1,234 and 1,356 ORFs vs 1,264 paralog-purged)."
+    ("", (
+        "A negative control asks a question with no eIF5A biology in it: replicate 1 vs replicate 2 of the same strain "
+        "(WT1 vs WT2; eIF5Ad1 vs eIF5Ad2) or a scrambled pairing that mixes treatment with batch (Swapped batch = "
+        "eIF5Ad1+WT2 vs WT1+eIF5Ad2). A block that learns real eIF5A-dependent signal should gain nothing (≤ 0) on them; "
+        "one that learns sequencing quirks or batch drift will 'win' on them too."
     )),
-    ("a", (
+    ("a)", (
+        "Coloured points = real treatment designs; grey points = controls; error bars = 95% paralog-family bootstrap CIs; black ticks = 7-mer homology-purged set and open circles = unpurged set (point estimates, each on its own ORF set: 1,234 and 1,356 ORFs vs 1,264 paralog-purged). "
         f"Order-3 (double-triad) increment, RiboTriad − all-pairs. Real designs gain {fmt(get('real', 'pooled', 'v06_vs_Dense21')['dLL'])} "
         f"(pooled), {fmt(get('real', 'B1_to_B2', 'v06_vs_Dense21')['dLL'])} and {fmt(get('real', 'B2_to_B1', 'v06_vs_Dense21')['dLL'])} nats; "
         f"every control is strictly negative with its whole CI below zero (WT1 vs WT2 {fmt(w['v06_vs_Dense21']['dLL'])} "
@@ -73,14 +72,14 @@ paras = [
         f"Swapped batch {fmt(sw['v06_vs_Dense21']['dLL'])} {S.fmt_ci(sw['v06_vs_Dense21']['ci95'])}). Order-3 adds no transferable artefact: "
         "it is treatment-specific, unqualified."
     )),
-    ("b", (
+    ("b)", (
         f"Order-2 (all-pairs) increment, all-pairs − single-codon. The real pooled gain is large ({fmt(P1_D21)}), but unlike Order-3 it does not vanish on "
         f"controls: WT1 vs WT2 is null ({fmt(w['Dense21_vs_O1']['dLL'])} {S.fmt_ci(w['Dense21_vs_O1']['ci95'])}, {pct(w['Dense21_vs_O1']['dLL'], P1_D21)} of real "
         f"pooled), yet eIF5Ad1 vs eIF5Ad2 keeps {fmt(d['Dense21_vs_O1']['dLL'])} {S.fmt_ci(d['Dense21_vs_O1']['ci95'])} ({pct(d['Dense21_vs_O1']['dLL'], P1_D21)}) "
         f"and Swapped batch keeps {fmt(sw['Dense21_vs_O1']['dLL'])} {S.fmt_ci(sw['Dense21_vs_O1']['ci95'])} ({pct(sw['Dense21_vs_O1']['dLL'], P1_D21)}). "
         "Orange = control CI wholly above zero, i.e. some Order-2 structure transfers without the treatment, so Order-2 claims are qualified."
     )),
-    ("c", (
+    ("c)", (
         "The pre-registered gates on the whole post-codon model (RiboTriad − single-codon), shown as % of the real pooled gain "
         f"({fmt(P1_O1)}). Grey zone = allowed. WT1 vs WT2 must not have a CI above zero ({fmt(w['v06_vs_O1']['dLL'])}: {s2_pass('WT1_vs_WT2').lower()}); "
         f"eIF5Ad1 vs eIF5Ad2 must not have a positive CI or must stay < 10% ({fmt(d['v06_vs_O1']['dLL'])} {S.fmt_ci(d['v06_vs_O1']['ci95'])} "
@@ -91,7 +90,8 @@ paras = [
     )),
 ]
 
-fig, place = S.make_figure(4.95, paras)
+fig, place = S.make_figure(4.95, paras,
+                          title="Fig. 3 | Order-3 gains vanish on negative controls, whereas Order-2 gains partly transfer without treatment.")
 
 xs = list(range(len(COLS)))
 
