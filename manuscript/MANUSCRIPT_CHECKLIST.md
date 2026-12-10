@@ -21,7 +21,7 @@
   - Rich, slightly for-dummies legend rendered directly below each image in axis-label font size.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2). *(M5 minor item: align Fig. 1a `O1` label/legend to 7 positions `-6..0` matching `build_sparse_o1_csr`.)*
 - [x] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
-  - Complete draft ([`manuscript/draft.md`](draft.md)) explicitly referencing Figures 1–5 and verified result artifacts (zero hard-coded stale numbers).
+  - Complete draft ([`manuscript/draft.md`](draft.md)) explicitly referencing Main Figs 1–5 + Extended Data Figs 1–4 and verified result artifacts (zero hard-coded stale numbers; updated `c8f6903` to ~115-word Methods §3.1 lead-in + full `Extended Data Note 1`).
 - [x] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
   - Fresh, clean-context Neon subagent reviewed `manuscript/draft.md` for big-picture scientific sense, logical coherence, and real-world payoff ([`manuscript/review_m4_neon.md`](review_m4_neon.md)).
   - Substantive structural and parity fixes integrated into `manuscript/draft.md`.
@@ -58,7 +58,7 @@
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [x] Final Figures (`PNG` + `PDF`, **5 Main + 4 Extended Data**, with baked-in for-dummies legends in axis-label font size; `d3bc540`)
-    - [ ] Final Manuscript (`PDF` + source; prose reorganized & diversified `f59308c` / `8a6253b`; awaiting final 1-command `build_manuscript_pdf.py` refresh + O.J.R. author list) + concise audit/process transparency summary
+    - [ ] Final Manuscript (`PDF` + source; `c8f6903`-synced ultra-brief Methods §3.1 + `Extended Data Note 1`, trimmed Abstract `961f42e`, prose polish `8a6253b`; awaiting final 1-command `build_manuscript_pdf.py` refresh + O.J.R. author list) + concise audit/process transparency summary
     - [x] Tool / Data / Database Packaging (`ribotriad` v0.6.0 installable package in `pyproject.toml` + `src/ribotriad/` + `tests/test_ribotriad.py` + `scripts/verify_ribotriad_integrity.py`)
     - [x] Resource Website (`N/A — skipped by default per MANUSCRIPT_PROTOCOL.md §3`)
   - O.J.R. completes full read & approval → Zenodo DOI minted → Assets released.
