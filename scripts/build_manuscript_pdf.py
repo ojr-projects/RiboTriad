@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile manuscript/draft.md + figures/fig1..fig5 + figures/edfig1_governance into
+"""Compile manuscript/draft.md + the 5 main and 4 Extended Data figures into
 manuscript/RiboTriad_manuscript.pdf.
 
 Mode C, Stage M6.5 (docs/MANUSCRIPT_PROTOCOL.md). Deterministic: same inputs
@@ -13,14 +13,17 @@ Pipeline
        - zero-width break opportunities after "_" and "/" in remaining code
          spans so long identifiers cannot overflow the justified measure;
        - lists directly under a paragraph line are honoured (GitHub-style);
+       - "Fig. N" citations are bound with a non-breaking space;
        - each figure is inserted as a full-width float right after the
          paragraph that first cites it ("Fig. N"), captioned with its entry
          from "Figure Captions & Supplementary Pointers";
        - the "Table N. ..." paragraph under each main table becomes that
          table's caption (number checked against reading order);
-       - Extended Data Fig. 1 (figures/edfig1_governance) is set on its own
-         page in an "Extended Data" section, and the Supplementary Tables
-         start on fresh landscape pages at the end.
+       - Extended Data Figs 1-4 are each set on their own page in an
+         "Extended Data" section, captioned from the same pointer list, and
+         the Supplementary Tables start on fresh landscape pages at the end.
+     Figure numbers follow the canonical 5 main + 4 Extended Data layout
+     (FIGS / ED_FIGS below map display number -> file stem in figures/).
   2b. Typst post-processing of pandoc tables: content-sized columns and
       booktabs-style top / header / bottom rules (styling in the template).
   3. pandoc (markdown -> typst body), then typst compiles
@@ -44,23 +47,23 @@ DRAFT = ROOT / "manuscript" / "draft.md"
 TEMPLATE = ROOT / "scripts" / "manuscript_template.typ"
 OUT = ROOT / "manuscript" / "RiboTriad_manuscript.pdf"
 
-FIGS = {
-    1: "fig1_hierarchy_generalization",
-    2: "fig2_negative_controls",
-    3: "fig3_cell_concordance",
-    4: "fig4_replication_purge_stability",
-    5: "fig5_synthetic_calibration",
+FIGS = {  # main figures: display number -> file stem
+    1: "fig6_data_panorama",
+    2: "fig1_hierarchy_generalization",
+    3: "fig2_negative_controls",
+    4: "fig3_cell_concordance",
+    5: "fig7_motif_biology",
+}
+ED_FIGS = {  # Extended Data figures: display number -> file stem
+    1: "edfig1_governance",
+    2: "edfig2_mechanism",
+    3: "fig4_replication_purge_stability",
+    4: "fig5_synthetic_calibration",
 }
 # Max image height inside the 264 mm text block, leaving room for the caption.
-# Only Fig. 1 (180 x 268 mm natively) is height-limited: it is scaled to ~94 %,
-# which keeps its baked-in 7 pt legend at ~6.6 pt.
+# Figures taller than this (e.g. the model-hierarchy figure, 180 x 268 mm natively)
+# are scaled down to fit, which keeps their baked-in 7 pt legend at >= ~6.6 pt.
 MAX_FIG_H_MM = 251.0
-ED_FIG = "edfig1_governance"
-ED_CAPTION = ("Development and audit chronology of RiboTriad, read left to right. Procedural context for "
-              "Methods 3.1, not a result: the six read-only audit passes with every numbered steer, the "
-              "exploratory arms that were dropped, withdrawn or demoted, the SHA256-locked pre-registrations, "
-              "and the single looks at the validation holdout and the final test set. All counts are parsed "
-              "from the committed audit log; the legend inside the figure explains every mark.")
 TEXT_W_MM = 174.0
 
 ZW = "​"
@@ -118,13 +121,14 @@ def figure_block(n: int, caption_typ: str) -> str:
 RAW_TYP = "\n```{{=typst}}\n{}\n```\n"
 
 
-def ed_block() -> str:
-    pdf = ROOT / "figures" / f"{ED_FIG}.pdf"
+def ed_block(n: int, caption_typ: str) -> str:
+    pdf = ROOT / "figures" / f"{ED_FIGS[n]}.pdf"
     w_mm, h_mm = pdf_size_mm(pdf)
     width = min(TEXT_W_MM, w_mm * MAX_FIG_H_MM / h_mm)
+    brk = "#pagebreak(weak: true)\n" if n > 1 else ""
     return RAW_TYP.format(
-        f"#figure(image(\"/figures/{ED_FIG}.pdf\", width: {width:.1f}mm), kind: \"edfig\",\n"
-        f"  supplement: [Extended Data Fig.], caption: [{ED_CAPTION}]) <edfig1>")
+        f"{brk}#figure(image(\"/figures/{ED_FIGS[n]}.pdf\", width: {width:.1f}mm), kind: \"edfig\",\n"
+        f"  supplement: [Extended Data Fig.], caption: [{caption_typ}]) <edfig{n}>")
 
 
 def table_captions(body: str) -> str:
@@ -179,18 +183,24 @@ def build() -> None:
     # ---- figure captions (from the pointer list at the end) ----------------
     caps = {}
     for n in FIGS:
-        m = re.search(rf"^- \*\*Figure {n}\*\* \([^\n]*?\): (.+)$", body, re.M)
-        assert m, f"caption for Figure {n} not found"
+        m = re.search(rf"^- \*\*Figure {n}\*\* \(`figures/{FIGS[n]}\.png`[^\n]*?\): (.+)$", body, re.M)
+        assert m, f"caption for Figure {n} ({FIGS[n]}) not found"
         caps[n] = m.group(1).strip()
+    ed_caps = {}
+    for n in ED_FIGS:
+        m = re.search(rf"^- \*\*Extended Data Fig\. {n}\*\* \(`figures/{ED_FIGS[n]}\.png`[^\n]*?\): (.+)$",
+                      body, re.M)
+        assert m, f"caption for Extended Data Fig. {n} ({ED_FIGS[n]}) not found"
+        ed_caps[n] = m.group(1).strip()
 
     # ---- insert each figure after the paragraph that first cites it --------
     paras = body.split("\n\n")
     placed: dict[int, int] = {}
     for i, p in enumerate(paras):
-        if p.lstrip().startswith(("#", "- **Figure")):
+        if p.lstrip().startswith(("#", "- **Figure", "- **Extended Data")):
             continue
         for n in FIGS:
-            if n not in placed and re.search(rf"Fig\. {n}(?![0-9])", p):
+            if n not in placed and re.search(rf"(?<!Data )Fig\. {n}(?![0-9])", p):
                 placed[n] = i
     assert sorted(placed) == list(FIGS), placed
     order = sorted(FIGS, key=lambda n: placed[n])
@@ -207,8 +217,11 @@ def build() -> None:
     brk = RAW_TYP.format("#pagebreak(weak: true)")
     # the wide six-column supplementary tables are set landscape (one row per line)
     land = RAW_TYP.format("#set page(flipped: true)")
-    body = body.replace(sup, brk + "\n## Extended Data\n" + ed_block() + land + sup)
+    ed_typ = "".join(ed_block(n, pandoc_to_typst(fix_code_spans(ed_caps[n]))) for n in sorted(ED_FIGS))
+    body = body.replace(sup, brk + "\n## Extended Data\n" + ed_typ + land + sup)
 
+    # keep "Fig. N" / "Figs N–M" on one line (non-breaking space; formatting only)
+    body = re.sub(r"\b(Figs?\.?) (?=\d)", "\\1\u00a0", body)
     body_typ = style_tables(pandoc_to_typst(fix_code_spans(body)))
     title_typ = pandoc_to_typst(fix_code_spans(title_md))
     meta_typ = pandoc_to_typst(fix_code_spans(meta_md))

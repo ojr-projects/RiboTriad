@@ -92,7 +92,7 @@ paras = [
     ("What", "What happens inside the additive model, measured by 5-fold cross-validation within the development set "
              "(train on four-fifths of the genes, score held-out log-likelihood on the rest, never splitting a "
              "paralog family). DEVELOPMENT-SET EXPLORATORY: these numbers guided the design; they are not the "
-             "confirmatory final-test results of Figs 1–4. All gains are in nats summed over the 5 folds; small ticks, "
+             "confirmatory final-test results of Figs 2–4 and Extended Data Fig. 3. All gains are in nats summed over the 5 folds; small ticks, "
              "inset bars and dots show individual folds."),
     ("a", f"Where single-codon and pair signal lives. The single-codon gain (+{o1_tot:,.0f} nats) splits into "
           f"{SH['dLL_o1_g6']:.1f}% from six coarse chemistry groups, "

@@ -4,7 +4,7 @@
 
 DEVELOPMENT-SET EXPLORATORY ONLY (T05-S35). Every number comes from development-set scans;
 the confirmatory Order-3 evidence is the held-out likelihood and gene-disjoint concordance of
-Figs 1-4, not these motifs.
+Figs 2-4, not these motifs.
 
 Sources (read-only):
   results/v02_ribo_yeast_dev.json   -- batch_stratified_o2_scan (16-df harmonic / 1-df SKAT position-pair
@@ -76,7 +76,7 @@ paras = [
     ("What", "Which positions and which amino acids carry the eIF5A-dependent signal. DEVELOPMENT-SET EXPLORATORY: "
              "every value here comes from scans of the development set only, run while the model was being built. "
              "They show where to look and what the model is made of; the confirmatory evidence that tripeptide "
-             "effects are real is the held-out likelihood and unseen-gene concordance of Figs 1–4, not these motifs. "
+             "effects are real is the held-out likelihood and unseen-gene concordance of Figs 2–4, not these motifs. "
              "Positions: 0 = A-site, −1 = P-site, −2 = E-site, −3 … −6 = exit tunnel."),
     ("a", f"Every pair of positions in the 7-codon window was tested for an amino-acid-pair effect after single "
           f"codons are accounted for; {o2['n_sig_harm16']}/21 pairs pass family-wise error < 0.05 "
@@ -170,9 +170,9 @@ axa.axis("off")
 axb = place(4.62, 3.15, 1.95, 1.95)
 S.panel_label(axb, "b", "Amino-acid pairs, batch 1 vs batch 2", x=-0.36, y=1.04)
 n2 = {  # labelled cells: (dx, dy, ha)
-    "(-2,0):D-P": (-0.6, 0.0, "right"), "(-3,-1):L-D": (-0.4, -1.8, "center"), "(-1,0):V-G": (-0.6, 0.3, "right"),
+    "(-2,0):D-P": (-0.6, 0.0, "right"), "(-3,-1):L-D": (-0.4, -1.8, "center"), "(-1,0):V-G": (-7.4, 1.4, "right"),
     "(-2,-1):P-G": (0.6, -0.5, "left"), "(-2,0):K-G": (0.0, 1.4, "center"), "(-2,0):R-R": (0.6, -0.4, "left"),
-    "(-1,0):K-G": (0.8, -0.2, "left"), "(-1,0):P-P": (-0.6, 0.6, "right"),
+    "(-1,0):K-G": (0.8, -0.2, "left"), "(-1,0):P-P": (-6.7, -1.9, "right"),
 }
 assert set(n2) <= set(cells2)
 
@@ -190,17 +190,21 @@ for cell, (z1, z2) in sorted(cells2.items()):
     axb.plot(z1, z2, "o", ms=3.6, color=O2C, mec="white", mew=0.4, zorder=4)
     if cell in n2:
         dx, dy, ha = n2[cell]
-        axb.text(z1 + dx, z2 + dy, lab2(cell), ha=ha, va="center", fontsize=S.SMALL_FS - 0.6, color="#0f6e52",
-                 zorder=5, bbox=dict(fc="white", ec="none", pad=0.3, alpha=0.85))
+        lead = abs(dx) > 3  # far-placed labels in the crowded cluster get a leader line
+        axb.annotate(lab2(cell), (z1, z2), xytext=(z1 + dx, z2 + dy), ha=ha, va="center",
+                     fontsize=S.SMALL_FS - 0.6, color="#0f6e52", zorder=5,
+                     bbox=dict(fc="white", ec="none", pad=0.3, alpha=0.85),
+                     arrowprops=dict(arrowstyle="-", color="#0f6e52", lw=0.4, shrinkA=1, shrinkB=2.5)
+                     if lead else None)
 axb.set_xlim(-17, 17)
 axb.set_ylim(-17, 17)
 axb.set_aspect("equal")
 axb.set_xlabel("z in batch 1", labelpad=1.5)
 axb.set_ylabel("z in batch 2", labelpad=1)
 S.clean(axb)
-axb.text(-16, 16, f"{len(cells2)} cells: top 10 from each batch\n"
+axb.text(16.5, -5.6, f"{len(cells2)} cells: top 10 from each batch\n"
                   f"all {L2['n_active_cells_both_batches']:,} cells: r = {L2['all_cells_pearson_r']:.2f}\n"
-                  f"replicate null: r = {L2['null_wt1vsWT2_vs_d1vsd2_r']:.2f}", ha="left", va="top",
+                  f"replicate null: r = {L2['null_wt1vsWT2_vs_d1vsd2_r']:.2f}", ha="right", va="top",
          fontsize=S.SMALL_FS - 0.4, color=S.DARK_GREY)
 axb.text(15.5, -16, "dashed: same z\nin both batches", ha="right", va="bottom", fontsize=S.SMALL_FS - 0.6,
          color=S.GREY)

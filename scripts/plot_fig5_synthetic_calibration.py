@@ -56,7 +56,7 @@ paras = [
         "overdispersion), nonlinear nuclease cutting bias and correlated neighbouring codons (AR(1)). A well-behaved test at the 5% level "
         "should then 'find' an effect in about 5 of every 100 simulated datasets (its false-positive rate); a broken test finds one almost every time. "
         "Note: this calibration checks the harmonic / SKAT hypothesis-testing machinery from the earlier development framework, "
-        "not the RiboTriad held-out likelihood comparisons of Figs 1–4 directly."
+        "not the RiboTriad held-out likelihood comparisons of Figs 2–4 and Extended Data Fig. 3 directly."
     )),
     ("a", (
         f"The same {nv['n_reps']} null datasets analysed two ways. Each square is one dataset; filled red = the test wrongly declared an effect. "
