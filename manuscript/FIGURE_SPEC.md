@@ -9,13 +9,30 @@
 
 ## Stage / Milestone
 - **Project:** `RiboTriad` (`v0.6`, yeast `GSE89704` `eIF5Ad` vs `WT`, `VAULT_RAW_COMMIT = 350e7b1`)
-- **Stage:** Mode C — **M1** (Abstract Briefs) → **M2** (Claude Opus Figure Design, Rendering & Visual Audit)
+- **Stage:** Mode C — **M1/M2** → **M6.5** (Reorganized to **5 Main Figures + 4 Extended Data Figures**)
+- **Final Manuscript Numbering Map (Canonical):**
+  - **Figure 1** → `figures/fig6_data_panorama.png` / `.pdf` (Genome topography, 3-way split, development-set periodicity, Zipf skew & quasi-binomial weight cap)
+  - **Figure 2** → `figures/fig1_hierarchy_generalization.png` / `.pdf` (Additive model blocks & final-test held-out generalization)
+  - **Figure 3** → `figures/fig2_negative_controls.png` / `.pdf` (Negative controls: unqualified Order-3 specificity vs. Order-2 drift)
+  - **Figure 4** → `figures/fig3_cell_concordance.png` / `.pdf` (Gene-disjoint parameter concordance vs. four in-run empirical nulls)
+  - **Figure 5** → `figures/fig7_motif_biology.png` / `.pdf` (Positional pair geometry & batch-replicated motifs; development-set exploratory)
+  - **Extended Data Fig. 1** → `figures/edfig1_governance.png` / `.pdf` (Research & audit governance chronology for Methods §3.1)
+  - **Extended Data Fig. 2** → `figures/edfig2_mechanism.png` / `.pdf` (Inside the additive model: tier partition, ladder, sample efficiency, ridge λ; development-set exploratory)
+  - **Extended Data Fig. 3** → `figures/fig4_replication_purge_stability.png` / `.pdf` (Cross-tier replication & homology-purge stability)
+  - **Extended Data Fig. 4** → `figures/fig5_synthetic_calibration.png` / `.pdf` (Synthetic Type-I error calibration of earlier harmonic/SKAT tests)
 
 ---
 
 ## Section 1 — Abstract Message Brief (Owner: Gemini Neon)
 
-### Figure 1 — Hierarchical Model Decomposition & Order-3 Generalization on `VAULT_FINAL`
+### Figure 1 (file: `fig6_data_panorama`) — Genome-Wide Split Topography, Codon Resolution, Zipf Skew & Weight Cap
+- **Core Takeaway (1–2 plain sentences):** Across all 5,577 valid single-exon yeast nuclear ORFs spanning all 16 chromosomes, the deterministic ORF-name hash interleaves training and held-out sets evenly and cleanly separates paralog families and 7-mer homologs; on the development set alone, footprints show crisp 3-nt reading-frame periodicity and extreme Zipf gene skew that the quasi-binomial weight cap compresses near gene site-share parity.
+- **Decisive Contrast / Boundary (`T05-S35`):** Sequence/manifest tracks (`5,577` valid ORFs, `5,269` paralog families, `92` paralog-purged + `30` 7-mer-purged final-test ORFs) cover the full yeast genome, whereas panels c–e strictly access development-set footprints only (`173,239` active sites in `1,983` genes; top-50 share `52.58%` of reads vs. `11.0%` of capped weight and `9.5%` of sites; labeled development-set exploratory).
+- **Verified Source Artifacts:** `splits/yeast_paralog_clusters.json`, `splits/vault_final_paralog_purge.json`, `results/v01_ribo_gateB_yeast_dev.json`, and `figures/data/dev_footprint_panorama.json` (derived solely inside development-set ORF windows from `scratch/data/`).
+
+---
+
+### Figure 2 (file: `fig1_hierarchy_generalization`) — Hierarchical Model Decomposition & Order-3 Generalization on `VAULT_FINAL`
 - **Core Takeaway (1–2 plain sentences):** Across unseen yeast gene families in the locked `VAULT_FINAL` holdout, adding the contiguous double-triad Order-3 block (`Tri2_min1`: positions `(-2,-1,0)` and `(-3,-2,-1)`) on top of single codons (`O1`) and all 21 amino-acid pairs (`Dense21`) delivers large, statistically decisive out-of-sample log-likelihood gains—beating every structured comparator (including single-triad `DenseTriEPA15`) and a frozen gradient-boosted baseline (`GBDT`) in both Pooled and reciprocal cross-batch (`B1→B2`, `B2→B1`) evaluations.
 - **Decisive Contrast / Baseline:**
   - Contrast `v0.6_Primary` (`O1 + Dense21 + Tri2_min1`) against the baseline hierarchy and comparators across all three evaluation designs (`P1_pooled`, `P2_cross_batch.B1_to_B2`, `P2_cross_batch.B2_to_B1`) on `primary_multi_mapping_purged` (`1,264` ORFs; `934` genes / `931` paralog families `>= 20` reads) alongside `sensitivity_aa7mer_homology_purged` (`1,234` ORFs):
@@ -35,7 +52,7 @@
 
 ---
 
-### Figure 2 — Negative Controls Separating Order-3 Treatment Specificity from Transferable Order-2 Drift
+### Figure 3 (file: `fig2_negative_controls`) — Negative Controls Separating Order-3 Treatment Specificity from Transferable Order-2 Drift
 - **Core Takeaway (1–2 plain sentences):** On all three negative-control contrasts (`WT1_vs_WT2`, `d1_vs_d2`, and `Swapped_d1WT2_vs_WT1d2`), the Order-3 tripeptide increment (`v0.6 - Dense21`) collapses strictly below zero, confirming that Order-3 gains are not replicate drift or sequencing noise—in sharp contrast to Order-2 (`Dense21 - O1`), which retains measurable transferable structure in non-treatment contrasts.
 - **Decisive Contrast / Baseline:**
   - Contrast real treatment `P1_pooled` and `P2_cross_batch` (`B1→B2`, `B2→B1`) against the three `S2_negative_controls` (`WT1_vs_WT2`, `d1_vs_d2`, `Swapped_d1WT2_vs_WT1d2`) on `primary_multi_mapping_purged` (`1,264` ORFs):
@@ -50,7 +67,7 @@
 
 ---
 
-### Figure 3 — Gene-Disjoint Cell Parameter Concordance Across Unseen Gene Families vs. In-Run Empirical Nulls
+### Figure 4 (file: `fig3_cell_concordance`) — Gene-Disjoint Cell Parameter Concordance Across Unseen Gene Families vs. In-Run Empirical Nulls
 - **Core Takeaway (1–2 plain sentences):** Individual Order-3 tripeptide parameters estimated independently on training genes (`DEV + VAL_DEV`, `4,221` ORFs) agree strongly with parameters estimated independently on unseen `VAULT_FINAL` gene families (`1,264` primary ORFs), clearing all four in-run empirical null contrasts by large margins on both Pearson linear correlation (`r`) and Spearman rank correlation (`rho`).
 - **Decisive Contrast / Baseline:**
   - Compare real disjoint-gene concordance across `pooled`, `B1_to_B2`, and `B2_to_B1` against the four in-run pooled-design empirical nulls (`WT1_vs_WT2`, `d1_vs_d2`, `Swapped_d1WT2_vs_WT1d2`, `Batch_B1_vs_B2`) across the three parameter tiers on `primary_multi_mapping_purged`:
@@ -67,8 +84,15 @@
 
 ---
 
-### Figure 4 — Cross-Vault Replication Stability, Homology-Purge Invariance, and Synthetic Type-I Error Calibration
-*(Note to Claude Opus: You may render this as one clean two-part figure OR split into Figure 4 [Cross-Vault & Homology-Purge Stability] and Figure 5 [Synthetic Overdispersion & Leakage Calibration] if two simpler figures are cleaner and easier to read.)*
+### Figure 5 (file: `fig7_motif_biology`) — Ribosome Positional Pair Geometry & Batch-Replicated Motifs (Development-Set Exploratory)
+- **Core Takeaway (1–2 plain sentences):** Across the 7-codon nascent-peptide window (`-6..0`), pairwise eIF5A-depletion interactions peak at the non-adjacent E-to-A pair `(-2, 0)` and extend into proximal exit-tunnel pairs `(-3, -1)` and `(-3, -2)`, motivating the contiguous double-triad architecture, while individual amino-acid pair and Order-3 tripeptide cells replicate strongly across biological batches in development-set scans.
+- **Honest Caveat / Boundary to Preserve Visually (`T05-S35`):** Label explicitly as development-set exploratory (`v02` scan stores only the top 8 of 21 position pairs individually); confirmatory Order-3 proof rests on unseen-gene likelihood and concordance (Figs. 2–4), and canonical `P-P-P` / `K-K-K` negative Order-3 residuals reflect sub-additive adjustments relative to over-predicting pairwise terms.
+- **Verified Source Artifacts:** `results/v02_ribo_yeast_dev.json` (`batch_stratified_o2_scan`, `batch_stratified_o3_epa`, `batch_stratified_o3_eep`, `b1_vs_b2_o3_concordance`), `results/v05_ribo_yeast_pass2.json` (`partD2_out_of_sample_concordance`).
+
+---
+
+### Extended Data Figs. 3 & 4 (files: `fig4_replication_purge_stability`, `fig5_synthetic_calibration`) — Cross-Vault Replication Stability, Homology-Purge Invariance, and Synthetic Type-I Error Calibration
+*(Delivered as two separate Extended Data figures in the final 5+4 layout: Extended Data Fig. 3 for cross-tier replication & purge stability; Extended Data Fig. 4 for synthetic Type-I calibration.)*
 - **Core Takeaway (1–2 plain sentences):** First, the Order-3 gain (`v06_vs_Dense21`) replicates consistently from `VAL_DEV` to the final `VAULT_FINAL` holdout and remains virtually unchanged across increasingly strict multi-mapping and AA 7-mer homology purges (`full` → `primary` → `aa7mer`). Second, under realistic synthetic Ribo-seq nuisance (Zipf gene skew, Beta-Binomial overdispersion, nonlinear RNase bias, and AR(1) autocorrelation), naive site-level asymptotic variance testing (`Naive-SKAT`) fails catastrophically (`100%` false-positive rate), whereas quasi-binomial variance capping paired with `HC2` leverage adjustment and gene-clustered wild bootstrap controls Type I error at nominal `<= 0.05`–`0.06` rates even under strong dense Order-2 leakage.
 - **Decisive Contrast / Baseline:**
   - *Part A (Replication & Homology-Purge Stability):* `v06_vs_Dense21` across `VAL_DEV` (`2,806` train → `1,415` eval ORFs) vs. `VAULT_FINAL` (`4,221` train → `1,356` `full` / `1,264` `primary` / `1,234` `aa7mer` ORFs) across Pooled, `B1→B2`, and `B2→B1`:
@@ -87,6 +111,18 @@
   - `results/v05_ribo_synth_cal_pass2.json` (generated by `scripts/ribo_v05_synth_cal_pass2.py`)
   - `results/v06_ribo_o3_fresh_seed_check.json` (generated by `scripts/ribo_v06_o3_fresh_seed_check.py`)
 
+### Suite-Level Mechanism & Biology Coverage Check (`M1`/`M5` Charter Audit)
+- **Inner Statistical / Numerical Mechanism Exposed Visually:** Quasi-binomial variance capping `w(n) = n / (1 + rho_hat * (n - 1))` against Zipf read skew (Fig. 1d–e); orthogonal signal-tier partitioning across coarse 6-group chemistry, exact amino-acid identity (`67.6%` of pairwise gain), and vanishing synonymous dicodons (`-19.4` nats / `-0.1%`, Extended Data Fig. 2a); harmonic vs. orthogonal tripeptide residual decomposition (Extended Data Fig. 2b); dense ridge vs. sparse empirical-Bayes sample efficiency (`25%`–`100%`, Extended Data Fig. 2c); and per-block ridge shrinkage (Extended Data Fig. 2d).
+- **Remaining Interesting Biology Audit:** Non-adjacent `(-2, 0)` E–A dominance and exit-tunnel `(-3, -1)` / `(-3, -2)` geometry across `-6..0`, batch-replicated pair cells, super-additive non-polyproline vs. sub-additive homopolymer tripeptides, and orthogonal E–P–A (`8/8` batch-replicated) plus exit-tunnel `(-3, -2, -1)` triads (all surfaced visually in Fig. 5, development-set exploratory).
+
+### Extended Data Fig. 1 (`edfig1_governance`) — Research & Audit Governance Cycle (`M2` Mandatory)
+- **Core Takeaway:** Procedural context for Methods §3.1 (not an empirical claim): transparently display the full development-set hillclimbing, three-stage read-only adversarial audit, withdrawn/failed arms, SHA256 freezes, and single-look held-out vault lifecycle.
+- **Verified Governance & Result Inputs:** `docs/audit/AUDIT_LOG_TRACK05_ARCHIVE.md`, `results/v06_val_dev_confirmatory.json`, `results/v06_vault_final_confirmatory.json`.
+
+### Extended Data Fig. 2 (`edfig2_mechanism`) — Inner Mechanism in Development Cross-Validation (Development-Set Exploratory)
+- **Core Takeaway:** Expose how exact amino-acid identity (`67.6%` pairwise vs. `-0.1%` dicodons), orthogonal tripeptide residuals (`+986.4` vs. `+565.6` nats harmonic), dense ridge regularization across sample sizes, and block-specific ridge penalties explain RiboTriad's architecture and design choices.
+- **Verified Source Artifacts:** `results/v05_ribo_yeast_pass2.json` (`partE_heldout_tier_partition`, `partA2_sample_efficiency`), `results/v02_ribo_yeast_dev.json` (`cv_5fold_v02_ablation`), `results/v06_ribo_yeast_pass3.json` (`partA_yeast_5fold_paralog_cv`).
+
 ---
 
 ## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus)
@@ -102,7 +138,7 @@
 - **Development-set exploratory labelling (T05-S35):** Fig. 6c–e, Fig. 7 and ED Fig. 2 show development-set raw data or development-set scans. Each carries "development-set exploratory" in its legend; Fig. 7 and ED Fig. 2 also carry an orange on-canvas tag. None is confirmatory, and the legends point back to Figs 1–4 for the confirmatory evidence. The model is described throughout as an interpretable additive decomposition.
 - **Figure 4 split (Opus discretion exercised):** the brief's Figure 4 is delivered as **Figure 4** (cross-vault replication & purge stability) and **Figure 5** (synthetic Type-I calibration). The two halves answer different questions on different evidence (real held-out ΔLL vs simulated test calibration of the earlier SKAT machinery), so one combined figure would mix scales and invite over-reading.
 
-### Figure 1 Delivery
+### Figure 2 Delivery *(file: `figures/fig1_hierarchy_generalization.*`; final Main Fig. 2)*
 - **Output Image(s):** `figures/fig1_hierarchy_generalization.png` (+ `.pdf`)
 - **Deterministic Plotting Script:** `scripts/plot_fig1_hierarchy.py`
 - **Design Rationale (1–2 lines):** (a) schematic of what each additive block "sees" on the −6…0 / E-P-A axis, so readers grasp Order-1/2/3 before any number; (b) a ladder of held-out gain over O1 for every model (CIs only where a direct vs-O1 bootstrap exists), showing MLP 3-seed above v0.6 Pooled in plain sight; (c) the decisive forest of v0.6 − competitor with a value table, orange band for ungated neural benchmarks (T05-S33) and grey band for the secondary Harm128 ablation.
@@ -125,7 +161,7 @@
   - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
   - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts — every number read from JSON at render time; zero hard-coded values
 
-### Figure 2 Delivery
+### Figure 3 Delivery *(file: `figures/fig2_negative_controls.*`; final Main Fig. 3)*
 - **Output Image(s):** `figures/fig2_negative_controls.png` (+ `.pdf`)
 - **Deterministic Plotting Script:** `scripts/plot_fig2_negative_controls.py`
 - **Design Rationale (1–2 lines):** two matched panels (Order-3 increment vs Order-2 increment) with identical layout — real designs left, the three controls on a grey background right — so the contrast "Order-3 collapses below zero, Order-2 does not" is read at a glance; (c) shows the pre-registered S2 gates on v0.6 − O1 as % of real Pooled with the 10% / 25% gate lines, verdicts read from `scorecard.primary_rows` (T05-S34; Swapped caveat stated).
@@ -148,7 +184,7 @@
   - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
   - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts — every number read from JSON at render time; zero hard-coded values
 
-### Figure 3 Delivery
+### Figure 4 Delivery *(file: `figures/fig3_cell_concordance.*`; final Main Fig. 4)*
 - **Output Image(s):** `figures/fig3_cell_concordance.png` (+ `.pdf`)
 - **Deterministic Plotting Script:** `scripts/plot_fig3_concordance.py`
 - **Design Rationale (1–2 lines):** side-by-side Pearson (gate) and Spearman (reported) dumbbells against the four in-run nulls, with the max-null line per tier, so the Order-2 cross-batch Spearman miss (0.3613 / 0.3673 vs 0.3708) is ringed in orange and impossible to overlook (T05-S30 #4, T05-S34); (c) a real − max-null margin heatmap summarises 18 comparisons in one glance (9/9 r, 7/9 ρ); (d) top-20 sign & |Z| ≥ 2 counts give a plain-language replication check.
@@ -171,7 +207,7 @@
   - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
   - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts — every number read from JSON at render time; zero hard-coded values
 
-### Figure 4 Delivery *(cross-vault replication & homology-purge stability)*
+### Extended Data Fig. 3 Delivery *(file: `figures/fig4_replication_purge_stability.*`; moved from M2 Fig. 4 to Extended Data Fig. 3)*
 - **Output Image(s):** `figures/fig4_replication_purge_stability.png` (+ `.pdf`)
 - **Deterministic Plotting Script:** `scripts/plot_fig4_replication.py`
 - **Design Rationale (1–2 lines):** (a) all 18 v06_vs_Dense21 estimates (3 designs × 3 purge levels × 2 tiers) with CIs on a zero-based axis; (b) the same gain per evaluated gene, so purge-driven changes in test-set size cannot masquerade as effect changes; (c) every head-to-head contrast VAL_DEV vs VAULT_FINAL against the identity line; (d) a tier-by-tier CI-verdict matrix that exposes exactly where the ungated neural comparisons are unstable.
@@ -196,7 +232,7 @@
   - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
   - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts — every number read from JSON at render time; zero hard-coded values
 
-### Figure 5 Delivery *(synthetic Type-I calibration — split from brief Figure 4 Part B)*
+### Extended Data Fig. 4 Delivery *(file: `figures/fig5_synthetic_calibration.*`; moved from M2 Fig. 5 to Extended Data Fig. 4; legend cross-ref queued for Opus PDF/legend sync)*
 - **Output Image(s):** `figures/fig5_synthetic_calibration.png` (+ `.pdf`)
 - **Deterministic Plotting Script:** `scripts/plot_fig5_synthetic_calibration.py`
 - **Design Rationale (1–2 lines):** (a) a waffle of the *same* 30 null datasets under naive vs calibrated testing — the most intuitive possible picture of 100% vs ~0% false positives; (b) every calibrated rate with exact Clopper–Pearson CIs against the 5% line, with the naive test on a clearly marked broken axis so neither scale is distorted; the v0.2–v0.5 scope caveat is stated in the legend.
@@ -217,7 +253,7 @@
   - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
   - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts — every number read from JSON at render time; zero hard-coded values
 
-### Figure 6 Delivery *(shape of the data — new, Gap 1 + quasi-binomial cap from Gap 2)*
+### Figure 1 Delivery *(file: `figures/fig6_data_panorama.*`; final Main Fig. 1 — shape of the data, Gap 1 + quasi-binomial cap)*
 - **Output Image(s):** `figures/fig6_data_panorama.png` (+ `.pdf`)
 - **Deterministic Plotting Script:** `scripts/plot_fig6_data_panorama.py` (reads `figures/data/dev_footprint_panorama.json`, `splits/`, purge manifests and the v01 JSON; 24 parity `assert`s)
 - **Design Rationale (1–2 lines):** (a) a full-width genome skyline — every valid ORF on all 16 chromosomes, development-set reads as bars, split rugs, paralog-family arcs and purge marks — is the suite's "shape of the data" panorama, showing that the hash split interleaves evenly and where the purged paralogs sit; (b) a split ledger; (c) start/stop metagenes by frame prove codon resolution and the A-site offset; (d, e) the Zipf skew and the quasi-binomial weight cap that tames it, so the reader sees why a handful of genes cannot dominate the fit.
@@ -244,7 +280,7 @@
   - [x] Rich for-dummies legend rendered directly below image at font size == axis labels (both 7.0 pt, `LABEL_FS`)
   - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts — every number read from JSON at render time; zero hard-coded values; footprint numbers asserted against the frozen v01 calibration JSON
 
-### Figure 7 Delivery *(remaining biology — new, Gap 3; development-set exploratory)*
+### Figure 5 Delivery *(file: `figures/fig7_motif_biology.*`; final Main Fig. 5 — remaining biology, Gap 3; development-set exploratory; legend cross-ref queued for Opus sync)*
 - **Output Image(s):** `figures/fig7_motif_biology.png` (+ `.pdf`)
 - **Deterministic Plotting Script:** `scripts/plot_fig7_motif_biology.py` (reads `results/v02_ribo_yeast_dev.json` `batch_stratified_o2_scan` and `results/v05_ribo_yeast_pass2.json` `partD2_out_of_sample_concordance`, `b1_vs_b2_o3_concordance`, `top_bperp_tripeptides`; 17 `assert`s)
 - **Design Rationale (1–2 lines):** (a) an arc map over the E/P/A + exit-tunnel positions shows the pair geometry that motivated two overlapping triads (E–A strongest, not neighbours); (b) a batch-1 vs batch-2 z-scatter of pair cells and (c) a ranked batch dumbbell of tripeptide cooperativity show which motifs replicate across biological batches; (d) lollipops give the strongest residual tripeptides in each RiboTriad window, including the exit-tunnel triads that no other figure shows.
@@ -291,7 +327,7 @@
   - [x] Baked-in for-dummies legend below canvas in axis-label font size explicitly noting procedural context for Methods 3.1
   - [x] Rendered image inspected directly (zero clipped/overlapping labels)
 
-### Extended Data Fig. 2 Delivery *(inner mechanism — new, Gap 2; development-set exploratory)*
+### Extended Data Fig. 2 Delivery *(file: `figures/edfig2_mechanism.*`; inner mechanism, Gap 2; development-set exploratory; legend cross-ref queued for Opus sync)*
 - **Output Image(s):** `figures/edfig2_mechanism.png` (+ `.pdf`)
 - **Deterministic Plotting Script:** `scripts/plot_edfig2_mechanism.py` (reads `results/v05_ribo_yeast_pass2.json` `partE_heldout_tier_partition` / `partA2_sample_efficiency`, `results/v02_ribo_yeast_dev.json` `cv_5fold_v02_ablation`, `results/v06_ribo_yeast_pass3.json` `partA_yeast_5fold_paralog_cv` folds; 14 `assert`s)
 - **Design Rationale (1–2 lines):** (a) 100% stacked bars split single-codon and pair gains into chemistry group / exact amino acid / synonymous codon; (b) an additive waterfall shows each block's held-out gain, with an inset of the two triplet steps fold by fold (residual +986.4 > harmonic +565.6); (c) learning curves show dense ridge pairs beating sparse empirical-Bayes screening at every training size; (d) a log-log λ vs block-size scatter shows how hard each block is shrunk.
@@ -326,4 +362,5 @@
 7. **Figure 1 height.** Fig. 1 renders at ~262 mm tall including its baked legend. If a venue enforces a single-page height (~240 mm), the legend can be moved to caption text in production without touching the plot region.
 8. **[WORDING] O1 tier share (ED Fig. 2a).** The exact-amino-acid share of the single-codon gain is `25,833.35 / 69,916.31 = 36.95%`, which the figure renders as `36.9%` from the summed totals; the brief's `37.0%` is not what the summed totals give. Use `36.9%` (or `≈ 37%`) in prose so text and figure agree. The other shares match (`52.6 / 10.4`; pairs `32.5 / 67.6 / −0.1`).
 9. **[WORDING] Pair geometry (Fig. 7a).** The v02 positional scan stores individual statistics for only the strongest 8 of 21 position pairs (17/21 pass FWER < 0.05; 14/21 on the 1-df test). Do not quote a ranking beyond those 8.
-10. **[WORDING] Exploratory status (T05-S35).** Figs 6c–e, 7 and ED Fig. 2 are development-set exploratory; cite them as context and design rationale, never as confirmatory evidence. Fig. 6a–b (genome, splits, purges) uses annotation and manifests only.
+10. **[WORDING] Exploratory status (T05-S35).** Final Main Fig. 1c–e, Main Fig. 5, and Extended Data Fig. 2 are development-set exploratory; cite them as context and design rationale, never as confirmatory evidence. Final Main Fig. 1a–b (genome, splits, purges) uses annotation and manifests only.
+11. **[M6.5 SYNC NOTE TO OPUS] Canonical 5+4 renumbering.** Following O.J.R.'s 5-Main + 4-Extended-Data layout decision, `manuscript/draft.md` now cites: Main Figs 1–5 (`fig6_data_panorama`, `fig1_hierarchy_generalization`, `fig2_negative_controls`, `fig3_cell_concordance`, `fig7_motif_biology`) and Extended Data Figs 1–4 (`edfig1_governance`, `edfig2_mechanism`, `fig4_replication_purge_stability`, `fig5_synthetic_calibration`). Please update the three `"Figs 1–4"` baked-in legend cross-references (`plot_fig7_motif_biology.py` → `"Figs 2–4"`, `plot_edfig2_mechanism.py` → `"Figs 2–4 and Extended Data Fig. 3"`, `plot_fig5_synthetic_calibration.py` → `"Figs 2–4 and Extended Data Fig. 3"`), update `scripts/build_manuscript_pdf.py` to place Main Figs 1–5 inline and Extended Data Figs 1–4 in Extended Data, rebuild, and recompile `manuscript/RiboTriad_manuscript.pdf`.
