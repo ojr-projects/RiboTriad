@@ -20,7 +20,9 @@ Pipeline
        - the "Table N. ..." paragraph under each main table becomes that
          table's caption (number checked against reading order);
        - Extended Data Figs 1-4 are each set on their own page in an
-         "Extended Data" section, captioned from the same pointer list, and
+         "Extended Data" section, captioned from the same pointer list,
+         followed on a fresh portrait page by the "Extended Data Note N"
+         sections (lifted from just before the Supplementary Tables), and
          the Supplementary Tables start on fresh landscape pages at the end.
      Figure numbers follow the canonical 5 main + 4 Extended Data layout
      (FIGS / ED_FIGS below map display number -> file stem in figures/).
@@ -218,7 +220,15 @@ def build() -> None:
     # the wide six-column supplementary tables are set landscape (one row per line)
     land = RAW_TYP.format("#set page(flipped: true)")
     ed_typ = "".join(ed_block(n, pandoc_to_typst(fix_code_spans(ed_caps[n]))) for n in sorted(ED_FIGS))
-    body = body.replace(sup, brk + "\n## Extended Data\n" + ed_typ + land + sup)
+    # Extended Data Notes (## Extended Data Note N: ...) sit in the draft just before the
+    # Supplementary Tables; lift them out and set them, as subsections, on a fresh portrait
+    # page after the Extended Data figures (before the landscape switch).
+    notes = re.findall(r"\n## Extended Data Note \d+:.*?(?=\n## )", body, re.S)
+    assert len(notes) >= 1, "Extended Data Note 1 not found"
+    for nt in notes:
+        body = body.replace(nt, "", 1)
+    notes_md = "".join("\n" + re.sub(r"\n---\s*$", "\n", nt.replace("\n## ", "\n### ", 1)) for nt in notes)
+    body = body.replace(sup, brk + "\n## Extended Data\n" + ed_typ + brk + notes_md + land + sup)
 
     # keep "Fig. N" / "Figs N–M" on one line (non-breaking space; formatting only)
     body = re.sub(r"\b(Figs?\.?) (?=\d)", "\\1\u00a0", body)

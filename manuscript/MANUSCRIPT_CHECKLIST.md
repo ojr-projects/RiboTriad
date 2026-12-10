@@ -55,10 +55,15 @@
     - The PDF is A4, 16 pp, and two builds are byte-identical. Every page was visually audited.
     - `verify_ribotriad_integrity.py`: 142/142 PASS.
     - Open for Neon: `draft.md` never cites "Extended Data Fig. 1". Suggest a one-clause pointer in §3.1, e.g. "(Extended Data Fig. 1)" after "…one final-test audit)".
+  - [x] **Final M6.5 rebuild after the 5 + 4 renumbering and the `8a6253b` / `961f42e` / `795a3c0` prose updates, Claude Opus, 2026-12-10:**
+    - `scripts/build_manuscript_pdf.py` maps Main Figs 1–5 and Extended Data Figs 1–4 to their files, places each main figure at its first citation, sets Extended Data Figs 1–4 one per page with captions from the draft's pointer list, and binds "Fig. N" with a non-breaking space (`d3bc540`).
+    - `## Extended Data Note 1` is lifted from its position after the figure captions and set as a subsection on a fresh portrait page inside "Extended Data", after Extended Data Fig. 4 and before the landscape Supplementary Tables.
+    - `manuscript/RiboTriad_manuscript.pdf`: A4, 21 pp, line-numbered, two builds byte-identical. Every page visually audited (Abstract, Methods §3.1 lead-in, all figure pages, Extended Data Note 1 on p18, Supplementary Tables pp19–21). Nothing clipped or overlapping.
+    - `verify_ribotriad_integrity.py`: 142/142 PASS.
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [x] Final Figures (`PNG` + `PDF`, **5 Main + 4 Extended Data**, with baked-in for-dummies legends in axis-label font size; `d3bc540`)
-    - [ ] Final Manuscript (`PDF` + source; `c8f6903`-synced ultra-brief Methods §3.1 + `Extended Data Note 1`, trimmed Abstract `961f42e`, prose polish `8a6253b`; awaiting final 1-command `build_manuscript_pdf.py` refresh + O.J.R. author list) + concise audit/process transparency summary
+    - [x] Final Manuscript (`PDF` + source; `c8f6903`-synced ultra-brief Methods §3.1 + `Extended Data Note 1`, trimmed Abstract `961f42e`, prose polish `8a6253b`; `build_manuscript_pdf.py` refreshed by Opus at M6.5, see note below; O.J.R. author list still a placeholder) + concise audit/process transparency summary
     - [x] Tool / Data / Database Packaging (`ribotriad` v0.6.0 installable package in `pyproject.toml` + `src/ribotriad/` + `tests/test_ribotriad.py` + `scripts/verify_ribotriad_integrity.py`)
     - [x] Resource Website (`N/A — skipped by default per MANUSCRIPT_PROTOCOL.md §3`)
   - O.J.R. completes full read & approval → Zenodo DOI minted → Assets released.
