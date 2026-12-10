@@ -254,7 +254,25 @@ def build_body(md: str) -> tuple[str, str, str]:
 
     # '## X' -> \section, '### X' -> \subsection
     tex = pandoc(re.sub(r"^(#{2,})", lambda m: m.group(1)[1:], body, flags=re.M))
+    tex = row_rules(tex, ROW_RULED_TABLES)
     return pandoc(title).strip(), date, tex
+
+
+ROW_RULED_TABLES = (1,)  # dense main tables that get thin grey rules between body rows
+
+
+def row_rules(tex: str, tables: tuple[int, ...]) -> str:
+    """Thin grey \\rowsep rule between the body rows of the named main tables."""
+    for n in tables:
+        cap = f"\\caption{{\\textbf{{Table {n} \\textbar{{}}}}"
+        assert tex.count(cap) == 1, f"Table {n} caption not found once"
+        i = tex.index(cap)
+        a = tex.index("\\endlastfoot\n", i) + len("\\endlastfoot\n")
+        z = tex.index("\\end{longtable}", a)
+        rows = tex[a:z].rstrip("\n").split(" \\\\\n")
+        assert len(rows) > 1, f"Table {n}: no body rows split"
+        tex = tex[:a] + " \\\\\n\\rowsep\n".join(rows) + "\n" + tex[z:]
+    return tex
 
 
 PREAMBLE_EXTRA = r"""
@@ -262,6 +280,8 @@ PREAMBLE_EXTRA = r"""
 \usepackage{calc}
 \usepackage{etoolbox}
 \usepackage{newunicodechar}
+\usepackage{colortbl}
+\newcommand{\rowsep}{\arrayrulecolor{black!25}\specialrule{0.3pt}{1.2pt}{1.2pt}\arrayrulecolor{black}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \newfontfamily\lmmathtext{latinmodern-math.otf}
 \AtBeginEnvironment{longtable}{\footnotesize}
