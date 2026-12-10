@@ -36,6 +36,10 @@ def s2_pass(c):
     raise KeyError(c)
 
 
+def met(c):
+    return "met" if s2_pass(c) == "PASS" else "not met"
+
+
 P1_O1 = real("pooled")["v06_vs_O1"]["dLL"]
 P1_D21 = real("pooled")["Dense21_vs_O1"]["dLL"]
 # columns: 3 real designs then 3 controls
@@ -80,11 +84,11 @@ paras = [
         "Orange = control CI wholly above zero, i.e. some Order-2 structure transfers without the treatment, so Order-2 claims are qualified."
     )),
     ("c)", (
-        "The pre-registered gates on the whole post-codon model (RiboTriad − single-codon), shown as % of the real pooled gain "
-        f"({fmt(P1_O1)}). Grey zone = allowed. WT1 vs WT2 must not have a CI above zero ({fmt(w['v06_vs_O1']['dLL'])}: {s2_pass('WT1_vs_WT2').lower()}); "
+        "The control thresholds on the whole post-codon model (RiboTriad − single-codon), shown as % of the real pooled gain "
+        f"({fmt(P1_O1)}). Grey zone = allowed. WT1 vs WT2 must not have a CI above zero ({fmt(w['v06_vs_O1']['dLL'])}: {met('WT1_vs_WT2')}); "
         f"eIF5Ad1 vs eIF5Ad2 must not have a positive CI or must stay < 10% ({fmt(d['v06_vs_O1']['dLL'])} {S.fmt_ci(d['v06_vs_O1']['ci95'])} "
-        f"= {pct(d['v06_vs_O1']['dLL'], P1_O1, 2)}: {s2_pass('d1_vs_d2').lower()}, via the < 10% clause); Swapped batch must stay < 25% ({fmt(sw['v06_vs_O1']['dLL'])} "
-        f"{S.fmt_ci(sw['v06_vs_O1']['ci95'])} = {pct(sw['v06_vs_O1']['dLL'], P1_O1, 2)}: {s2_pass('Swapped_d1WT2_vs_WT1d2').lower()}, but Swapped batch is a treatment-by-batch "
+        f"= {pct(d['v06_vs_O1']['dLL'], P1_O1, 2)}: {met('d1_vs_d2')}, via the < 10% clause); Swapped batch must stay < 25% ({fmt(sw['v06_vs_O1']['dLL'])} "
+        f"{S.fmt_ci(sw['v06_vs_O1']['ci95'])} = {pct(sw['v06_vs_O1']['dLL'], P1_O1, 2)}: {met('Swapped_d1WT2_vs_WT1d2')}, but Swapped batch is a treatment-by-batch "
         "interaction that can also carry real biological variance). The positive totals here come from Order-2 drift (b), not Order-3 (a). "
         "Percent CIs divide the control CI by the fixed real pooled point estimate."
     )),
@@ -167,7 +171,7 @@ axb.legend(handles=hk, loc="upper right", frameon=True, framealpha=0.95, edgecol
 
 # ---------------- panel c: gates as % of P1 ----------------
 axc = place(1.05, 0.30, 4.05, 1.20)
-S.panel_label(axc, "c", "Pre-registered control gates on full model (RiboTriad − single-codon), % of pooled gain",
+S.panel_label(axc, "c", "Control thresholds on full model (RiboTriad − single-codon), % of pooled gain",
               x=-0.17, y=1.06)
 S.clean(axc, "x")
 limits = {"WT1_vs_WT2": None, "d1_vs_d2": 10.0, "Swapped_d1WT2_vs_WT1d2": 25.0}
@@ -180,7 +184,7 @@ for i, c in enumerate(CONTROLS):
     if lim is not None:
         axc.barh(i, lim + 10, left=-10, height=0.62, color=S.BG, ec=S.LIGHT_GREY, lw=0.5, zorder=0)
         axc.plot([lim, lim], [i - 0.36, i + 0.36], color=S.RED, lw=1.3, zorder=3)
-        axc.text(lim + 0.4, i - 0.36, f"gate {lim:.0f}%", ha="left", va="bottom", fontsize=S.SMALL_FS - 0.4, color=S.RED)
+        axc.text(lim + 0.4, i - 0.36, f"threshold {lim:.0f}%", ha="left", va="bottom", fontsize=S.SMALL_FS - 0.4, color=S.RED)
     else:
         axc.barh(i, 10, left=-10, height=0.62, color=S.BG, ec=S.LIGHT_GREY, lw=0.5, zorder=0)
         axc.plot([0, 0], [i - 0.36, i + 0.36], color=S.RED, lw=1.3, zorder=3)
@@ -190,7 +194,7 @@ for i, c in enumerate(CONTROLS):
     axc.plot(p, i, "o", ms=5.2, mfc=col, mec="white", mew=0.5, zorder=5)
     axc.text(1.02, i, f"{fmt(p)}%  ({fmt(v['dLL'])} nats)", transform=axc.get_yaxis_transform(), ha="left",
              va="center", fontsize=S.SMALL_FS, color=S.INK, fontweight="bold")
-    axc.text(1.305, i, f"gate: {s2_pass(c)}", transform=axc.get_yaxis_transform(), ha="left", va="center",
+    axc.text(1.305, i, f"criterion {met(c)}", transform=axc.get_yaxis_transform(), ha="left", va="center",
              fontsize=S.SMALL_FS, color=S.TEAL if s2_pass(c) == "PASS" else S.RED, fontweight="bold")
 axc.set_yticks(range(3))
 axc.set_yticklabels([CTRL_LABEL[c].replace("\n", " ") for c in CONTROLS])

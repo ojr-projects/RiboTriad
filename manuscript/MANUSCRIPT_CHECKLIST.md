@@ -86,6 +86,31 @@
       - Zero overfull lines and zero missing glyphs; λ ρ ≤ ≥ are drawn from Latin Modern Math.
       - Every page visually audited.
     - `verify_ribotriad_integrity.py`: 142/142 PASS; package tests (`tests/`): 7/7 OK.
+  - [x] **§2.4 house-style polish (`ef046cc`) applied, Claude Opus, 2026-12-10:**
+    - Figures (`scripts/ribotriad_figstyle.py`, all 9 `plot_*.py`):
+      - weft-phase legend geometry: `#BDBDBD` 0.45 pt hairline 5 mm in from each edge, ~2 mm above the title; 7 pt sans at `line_h = 1.25`; 0.25 / 0.30 × lh gaps; one space after each bold label and a true hanging indent.
+      - Balanced dynamic-programming wrapper replaces greedy wrapping: short final lines are penalised, and numeric/unit/relational pairs stay together. Text widths are now measured at 720 dpi; the 72-dpi measure ran ~4% narrow.
+      - Extended Data Fig. 1 key groups are now `a)` arms, `b)` audits, `c)` tests and data tiers, with matching letters on the canvas.
+      - Main-figure process words replaced: "pre-registered gate" → "primary metric" / "control thresholds"; "gated/ungated" dropped; "gate: PASS" → "criterion met".
+    - Manuscript (`draft.md`):
+      - Sentence-case title and headings; British spelling.
+      - `Methods 4.x` cross-references; italic *p*, *r*, *n*, *Z*.
+      - Bold `Table N | Title.` captions with a regular-weight note.
+      - Supplementary tables renumbered to first-citation order (old S4→S1, S1→S2, S3 unchanged, S2→S4).
+      - Raw `results/*.json` paths moved out of S-table notes into provenance rows of Supplementary Table S1.
+      - GitHub URL added to Code and Data Availability; `Extended Data Note 1 |` header.
+      - House-format `[n]` references with `https://doi.org/` links.
+      - No number changed.
+    - Build (`scripts/build_manuscript_pdf.py`):
+      - §2.4.8 lint (i)–(viii).
+      - Probe compile measures wrapped line counts in every table cell; `\busyrowsep` is applied to 8 of 10 tables (the two single-line tables stay open booktabs).
+      - Bold column headers; ties on titles, headings and captions; inline numeric/unit ties; unbroken numeric and panel ranges.
+      - `preprintrefs` with unbreakable navy DOI links; `\fullpagefigurebanner` for Extended Data.
+      - Extended Data Note 1 set in `\small` so it fits on one page; S4 opens its own page.
+    - Result:
+      - `manuscript/RiboTriad_manuscript.pdf`: 28 pp, byte-deterministic, 0 overfull boxes, every page visually audited.
+      - Figures byte-deterministic.
+      - `verify_ribotriad_integrity.py` 142/142 PASS; package tests OK.
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
     - [x] Final Figures (`PNG` + `PDF`, **5 Main + 4 Extended Data**, with baked-in for-dummies legends in axis-label font size; `d3bc540`)

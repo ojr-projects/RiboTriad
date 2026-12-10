@@ -14,6 +14,7 @@ no matplotlib; figures were built with micromamba env ``chimera``).
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import matplotlib as mpl
@@ -142,33 +143,94 @@ def clean(ax, grid: str | None = None) -> None:
 
 
 # ---- baked-in legend --------------------------------------------------------
-_RENDERER = RendererAgg(100, 100, 72.0)  # 72 dpi -> pixel widths == points
+_RENDERER = RendererAgg(100, 100, 720.0)  # measure at 720 dpi (sub-point accuracy), report in points
 
 
 def _text_width_pt(s: str, prop: FontProperties) -> float:
     w, _, _ = _RENDERER.get_text_width_height_descent(s, prop, ismath=False)
-    return w
+    return w / 10.0
 
 
-def _wrap(text: str, width_pt: float, prop: FontProperties, first_offset_pt: float = 0.0) -> list[str]:
-    """Greedy word wrap; the first line is ``first_offset_pt`` narrower (room for a run-in label)."""
-    lines, cur = [], ""
-    for word in text.split():
-        trial = word if not cur else cur + " " + word
-        room = width_pt - (first_offset_pt if not lines else 0.0)
-        if _text_width_pt(trial, prop) <= room:
-            cur = trial
-        else:
-            if cur:
-                lines.append(cur)
-            cur = word
-    if cur:
-        lines.append(cur)
-    return lines
+# numeric / relational / unit pairs kept on one line ("p ≤ 0.001", "2.1 × 10⁻⁵", "+24.21 nats", "r = 0.45")
+_OPS = {"=", "≤", "≥", "<", ">", "×", "±", "≈", "→", "−", "+", "–"}
+_UNITS = {"nats", "nat", "nt", "bp", "kb", "Mb", "mm", "ORFs", "genes", "families", "folds", "reads", "seeds",
+          "%", "df", "s", "min"}
+_NUM = re.compile(r"^[−+\-–(\[]?[\d.,]+[\d%)\],;:.]*$")
 
 
-LINE_SPACING = 1.32
-PARA_GAP = 0.42  # extra space between legend paragraphs, in line heights
+def _tokens(text: str) -> list[str]:
+    """Split on spaces, then glue operator/number/unit runs into unbreakable tokens."""
+    words = text.split()
+    out: list[str] = []
+    i = 0
+    while i < len(words):
+        w = words[i]
+        # "x op y" -> one token (op is a bare relational/arithmetic sign)
+        while i + 2 < len(words) and words[i + 1] in _OPS:
+            w = w + " " + words[i + 1] + " " + words[i + 2]
+            i += 2
+        # number followed by a unit word
+        if i + 1 < len(words) and _NUM.match(w.split(" ")[-1]) and words[i + 1].rstrip(".,;:)]") in _UNITS:
+            w = w + " " + words[i + 1]
+            i += 1
+        out.append(w)
+        i += 1
+    return out
+
+
+def _wrap(text: str, width_pt: float, prop: FontProperties) -> list[str]:
+    """Balanced dynamic-programming (Knuth–Plass style) ragged-right wrap (MANUSCRIPT_PROTOCOL §2.4.3).
+
+    Minimises the summed squared slack of every non-final line; a final line shorter than 25% of the
+    width, or holding <= 2 short words (< 14 characters), is heavily penalised. Numeric / unit / relational
+    pairs are atomic tokens, so they never split across lines.
+    """
+    toks = _tokens(text)
+    if not toks:
+        return []
+    space = _text_width_pt(" ", prop)
+    tw = [_text_width_pt(t, prop) for t in toks]
+    n = len(toks)
+    INF = float("inf")
+    best = [INF] * (n + 1)
+    brk = [0] * (n + 1)
+    best[0] = 0.0
+    for j in range(1, n + 1):          # line ends after token j-1
+        w = -space
+        for i in range(j - 1, -1, -1):  # line starts at token i
+            w += tw[i] + space
+            if w > width_pt and i < j - 1:
+                break
+            slack = max(width_pt - w, 0.0) / width_pt
+            if j == n:
+                line = " ".join(toks[i:j])
+                cost = 0.0
+                if w < 0.25 * width_pt and i > 0:
+                    cost += 1e4
+                if (j - i) <= 2 and len(line) < 14 and i > 0:
+                    cost += 1e4
+            else:
+                cost = 100.0 * slack ** 2
+            if w > width_pt:  # single over-long token: allow, but discourage
+                cost += 1e6
+            c = best[i] + cost
+            if c < best[j]:
+                best[j], brk[j] = c, i
+    lines, j = [], n
+    while j > 0:
+        i = brk[j]
+        lines.append(" ".join(toks[i:j]))
+        j = i
+    return lines[::-1]
+
+
+LINE_SPACING = 1.25   # line_h = 1.25 x font size (§2.4.1)
+TITLE_GAP = 0.25      # after the bold "Fig. N | ..." line, in line heights
+PARA_GAP = 0.30       # between overview and panel paragraphs, in line heights
+LEGEND_MARGIN = 5.0 * MM   # left/right legend margin (hairline and text), inches
+RULE_COLOR = "#BDBDBD"
+RULE_LW = 0.45            # pt
+RULE_ABOVE = 2.0 * MM     # hairline sits ~2 mm above the title
 
 
 def _props():
@@ -178,23 +240,31 @@ def _props():
 
 
 def layout_legend(title: str, paragraphs: list[tuple[str, str]], width_in: float):
-    """Classic legend layout (MANUSCRIPT_PROTOCOL §2.3.4).
+    """weft-phase legend geometry (MANUSCRIPT_PROTOCOL §2.4.1).
 
-    ``title`` = bold first line ("Fig. N | Headline."). Each (label, body) paragraph starts on a new
-    line; a non-empty label (e.g. "a)") is set in bold, run in before the body. Returns (layout, height_in).
+    ``title`` = bold first line ("Fig. N | Headline."). Each (label, body) paragraph starts on a new line.
+    A panel label (e.g. "a)") is bold, followed by exactly one space, and the body hangs at
+    ``ind = width(label + "  ")`` so every continuation line aligns under the first character of the text.
+    Returns (layout, height_in) where layout = [(label, lines, indent_pt), ...].
     """
     reg, bold = _props()
-    usable = (width_in * 72.0 - 6.0) * 0.95
-    space = _text_width_pt(" ", reg)
+    usable = width_in * 72.0 * 0.985  # small guard for renderer hinting
     layout = [("title", _wrap(title, usable, bold), 0.0)]
-    n_lines = len(layout[0][1])
+    # one shared gutter for single-letter labels ("a)", "b)", ...); wider labels ("a, b)") get their own
+    single = [lab for lab, _ in paragraphs if re.fullmatch(r"[a-z]\)", lab)]
+    gutter = max((_text_width_pt(lab, bold) for lab in single), default=0.0) + _text_width_pt("  ", reg)
     for label, body in paragraphs:
-        off = _text_width_pt(label, bold) + 1.6 * space if label else 0.0
-        ls = _wrap(body, usable, reg, first_offset_pt=off)
-        layout.append((label, ls, off))
-        n_lines += len(ls)
+        if not label:
+            ind = 0.0
+        elif label in single:
+            ind = gutter
+        else:
+            ind = _text_width_pt(label, bold) + _text_width_pt("  ", reg)
+        layout.append((label, _wrap(body, usable - ind, reg), ind))
     line_h = LABEL_FS * LINE_SPACING / 72.0
-    height = n_lines * line_h + len(paragraphs) * PARA_GAP * line_h + 0.12
+    n_lines = sum(len(ls) for _, ls, _ in layout)
+    gaps = (TITLE_GAP + PARA_GAP * (len(paragraphs) - 1)) if paragraphs else 0.0
+    height = n_lines * line_h + gaps * line_h + 0.06
     return layout, height
 
 
@@ -204,20 +274,19 @@ def draw_legend(fig, layout, top_in: float, left_in: float) -> None:
     W = fig.get_figwidth()
     line_h = LABEL_FS * LINE_SPACING / 72.0
     y = top_in
-    for k, (label, lines, off) in enumerate(layout):
+    for k, (label, lines, ind) in enumerate(layout):
         if k == 0:  # title
             for ln in lines:
                 fig.text(left_in / W, 1 - y / H, ln, fontsize=LABEL_FS, fontweight="bold", va="top",
                          ha="left", color=INK)
                 y += line_h
             continue
-        y += PARA_GAP * line_h
+        y += (TITLE_GAP if k == 1 else PARA_GAP) * line_h
         if label:
             fig.text(left_in / W, 1 - y / H, label, fontsize=LABEL_FS, fontweight="bold", va="top",
                      ha="left", color=INK)
-        for n, ln in enumerate(lines):
-            x = left_in + (off / 72.0 if n == 0 else 0.0)
-            fig.text(x / W, 1 - y / H, ln, fontsize=LABEL_FS, va="top", ha="left", color=INK)
+        for ln in lines:
+            fig.text((left_in + ind / 72.0) / W, 1 - y / H, ln, fontsize=LABEL_FS, va="top", ha="left", color=INK)
             y += line_h
 
 
@@ -229,8 +298,8 @@ def make_figure(plot_h_in: float, paragraphs: list[tuple[str, str]], title: str,
     Returns (fig, place) where ``place(l, b, w, h)`` adds an axes using inch
     coordinates measured inside the plot region (origin bottom-left).
     """
-    layout, leg_h = layout_legend(title, paragraphs, width_in - 0.10)
-    sep = 0.16
+    layout, leg_h = layout_legend(title, paragraphs, width_in - 2 * LEGEND_MARGIN)
+    sep = 0.10 + RULE_ABOVE  # plot region -> hairline -> title
     H = plot_h_in + sep + leg_h
     fig = plt.figure(figsize=(width_in, H))
     off = H - plot_h_in  # plot region sits above the legend
@@ -238,11 +307,12 @@ def make_figure(plot_h_in: float, paragraphs: list[tuple[str, str]], title: str,
     def place(l, b, w, h, **kw):
         return fig.add_axes([l / width_in, (b + off) / H, w / width_in, h / H], **kw)
 
-    # hairline separating figure from legend
-    y_line = (off - sep * 0.45) / H
-    fig.add_artist(mpl.lines.Line2D([0.01, 0.99], [y_line, y_line], color=LIGHT_GREY, lw=0.6,
+    # light-grey hairline ~2 mm above the legend title, 5 mm in from each edge
+    y_line = (off - (sep - RULE_ABOVE)) / H
+    x0, x1 = LEGEND_MARGIN / width_in, 1 - LEGEND_MARGIN / width_in
+    fig.add_artist(mpl.lines.Line2D([x0, x1], [y_line, y_line], color=RULE_COLOR, lw=RULE_LW,
                                     transform=fig.transFigure))
-    draw_legend(fig, layout, plot_h_in + sep, 0.05)
+    draw_legend(fig, layout, plot_h_in + sep, LEGEND_MARGIN)
     return fig, place
 
 

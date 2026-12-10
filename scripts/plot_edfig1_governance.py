@@ -93,20 +93,20 @@ paras = [
         "read-only audits by a separate AI model family that had to say GO before the validation holdout and then the final "
         "test set were each opened once. Procedural context for Methods 4.1 and Extended Data Note 1, not a result in its own right."
     )),
-    ("Audits:", (
-        f"Circles 1–6 are the audit passes in order (1–3 before the validation run, 4 after it, 5 before the final test, 6 after it; orange = NO-GO, black = GO). The small squares under each circle are the auditor's "
+    ("a)", (
+        "Arms. Lines above the rail are ideas pursued alongside the main model (dashed = exploratory). Red × = failed on data; "
+        "orange × = claim withdrawn, demoted or narrowed after an audit; grey ring = dropped from scope. Labels hanging under the "
+        "rail list further claims closed or qualified at that point."
+    )),
+    ("b)", (
+        f"Audits. Circles 1–6 are the audit passes in order (1–3 before the validation run, 4 after it, 5 before the final test, 6 after it; orange = NO-GO, black = GO). The small squares under each circle are the auditor's "
         f"numbered requests ('steers', {N_STEER} in total, all parsed from the committed audit log). Square colour = the kind of "
         f"problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead until it was fixed ({N_BLOCK} of "
         f"them); outline = WORDING, a change to how a result may be described; black dot = partly waived by O.J.R. "
         f"({len(WAIVED)}, all about the E. coli cohorts that were then excluded)."
     )),
-    ("Arms:", (
-        "Lines above the rail are ideas pursued alongside the main model (dashed = exploratory). Red × = failed on data; "
-        "orange × = claim withdrawn, demoted or narrowed after an audit; grey ring = dropped from scope. Labels hanging under the "
-        "rail list further claims closed or qualified at that point."
-    )),
-    ("Tests:", (
-        f"Dots above each one-shot run are its pre-registered gates (filled = passed; small grey = secondary ablation checks). The "
+    ("c)", (
+        f"Tests and data tiers. Dots above each one-shot run are its pre-registered gates (filled = passed; small grey = secondary ablation checks). The "
         f"open red dot is the 3-seed neural-network parity gate, demoted to a reported comparison before the validation run; scored "
         f"as originally written it would have failed in both tiers ({S.fmt_signed(mlp_vd['dLL'])} and {S.fmt_signed(mlp_vf['dLL'])} "
         f"nats against an allowance of {MLP_ALLOW}). Padlocks = SHA256-locked pre-registration before a look. Lanes at the bottom "
@@ -291,6 +291,10 @@ for x, kind, lab in comb:
     ax.text(x, COMB_Y - 0.9, lab, rotation=90, ha="center", va="top", fontsize=S.SMALL_FS - 0.9,
             color=ORANGE_X if kind == "orange" else S.GREY)
 
+# panel letters keyed to the legend: a) arms, b) audits, c) tests and data tiers
+for letter, yy in (("a", TOP + 0.4), ("b", RAIL - 4.2), ("c", Y0 + 10.6)):
+    ax.text(0.5, yy, letter, ha="left", va="center", fontsize=10, fontweight="bold", color=S.INK, zorder=8)
+
 # ------------------------------------------------------------------ data-tier seal lanes
 LANE_Y = Y0 + 7.6
 lh, lg = 1.25, 0.55
@@ -315,18 +319,18 @@ for i, (lab, xlook) in enumerate(lanes):
 
 # ------------------------------------------------------------------ key (measured text widths, two rows)
 from matplotlib.font_manager import FontProperties  # noqa: E402
-_kp = FontProperties(family="DejaVu Sans", size=S.SMALL_FS - 0.6)
+_kp = FontProperties(family="DejaVu Sans", size=S.SMALL_FS - 0.8)
 tw = lambda t: S._text_width_pt(t, _kp) / 72.0 * UX  # noqa: E731
 
 
 def key_row(y, title, items):
     kx = 1.0
-    ax.text(kx, y, title, ha="left", va="center", fontsize=S.SMALL_FS - 0.6, fontweight="bold")
-    kx += 11.0
+    ax.text(kx, y, title, ha="left", va="center", fontsize=S.SMALL_FS - 0.8, fontweight="bold")
+    kx += 10.0
     for lab, draw in items:
         draw(kx + 0.55, y)
-        ax.text(kx + 1.6, y, lab, ha="left", va="center", fontsize=S.SMALL_FS - 0.6)
-        kx += 1.6 + tw(lab) + 1.6
+        ax.text(kx + 1.5, y, lab, ha="left", va="center", fontsize=S.SMALL_FS - 0.8)
+        kx += 1.5 + tw(lab) + 1.3
     assert kx < 100.5, (title, kx)
 
 

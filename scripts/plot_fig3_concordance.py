@@ -30,7 +30,7 @@ TIER_SHORT = {"order3_epa_only_post_uncapped_o2": "Single triad", "order3_tri2_p
 TIER_COLOR = {"order3_epa_only_post_uncapped_o2": S.PURPLE, "order3_tri2_post_uncapped_o2": S.MID_PURPLE,
               "order2_all21_post_o1": S.TEAL}
 NULL_MARK = {"WT1_vs_WT2": "v", "d1_vs_d2": "^", "Swapped_d1WT2_vs_WT1d2": "X", "Batch_B1_vs_B2": "P"}
-METRICS = [("pearson_r", "Pearson r (pre-registered gate)", "max_null_r", "exceeds_all_null_r"),
+METRICS = [("pearson_r", "Pearson r (primary metric)", "max_null_r", "exceeds_all_null_r"),
            ("spearman_rho", "Spearman ρ (reported alongside)", "max_null_spearman_rho", "exceeds_all_null_rho")]
 
 # consistency of the Order-2 cross-batch Spearman miss across subsets
@@ -63,15 +63,15 @@ paras = [
         "vertical line marks the max null for that tier and the shaded strip spans min–max null. Order-3 clears every null by a wide margin on "
         f"both metrics (Single triad r = {f4(e3['splits']['B2_to_B1']['real_r'])}–{f4(e3['splits']['pooled']['real_r'])} vs max null "
         f"{f4(e3['max_null_r'])}; Double-triad ρ = {f4(t3['splits']['B2_to_B1']['real_spearman_rho'])}–{f4(t3['splits']['pooled']['real_spearman_rho'])} "
-        f"vs {f4(t3['max_null_spearman_rho'])}). Order-2 passes all Pearson gates and pooled Spearman, but its cross-batch Spearman ρ "
+        f"vs {f4(t3['max_null_spearman_rho'])}). Order-2 passes every Pearson comparison and pooled Spearman, but its cross-batch Spearman ρ "
         f"(B1→B2 {f4(o2['splits']['B1_to_B2']['real_spearman_rho'])}, B2→B1 {f4(o2['splits']['B2_to_B1']['real_spearman_rho'])}) falls "
-        f"slightly BELOW the Swapped batch null ({f4(o2['max_null_spearman_rho'])}) (orange rings)"
+        f"slightly below the Swapped batch null ({f4(o2['max_null_spearman_rho'])}) (orange rings)"
         + ("; the same miss appears on the 7-mer purged and unpurged subsets." if miss_consistent else ".")
         + " Shared-cell counts n are printed per row."
     )),
     ("c)", (
         "The same comparison as one number per cell: real minus max-null correlation. Purple = real beats every null; orange = it does "
-        f"not. Pearson r clears the bar in {n_pass_r}/9 cells (the pre-registered gate), Spearman ρ in {n_pass_rho}/9."
+        f"not. Pearson r clears the bar in {n_pass_r}/9 cells (the primary metric), Spearman ρ in {n_pass_rho}/9."
     )),
     ("d)", (
         "A plain-language check: of the 20 cells with the largest weights in the training-gene fit, how many have the same sign AND |Z| ≥ 2 "

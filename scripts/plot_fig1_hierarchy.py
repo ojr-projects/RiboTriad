@@ -97,7 +97,7 @@ paras = [
     )),
     ("b)", (
         "How much each model beats the single-codon baseline (0 = single-codon); bar colour = evaluation design, label colour = model family (black = structured, "
-        "purple = RiboTriad, grey = gated GBDT, orange band = ungated neural-network benchmarks). Every rung of the structured ladder adds held-out signal, and RiboTriad "
+        "purple = RiboTriad, grey = GBDT, orange band = neural-network benchmarks). Every rung of the structured ladder adds held-out signal, and RiboTriad "
         f"tops every structured model and GBDT ({fmt(pf['v06_vs_O1']['dLL'])} nats pooled). Honest exception: the 3-seed neural-network "
         f"ensemble (orange) is higher still in the pooled design ({fmt(pf['MLP_3seed_vs_O1']['dLL'])}). Error bars = 95% paralog-family "
         "bootstrap CIs (2,000 resamples) and exist only for contrasts measured directly against the single-codon baseline; bars without error bars are exact "
@@ -107,13 +107,13 @@ paras = [
         "The decisive head-to-head test: each dot is RiboTriad minus a competitor, so right of the zero line = RiboTriad wins. "
         f"Adding the Order-3 block beats all-pairs by {fmt(pf['v06_vs_Dense21']['dLL'])} {S.fmt_ci(pf['v06_vs_Dense21']['ci95'])} nats pooled, "
         f"and beats the single-triad (E–P–A) model by {fmt(pf['v06_vs_DenseTriEPA15']['dLL'])} {S.fmt_ci(pf['v06_vs_DenseTriEPA15']['ci95'])}, "
-        "with all CIs above zero in all three designs. Orange band = ungated neural benchmarks, reported in full: RiboTriad trails the MLP 3-seed "
+        "with all CIs above zero in all three designs. Orange band = neural benchmarks, reported in full: RiboTriad trails the MLP 3-seed "
         f"ensemble pooled ({fmt(pf['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(pf['v06_vs_MLP_3seed']['ci95'])}; 7-mer purged "
         f"{fmt(paf['v06_vs_MLP_3seed']['dLL'])}) but is statistically indistinguishable from it across batches "
         f"({fmt(p12['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p12['v06_vs_MLP_3seed']['ci95'])}; "
         f"{fmt(p21['v06_vs_MLP_3seed']['dLL'])} {S.fmt_ci(p21['v06_vs_MLP_3seed']['ci95'])}); the positive RiboTriad − MLP 1-seed margins are against one seed only and are not a claim that RiboTriad beats the neural model. "
         "Grey band = a small secondary ablation (+128 biophysical harmonics added on top of double-triads). Filled markers = paralog-purged "
-        "test set with CI; black ticks = stricter amino-acid 7-mer homology-purged set (point estimate). † marks the one gate judged on the point "
+        "test set with CI; black ticks = stricter amino-acid 7-mer homology-purged set (point estimate). † marks the one threshold judged on the point "
         "estimate rather than the CI lower bound (its CI is nonetheless above zero)."
     )),
 ]
@@ -303,7 +303,7 @@ axc.text(tx0, nrow - 0.5 + 0.05, "italic orange = CI spans 0", transform=axc.get
          va="top", fontsize=S.SMALL_FS - 0.4, color=S.ORANGE, fontstyle="italic")
 # band labels
 i_mlp = [i for i, f in enumerate(FOREST) if f[2] == "ungated"]
-axc.text(0.995, (i_mlp[0] - 0.5 + 0.08), "ungated neural benchmarks", transform=axc.get_yaxis_transform(),
+axc.text(0.995, (i_mlp[0] - 0.5 + 0.08), "neural benchmarks", transform=axc.get_yaxis_transform(),
          ha="right", va="top", fontsize=S.SMALL_FS - 0.4, color=S.ORANGE, fontstyle="italic")
 axc.text(0.995, nrow - 1.5 + 0.08, "secondary ablation", transform=axc.get_yaxis_transform(), ha="right", va="top",
          fontsize=S.SMALL_FS - 0.4, color=S.DARK_GREY, fontstyle="italic")
