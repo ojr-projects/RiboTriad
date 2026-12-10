@@ -476,22 +476,9 @@ PREAMBLE_EXTRA = r"""
 
 def preamble(title_plain: str) -> str:
     tpl = PREAMBLE.read_text(encoding="utf-8")
-    subs = {
-        r"\setmainfont{Latin Modern Roman}":
-            r"\setmainfont{lmroman10}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,"
-            r"ItalicFont=*-italic,BoldItalicFont=*-bolditalic]",
-        r"\setmathfont{Latin Modern Math}": r"\setmathfont{latinmodern-math.otf}",
-        r"\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]":
-            r"\setmonofont{lmmono10}[Extension=.otf,UprightFont=*-regular,ItalicFont=*-italic,Scale=MatchLowercase]",
-        "pdftitle={__TITLE__}": "pdftitle={" + title_plain + "}",
-        # template fix: amsmath must precede unicode-math, and amssymb clashes with it (\eth already
-        # defined); unicode-math already provides every AMS symbol.
-        r"\usepackage{fontspec}": r"\usepackage{amsmath}" + "\n" + r"\usepackage{fontspec}",
-        r"\usepackage{amsmath,amssymb}": "% amsmath loaded before unicode-math; amssymb dropped (build fix)",
-    }
-    for a, b in subs.items():
-        assert tpl.count(a) == 1, f"preamble template changed: {a!r}"
-        tpl = tpl.replace(a, b)
+    assert "lmroman10" in tpl and "latinmodern-math.otf" in tpl and "amsmath,amssymb" not in tpl and r"\usepackage{amssymb}" not in tpl
+    assert tpl.count("pdftitle={__TITLE__}") == 1, "preamble template missing pdftitle={__TITLE__}"
+    tpl = tpl.replace("pdftitle={__TITLE__}", "pdftitle={" + title_plain + "}")
     return tpl + PREAMBLE_EXTRA
 
 
