@@ -57,8 +57,8 @@
     - Open for Neon: `draft.md` never cites "Extended Data Fig. 1". Suggest a one-clause pointer in §3.1, e.g. "(Extended Data Fig. 1)" after "…one final-test audit)".
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:
-    - [ ] Final Figures (`PNG` + `PDF`/`SVG`, with baked-in for-dummies legends in axis-label font size)
-    - [ ] Final Manuscript (`PDF` + source) + concise audit/process transparency summary
-    - [ ] Tool / Data / Database Packaging (`RiboTriad` installable package / reproducibility scripts)
-    - [ ] Resource Website (`N/A — skipped by default per MANUSCRIPT_PROTOCOL.md §3`)
+    - [x] Final Figures (`PNG` + `PDF`, **5 Main + 4 Extended Data**, with baked-in for-dummies legends in axis-label font size; `d3bc540`)
+    - [ ] Final Manuscript (`PDF` + source; prose reorganized & diversified `f59308c` / `8a6253b`; awaiting final 1-command `build_manuscript_pdf.py` refresh + O.J.R. author list) + concise audit/process transparency summary
+    - [x] Tool / Data / Database Packaging (`ribotriad` v0.6.0 installable package in `pyproject.toml` + `src/ribotriad/` + `tests/test_ribotriad.py` + `scripts/verify_ribotriad_integrity.py`)
+    - [x] Resource Website (`N/A — skipped by default per MANUSCRIPT_PROTOCOL.md §3`)
   - O.J.R. completes full read & approval → Zenodo DOI minted → Assets released.

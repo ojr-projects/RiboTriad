@@ -21,13 +21,39 @@ Trained strictly on combined `DEV + VAL_DEV` (`4,221` single-exon nuclear SacCer
 
 ---
 
+## Installation & Quickstart (`ribotriad` v0.6.0)
+
+Install the standalone estimator package in editable or standard mode (`numpy >= 1.24`, `scipy >= 1.10`):
+
+```bash
+pip install -e .
+ribotriad demo
+python3 -m unittest discover -s tests -v
+```
+
+```python
+import ribotriad
+
+model = ribotriad.RiboTriadModel().fit(X_codons, k_treat, n_tot, gene_id)
+scores_o2 = model.score_heldout(X_test, k_test, n_test, gene_test, level="all_pairs")
+scores_o3 = model.score_heldout(X_test, k_test, n_test, gene_test, level="ribotriad")
+print(scores_o3["total_qll"] - scores_o2["total_qll"], model.top_motifs("tri2", top_k=10))
+```
+
+*(Note: `eval_heldout_qll` / `score_heldout` return `gene_qll` ordered by sorted `result["gene_ids"]`; pass a `{gene_id: family_id}` mapping plus `gene_ids=scores_o3["gene_ids"]` into `ribotriad.bootstrap_family_contrasts` when family IDs are not pre-sorted.)*
+
+---
+
 ## Repository Structure
 
 ```text
 RiboTriad/
 ├── AGENTS.md / CLAUDE.md       # Governance, confirmatory immutability, Mode C protocol
 ├── LAB_NOTEBOOK.md / STATUS.md # Complete R&D log + current Mode C readiness
-├── scripts/                    # Frozen v0.1–v0.6 runners + verify_ribotriad_integrity.py
+├── pyproject.toml              # Installable ribotriad package configuration
+├── src/ribotriad/              # Clean, parity-tested v0.6 estimator package & CLI
+├── tests/                      # Unit & frozen-script mathematical parity tests
+├── scripts/                    # Frozen v0.1–v0.6 runners, figure builders & PDF compiler
 ├── splits/                     # Split protocol, SacCer3 paralog clusters, VAULT_FINAL prereg
 ├── results/                    # Frozen JSONs + stdout logs from DEV, VAL_DEV, VAULT_FINAL
 ├── docs/
@@ -35,7 +61,8 @@ RiboTriad/
 │   ├── track_brief/            # Original Track 05 exploratory brief
 │   ├── MANUSCRIPT_PROTOCOL.md  # Mode C (M1–M7) + Visual Craft Charter
 │   └── templates/              # FIGURE_SPEC_TEMPLATE.md & MANUSCRIPT_CHECKLIST.md
-├── manuscript/ / figures/      # Ready for Mode C M1–M7 manuscript & figure construction
+├── figures/                    # 5 Main + 4 Extended Data deterministic figures (PNG + PDF)
+├── manuscript/                 # Manuscript draft, specs, audit/refcheck reports & compiled PDF
 └── scratch/data/               # Untracked local tarballs & reference genomes
 ```
 

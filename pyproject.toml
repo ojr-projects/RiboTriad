@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ribotriad"
+version = "0.6.0"
+description = "Hierarchical conditional-binomial log-ratio decomposition isolating transferable tripeptide ribosome-occupancy effects across unseen gene families."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  {name = "Oliver Rimington"},
+]
+keywords = [
+  "ribosome profiling",
+  "ribo-seq",
+  "translation elongation",
+  "eIF5A",
+  "conditional binomial",
+  "ridge regression",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+]
+
+[project.scripts]
+ribotriad = "ribotriad.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
