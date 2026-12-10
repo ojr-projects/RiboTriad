@@ -143,12 +143,12 @@ paras = [
           f"(at ρ = {rho_lo:.4f})."),
 ]
 
-PLOT_H = 6.35
+PLOT_H = 6.77
 fig, place = S.make_figure(PLOT_H, paras)
 W = S.FULL_W
 
 # ================================================================= a: genome panorama
-axa = place(1.02, 4.05, W - 1.10, 2.05)
+axa = place(1.02, 4.05, W - 1.10, 2.47)
 S.panel_label(axa, "a", "Whole genome: development-set read depth, the three-way split, and paralog links",
               x=-0.105, y=1.03)
 YL = {"DEV": -0.55, "VAL_DEV": -1.05, "VAULT_FINAL": -1.55}
@@ -181,13 +181,13 @@ axa.vlines([mid[k] for k in sorted(aa_only)], YL["VAULT_FINAL"] - 0.3, YL["VAULT
            lw=0.9, zorder=5)
 axa.plot([mid[k] for k in sorted(par_purged)], [YL["VAULT_FINAL"] - 0.34] * len(par_purged), "v", ms=2.2, color=HOT,
          mec="none", zorder=6)
-axa.text(-0.012, -3.4, "paralog\nfamilies", transform=axa.get_yaxis_transform(), ha="right", va="center",
+axa.text(-0.012, -4.5, "paralog\nfamilies", transform=axa.get_yaxis_transform(), ha="right", va="center",
          fontsize=S.SMALL_FS - 0.3, color=S.DARK_GREY)
 
 
 def arc(xa, xb, hot):
     d = abs(xb - xa)
-    depth = 0.25 + 0.85 * min(d / 3.0e6, 1.0) ** 0.5
+    depth = 0.35 + 4.2 * min(d / 3.0e6, 1.0) ** 0.5
     verts = [(xa, ARC0), ((xa + xb) / 2, ARC0 - 2 * depth), (xb, ARC0)]
     pth = MPath(verts, [MPath.MOVETO, MPath.CURVE3, MPath.CURVE3])
     axa.add_patch(mpatches.PathPatch(pth, fc="none", ec=HOT if hot else "#b3b3be", lw=0.5 if hot else 0.35,
@@ -208,15 +208,15 @@ for k in sorted(par_purged):
     n_hot += 1
 assert n_hot == len(par_purged)
 axa.set_xlim(-GAP * 0.3, G_END + GAP * 0.3)
-axa.set_ylim(-5.0, 7.7)
+axa.set_ylim(-7.6, 7.7)
 axa.set_yticks([0, 2, 4, 6])
 axa.set_yticklabels(["1", "10²", "10⁴", "10⁶"])
 axa.set_ylabel("reads per ORF", labelpad=2)
-axa.yaxis.set_label_coords(-0.04, 0.72)
+axa.yaxis.set_label_coords(-0.04, 0.765)
 axa.spines["bottom"].set_visible(False)
 axa.spines["left"].set_bounds(0, 6.3)
 axa.set_xticks([])
-axa.text(G_END, -4.95, "orange bars: 50 most-read genes  ·  ▾ final-test ORF purged as a paralog (orange arc → its "
+axa.text(G_END, -7.55, "orange bars: 50 most-read genes  ·  ▾ final-test ORF purged as a paralog (orange arc → its "
                       "nearest training relative)  ·  orange tick: removed by the 7-mer filter",
          ha="right", va="bottom", fontsize=S.SMALL_FS - 0.4, color=HOT)
 
