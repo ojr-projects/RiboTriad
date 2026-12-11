@@ -1,0 +1,34 @@
+{
+  "generated_utc": "2026-12-11T10:55:00Z",
+  "provenance": "Extracted verbatim from peer-reviewed open-access PMC full-text XMLs (PMC5414311_ncbi.xml and PMC5499558.xml).",
+  "notes": "Full supplementary table downloads (NIHMS859562-supplement-2.csv / gkx479_Supp.pdf) are gated behind PMC/Cloudflare anti-bot checks and therefore not auto-scraped; full 8,000-motif Pelechano 5PSeq comparison will be computed directly from raw GSE91064 GEO data in P2.3.",
+  "benchmarks": {
+    "schuller_2017_in_vitro_tripeptides": {
+      "citation": "Schuller et al. (2017) Mol Cell, PMID 28392174, PMCID PMC5414311 (Fig. 4A-D)",
+      "role": "independent_biochemical_benchmark",
+      "stalling_positive": ["P-P-P", "P-D-I", "D-D-I"],
+      "non_stalling_control": ["F-F-F"]
+    },
+    "schuller_2017_in_vitro_dipeptides": {
+      "citation": "Schuller et al. (2017) Mol Cell, PMID 28392174, PMCID PMC5414311 (Fig. 3B-D)",
+      "role": "independent_biochemical_benchmark",
+      "stalling_positive": ["P-P", "D-D", "D-P", "P-D"],
+      "non_stalling_control": ["F-F", "C-C", "C-F"]
+    },
+    "schuller_2017_in_vivo_named": {
+      "citation": "Schuller et al. (2017) Mol Cell, PMID 28392174, PMCID PMC5414311 (Fig. 2B, 2E, S3B)",
+      "role": "internal_consistency_check_only",
+      "stalling_positive": ["P-P-P", "D-V-G", "D-D-G", "G-G-T", "R-D-K"]
+    },
+    "pelechano_2017_5pseq_named": {
+      "citation": "Pelechano & Alepuz (2017) Nucleic Acids Res, PMID 28549188, PMCID PMC5499558 (Fig. 3 & Results)",
+      "role": "independent_assay_benchmark",
+      "stalling_positive": [
+        "P-P-P", "P-P-G", "P-P-Q", "P-P-R", "P-P-D", "P-P-W", "P-P-N",
+        "D-P-P", "E-P-P", "G-P-P", "A-P-P", "L-P-P",
+        "D-D-P", "R-Y-K", "P-I-Y"
+      ],
+      "wt_higher_control": ["S-K-E", "S-N-E", "S-P-E", "S-R-E"]
+    }
+  }
+}

@@ -591,32 +591,127 @@ class RiboTriadModel:
         site_fold = fam_fold[fidx]
 
         ds, de = (None, None) if validated_pos is None else validated_pos
+        gid_all = np.asarray(gene_id)
+        cv_max_iter = min(self.config.max_iter, 600)
+        cfg = self.config
+        o2_desc = sorted({float(r2) for r2 in ridge_o2_grid}, reverse=True)
+        tri2_desc = sorted({float(r3) for r3 in ridge_tri2_grid}, reverse=True)
+
+        # Cache per-(fold, r2) warm-start states (rho_hat, alpha_g, beta) without holding matrices in RAM
         o2_scores = {float(r2): 0.0 for r2 in ridge_o2_grid}
+        fold_d21_cache: Dict[Tuple[int, float], Tuple[float, np.ndarray, np.ndarray]] = {}
         for f in range(n_folds):
             tr = site_fold != f
             te = site_fold == f
-            pos_tr = None if ds is None else (ds[tr], de[tr])
-            pos_te = None if ds is None else (ds[te], de[te])
-            for r2 in ridge_o2_grid:
-                cfg_f = replace(self.config, ridge_o2=float(r2), max_iter=min(self.config.max_iter, 600))
-                m_f = RiboTriadModel(cfg_f)._fit_up_to_pairs(
-                    X[tr], k[tr], n[tr], np.asarray(gene_id)[tr], pos_coords=pos_tr
+            X_tr, k_tr, n_tr, g_tr = X[tr], k[tr], n[tr], gid_all[tr]
+            X_te, k_te, n_te, g_te = X[te], k[te], n[te], gid_all[te]
+            gid_tr, u_tr = _index_groups(g_tr)
+            ng_tr = len(u_tr)
+
+            o1_enc = SparseCodonO1Encoder(min_count=cfg.min_o1_count)
+            Z_o1_tr = o1_enc.fit_transform(X_tr)
+            Z_o1_te = o1_enc.transform(X_te)
+            p_o1 = int(Z_o1_tr.shape[1])
+            if ds is not None and de is not None:
+                P_tr = make_position_basis(ds[tr], de[tr])
+                P_te = make_position_basis(ds[te], de[te])
+                p_pos = int(P_tr.shape[1])
+                Z1_tr = sparse.hstack([Z_o1_tr, P_tr], format="csr")
+                Z1_te = sparse.hstack([Z_o1_te, P_te], format="csr")
+                r1 = np.concatenate([np.full(p_o1, cfg.ridge_o1), np.full(p_pos, cfg.ridge_pos)])
+                r_init = np.concatenate([np.full(p_o1, cfg.init_ridge), np.full(p_pos, cfg.ridge_pos)])
+            else:
+                Z1_tr, Z1_te = Z_o1_tr, Z_o1_te
+                r1 = np.full(p_o1, cfg.ridge_o1)
+                r_init = cfg.init_ridge
+
+            m_init = fit_cond_binomial_lbfgs(
+                Z1_tr, k_tr, n_tr, gid_tr, ng_tr, np.minimum(n_tr, cfg.init_cap),
+                ridge_vec=r_init, max_iter=cfg.init_max_iter, alpha_ridge=cfg.alpha_ridge,
+            )
+            w_tr, rho_hat = estimate_qb_weights(k_tr, n_tr, m_init["p"])
+            m_o1 = fit_cond_binomial_lbfgs(
+                Z1_tr, k_tr, n_tr, gid_tr, ng_tr, w_tr,
+                ridge_vec=r1, max_iter=cv_max_iter, alpha_ridge=cfg.alpha_ridge,
+                init_alpha=m_init["alpha_g"], init_beta=m_init["beta"],
+            )
+
+            pair_enc = SparseAAPairEncoder(min_count=cfg.min_o2_count)
+            D21_tr = pair_enc.fit_transform(CODON_TO_AA[X_tr])
+            D21_te = pair_enc.transform(CODON_TO_AA[X_te])
+            p_pairs = int(D21_tr.shape[1])
+            Z_d21_tr = sparse.hstack([Z1_tr, D21_tr], format="csr")
+            Z_d21_te = sparse.hstack([Z1_te, D21_te], format="csr")
+
+            cur_alpha = m_o1["alpha_g"]
+            cur_beta = np.concatenate([m_o1["beta"], np.zeros(p_pairs, dtype=np.float64)])
+            for r2 in o2_desc:
+                r_d21 = np.concatenate([r1, np.full(p_pairs, r2)])
+                m_d21 = fit_cond_binomial_lbfgs(
+                    Z_d21_tr, k_tr, n_tr, gid_tr, ng_tr, w_tr,
+                    ridge_vec=r_d21, max_iter=cv_max_iter, alpha_ridge=cfg.alpha_ridge,
+                    init_alpha=cur_alpha, init_beta=cur_beta,
                 )
-                s_f = m_f.score_heldout(X[te], k[te], n[te], np.asarray(gene_id)[te], level="all_pairs", pos_coords=pos_te)
-                o2_scores[float(r2)] += float(s_f["total_qll"])
+                cur_alpha, cur_beta = m_d21["alpha_g"], m_d21["beta"]
+                fold_d21_cache[(f, r2)] = (rho_hat, cur_alpha.copy(), cur_beta.copy())
+                off_te = Z_d21_te.dot(cur_beta) if Z_d21_te.shape[1] > 0 else np.zeros(len(X_te), dtype=np.float64)
+                s_f = eval_heldout_qll(off_te, k_te, n_te, g_te, rho_hat=rho_hat)
+                o2_scores[r2] += float(s_f["total_qll"])
         best_r2 = max(o2_scores, key=lambda key: o2_scores[key])
 
         tri2_scores = {float(r3): 0.0 for r3 in ridge_tri2_grid}
         for f in range(n_folds):
             tr = site_fold != f
             te = site_fold == f
-            pos_tr = None if ds is None else (ds[tr], de[tr])
-            pos_te = None if ds is None else (ds[te], de[te])
-            for r3 in ridge_tri2_grid:
-                cfg_f = replace(self.config, ridge_o2=best_r2, ridge_tri2=float(r3), max_iter=min(self.config.max_iter, 600))
-                m_f = RiboTriadModel(cfg_f).fit(X[tr], k[tr], n[tr], np.asarray(gene_id)[tr], pos_coords=pos_tr)
-                s_f = m_f.score_heldout(X[te], k[te], n[te], np.asarray(gene_id)[te], level="ribotriad", pos_coords=pos_te)
-                tri2_scores[float(r3)] += float(s_f["total_qll"])
+            X_tr, k_tr, n_tr, g_tr = X[tr], k[tr], n[tr], gid_all[tr]
+            X_te, k_te, n_te, g_te = X[te], k[te], n[te], gid_all[te]
+            gid_tr, u_tr = _index_groups(g_tr)
+            ng_tr = len(u_tr)
+
+            o1_enc = SparseCodonO1Encoder(min_count=cfg.min_o1_count)
+            Z_o1_tr = o1_enc.fit_transform(X_tr)
+            Z_o1_te = o1_enc.transform(X_te)
+            p_o1 = int(Z_o1_tr.shape[1])
+            if ds is not None and de is not None:
+                P_tr = make_position_basis(ds[tr], de[tr])
+                P_te = make_position_basis(ds[te], de[te])
+                p_pos = int(P_tr.shape[1])
+                Z1_tr = sparse.hstack([Z_o1_tr, P_tr], format="csr")
+                Z1_te = sparse.hstack([Z_o1_te, P_te], format="csr")
+                r1 = np.concatenate([np.full(p_o1, cfg.ridge_o1), np.full(p_pos, cfg.ridge_pos)])
+            else:
+                Z1_tr, Z1_te = Z_o1_tr, Z_o1_te
+                r1 = np.full(p_o1, cfg.ridge_o1)
+
+            Xa_tr = CODON_TO_AA[X_tr]
+            Xa_te = CODON_TO_AA[X_te]
+            pair_enc = SparseAAPairEncoder(min_count=cfg.min_o2_count)
+            D21_tr = pair_enc.fit_transform(Xa_tr)
+            D21_te = pair_enc.transform(Xa_te)
+            p_pairs = int(D21_tr.shape[1])
+            tri_enc = SparseAATriadEncoder(triads=cfg.triads, min_count=cfg.min_tri2_count)
+            D3_tr = tri_enc.fit_transform(Xa_tr)
+            D3_te = tri_enc.transform(Xa_te)
+            p_tri2 = int(D3_tr.shape[1])
+
+            Z_tri2_tr = sparse.hstack([Z1_tr, D21_tr, D3_tr], format="csr")
+            Z_tri2_te = sparse.hstack([Z1_te, D21_te, D3_te], format="csr")
+            r_d21 = np.concatenate([r1, np.full(p_pairs, best_r2)])
+
+            rho_hat, cur_alpha, beta_d21 = fold_d21_cache[(f, best_r2)]
+            w_tr = n_tr / (1.0 + rho_hat * np.maximum(n_tr - 1.0, 0.0))
+            cur_beta = np.concatenate([beta_d21, np.zeros(p_tri2, dtype=np.float64)])
+            for r3 in tri2_desc:
+                r_tri2 = np.concatenate([r_d21, np.full(p_tri2, r3)])
+                m_tri2 = fit_cond_binomial_lbfgs(
+                    Z_tri2_tr, k_tr, n_tr, gid_tr, ng_tr, w_tr,
+                    ridge_vec=r_tri2, max_iter=cv_max_iter, alpha_ridge=cfg.alpha_ridge,
+                    init_alpha=cur_alpha, init_beta=cur_beta,
+                )
+                cur_alpha, cur_beta = m_tri2["alpha_g"], m_tri2["beta"]
+                off_te = Z_tri2_te.dot(cur_beta) if Z_tri2_te.shape[1] > 0 else np.zeros(len(X_te), dtype=np.float64)
+                s_f = eval_heldout_qll(off_te, k_te, n_te, g_te, rho_hat=rho_hat)
+                tri2_scores[r3] += float(s_f["total_qll"])
         best_r3 = max(tri2_scores, key=lambda key: tri2_scores[key])
 
         self.config = replace(self.config, ridge_o2=best_r2, ridge_tri2=best_r3)
@@ -629,68 +724,6 @@ class RiboTriadModel:
             "n_families": int(n_f),
         }
         return self.fit(X, k, n, gene_id, pos_coords=validated_pos)
-
-    def _fit_up_to_pairs(
-        self,
-        X: np.ndarray,
-        k: np.ndarray,
-        n: np.ndarray,
-        gene_id: Sequence,
-        pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
-    ) -> "RiboTriadModel":
-        """Internal fast fit stopping after all_pairs (for stage-1 O2 ridge CV)."""
-        cfg = self.config
-        gid, u_genes = _index_groups(gene_id)
-        ng = len(u_genes)
-        Xa = CODON_TO_AA[X]
-
-        self.o1_encoder_ = SparseCodonO1Encoder(min_count=cfg.min_o1_count)
-        Z_o1 = self.o1_encoder_.fit_transform(X)
-        self.p_o1_ = int(Z_o1.shape[1])
-        if pos_coords is not None:
-            ds, de = _validate_pos_coords(pos_coords, len(X))
-            P_pos = make_position_basis(ds, de)
-            self.has_pos_ = True
-            self.p_pos_ = int(P_pos.shape[1])
-            Z1 = sparse.hstack([Z_o1, P_pos], format="csr")
-            r1 = np.concatenate([np.full(self.p_o1_, cfg.ridge_o1), np.full(self.p_pos_, cfg.ridge_pos)])
-        else:
-            self.has_pos_ = False
-            self.p_pos_ = 0
-            Z1 = Z_o1
-            r1 = np.full(self.p_o1_, cfg.ridge_o1)
-
-        m_init = fit_cond_binomial_lbfgs(
-            Z1, k, n, gid, ng, np.minimum(n, cfg.init_cap),
-            ridge_vec=cfg.init_ridge if not self.has_pos_ else np.concatenate([np.full(self.p_o1_, cfg.init_ridge), np.full(self.p_pos_, cfg.ridge_pos)]),
-            max_iter=cfg.init_max_iter, alpha_ridge=cfg.alpha_ridge,
-        )
-        w_tr, rho_hat = estimate_qb_weights(k, n, m_init["p"])
-        self.rho_hat_ = rho_hat
-
-        m_o1 = fit_cond_binomial_lbfgs(
-            Z1, k, n, gid, ng, w_tr, ridge_vec=r1, max_iter=cfg.max_iter,
-            alpha_ridge=cfg.alpha_ridge, init_alpha=m_init["alpha_g"], init_beta=m_init["beta"],
-        )
-        self.beta_o1_ = m_o1["beta"]
-
-        self.pair_encoder_ = SparseAAPairEncoder(min_count=cfg.min_o2_count)
-        D21 = self.pair_encoder_.fit_transform(Xa)
-        self.p_pairs_ = int(D21.shape[1])
-        Z_d21 = sparse.hstack([Z1, D21], format="csr")
-        r_d21 = np.concatenate([r1, np.full(self.p_pairs_, cfg.ridge_o2)])
-        m_d21 = fit_cond_binomial_lbfgs(
-            Z_d21, k, n, gid, ng, w_tr, ridge_vec=r_d21, max_iter=cfg.max_iter,
-            alpha_ridge=cfg.alpha_ridge, init_alpha=m_o1["alpha_g"],
-            init_beta=np.concatenate([m_o1["beta"], np.zeros(self.p_pairs_, dtype=np.float64)]),
-        )
-        self.beta_all_pairs_ = m_d21["beta"]
-        self.lbfgs_status_ = {
-            "init": {"nit": m_init["nit"], "success": m_init["success"], "status": m_init["status"]},
-            "o1": {"nit": m_o1["nit"], "success": m_o1["success"], "status": m_o1["status"]},
-            "all_pairs": {"nit": m_d21["nit"], "success": m_d21["success"], "status": m_d21["status"]},
-        }
-        return self
 
     def _check_fitted(self) -> None:
         if not self.lbfgs_status_:
@@ -960,7 +993,7 @@ class RiboTriadModel:
             w_boot = w_te[active] * mult[fidx[active]]
             res_b = fit_cond_binomial_lbfgs(
                 Z_fit[active], k[active], n[active], gid_b, len(u_g_b), w_boot,
-                ridge_vec=r_fit, max_iter=400, alpha_ridge=self.config.alpha_ridge,
+                ridge_vec=r_fit, max_iter=max(1000, self.config.max_iter), alpha_ridge=self.config.alpha_ridge,
                 init_alpha=alpha_hat[u_g_b], init_beta=beta_hat,
             )
             ok_b = bool(res_b["success"])
