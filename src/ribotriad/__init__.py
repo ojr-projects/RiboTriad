@@ -25,6 +25,7 @@ from .model import (
     estimate_qb_weights,
     eval_heldout_qll,
     fit_cond_binomial_lbfgs,
+    make_position_basis,
 )
 
 __version__ = "0.6.0"
@@ -52,5 +53,6 @@ __all__ = [
     "estimate_qb_weights",
     "eval_heldout_qll",
     "fit_cond_binomial_lbfgs",
+    "make_position_basis",
     "ribo_gene_split",
 ]

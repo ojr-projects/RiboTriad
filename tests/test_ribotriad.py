@@ -305,6 +305,93 @@ class TestBehaviorEdgeCasesAndCLI(unittest.TestCase):
                 {"a": np.zeros(2)}, ["f", "g"], [("c", "a", "a")], gene_keep_mask=np.array([True, False, True])
             )
 
+    def test_phase2_position_covariate_deviance_and_motif_table(self):
+        tr, te = _simulate_order3_dataset(n_train_genes=70, n_test_genes=50, sites_per_gene=80, seed=77)
+        rng = np.random.default_rng(77)
+        pos_tr = np.tile(np.linspace(0.05, 0.95, 80), 70)
+        pos_te = np.tile(np.linspace(0.05, 0.95, 80), 50)
+        # Inject strong 5'->3' linear polarity gradient into k_treat while preserving Order-3 motifs
+        def inject_gradient(ds, pos):
+            p_old = ds["k"] / np.maximum(ds["n"], 1)
+            eta = np.log(np.clip(p_old, 0.02, 0.98) / (1.0 - np.clip(p_old, 0.02, 0.98))) + 1.4 * (0.5 - pos)
+            k_new = rng.binomial(ds["n"], expit(eta)).astype(np.int32)
+            return {**ds, "k": k_new}
+
+        tr_g = inject_gradient(tr, pos_tr)
+        te_g = inject_gradient(te, pos_te)
+        m_nopos = ribotriad.RiboTriadModel().fit(tr_g["X"], tr_g["k"], tr_g["n"], tr_g["gid"])
+        m_pos = ribotriad.RiboTriadModel().fit(tr_g["X"], tr_g["k"], tr_g["n"], tr_g["gid"], rel_pos=pos_tr)
+
+        s_nopos = m_nopos.score_heldout(te_g["X"], te_g["k"], te_g["n"], te_g["gid"])
+        s_pos = m_pos.score_heldout(te_g["X"], te_g["k"], te_g["n"], te_g["gid"], rel_pos=pos_te)
+        # Absorbing 5' polarity reduces apparent overdispersion and raises deviance explained & per-gene r
+        self.assertLess(m_pos.rho_hat_, m_nopos.rho_hat_)
+        self.assertGreater(s_pos["deviance_explained"], s_nopos["deviance_explained"])
+        self.assertGreater(s_pos["gene_pearson_r_median"], s_nopos["gene_pearson_r_median"])
+        self.assertGreater(s_pos["gene_pearson_r_median"], 0.1)
+        # At matched site weights (common rho_hat), position-aware model gains substantial held-out QLL
+        off_nopos = m_nopos.predict_offset(te_g["X"])
+        s_nopos_matched = ribotriad.eval_heldout_qll(off_nopos, te_g["k"], te_g["n"], te_g["gid"], rho_hat=m_pos.rho_hat_)
+        self.assertGreater(s_pos["total_qll"], s_nopos_matched["total_qll"] + 50.0)
+        self.assertIn("null_qll", s_pos)
+        self.assertIn("saturated_qll", s_pos)
+
+        # Mismatched rel_pos flag must raise cleanly
+        with self.assertRaises(ValueError):
+            m_pos.score_heldout(te_g["X"], te_g["k"], te_g["n"], te_g["gid"])
+        with self.assertRaises(ValueError):
+            m_nopos.score_heldout(te_g["X"], te_g["k"], te_g["n"], te_g["gid"], rel_pos=pos_te)
+
+        # Total per-motif decomposition sum identity: o1_aa_mean + o2_pair_sum + o3_residual == total_log_odds
+        tbl_epa = m_pos.motif_effect_table(triad="epa", sort_by="total", top_k=20)
+        self.assertGreater(len(tbl_epa), 0)
+        for row in tbl_epa:
+            self.assertAlmostEqual(
+                row["o1_aa_mean"] + row["o2_pair_sum"] + row["o3_residual"],
+                row["total_log_odds"],
+                delta=5e-3,
+            )
+            self.assertAlmostEqual(row["total_fold_change"], float(np.exp(row["total_log_odds"])), delta=5e-3)
+
+        # Proximal window & top_motifs with rel_pos active
+        tbl_prox = m_pos.motif_effect_table(triad="proximal", sort_by="o3", top_k=10)
+        self.assertGreater(len(tbl_prox), 0)
+        top_with_pos = m_pos.top_motifs("pairs", top_k=5)
+        self.assertEqual(len(top_with_pos), 5)
+
+        # make_position_basis & eval_heldout_qll edge validation
+        with self.assertRaises(ValueError):
+            ribotriad.make_position_basis(np.array([0.5]), n_terms=6)
+        with self.assertRaises(ValueError):
+            ribotriad.make_position_basis(np.array([1.2]))
+        with self.assertRaises(ValueError):
+            ribotriad.eval_heldout_qll(np.zeros(4), np.ones(4), np.full(4, 5), np.arange(4), rho_hat=-0.1)
+        small_qll = ribotriad.eval_heldout_qll(np.zeros(4), np.ones(4), np.full(4, 5), np.arange(4), rho_hat=0.05)
+        self.assertEqual(small_qll["n_corr_genes"], 0)
+
+    def test_fit_cv_adaptive_ridge_and_null_vs_signal(self):
+        tr, te = _simulate_order3_dataset(n_train_genes=60, n_test_genes=40, sites_per_gene=80, seed=101)
+        fam_map = {g: tr["fams"][g] for g in range(60)}
+        m_cv = ribotriad.RiboTriadModel().fit_cv(
+            tr["X"], tr["k"], tr["n"], tr["gid"],
+            family_id=fam_map,
+            ridge_o2_grid=(50.0, 200.0),
+            ridge_tri2_grid=(25.0, 200.0),
+            n_folds=3,
+        )
+        self.assertIn(m_cv.cv_scores_["ridge_o2"], (50.0, 200.0))
+        self.assertIn(m_cv.cv_scores_["ridge_tri2"], (25.0, 200.0))
+        s3 = m_cv.score_heldout(te["X"], te["k"], te["n"], te["gid"], level="ribotriad")
+        s2 = m_cv.score_heldout(te["X"], te["k"], te["n"], te["gid"], level="all_pairs")
+        self.assertGreater(s3["total_qll"], s2["total_qll"])
+
+        # Empty grid and split-gene family_id rejected upfront
+        with self.assertRaises(ValueError):
+            ribotriad.RiboTriadModel().fit_cv(tr["X"], tr["k"], tr["n"], tr["gid"], ridge_o2_grid=())
+        bad_fams = ["A" if i == 0 else "B" for i in range(len(tr["X"]))]
+        with self.assertRaises(ValueError):
+            ribotriad.RiboTriadModel().fit_cv(tr["X"], tr["k"], tr["n"], tr["gid"], family_id=bad_fams)
+
     def test_cli_version_and_demo_json(self):
         buf = io.StringIO()
         with redirect_stdout(buf):

@@ -1,0 +1,529 @@
+﻿{
+    "generated_utc":  "2026-12-11T00:08:48Z",
+    "references":  {
+                       "yeast":  "sacCer3 (Saccharomyces cerevisiae)",
+                       "human":  "GRCh38 / Ensembl primary coding transcriptome (Homo sapiens)",
+                       "gse91064_suppl_tar":  "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE91nnn/GSE91064/suppl/GSE91064_RAW.tar"
+                   },
+    "samples":  [
+                    {
+                        "cohort":  "GSE89704",
+                        "label":  "WT1HS",
+                        "gsm":  "GSM2387084",
+                        "srx":  "SRX2339599",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR5008138"
+                                           ],
+                        "read_count":  51224315,
+                        "fastq_mb":  1823.8,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR500/008/SRR5008138/SRR5008138.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE89704",
+                        "label":  "eIF5Ad1HS",
+                        "gsm":  "GSM2387085",
+                        "srx":  "SRX2339600",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR5008139"
+                                           ],
+                        "read_count":  56305189,
+                        "fastq_mb":  2028.9,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR500/009/SRR5008139/SRR5008139.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE89704",
+                        "label":  "WT2HS",
+                        "gsm":  "GSM2532891",
+                        "srx":  "SRX2633300",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR5335874"
+                                           ],
+                        "read_count":  29491778,
+                        "fastq_mb":  835.5,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR533/004/SRR5335874/SRR5335874.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE89704",
+                        "label":  "eIF5Ad2HS",
+                        "gsm":  "GSM2532892",
+                        "srx":  "SRX2633301",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR5335875"
+                                           ],
+                        "read_count":  50556183,
+                        "fastq_mb":  1792.2,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR533/005/SRR5335875/SRR5335875.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE91064",
+                        "label":  "BY4741_rep2",
+                        "gsm":  "GSM2420385",
+                        "srx":  "SRX2407269",
+                        "species":  "yeast",
+                        "assay":  "5PSeq",
+                        "run_accessions":  [
+                                               "SRR5090284",
+                                               "SRR5090287",
+                                               "SRR5090285",
+                                               "SRR5090286"
+                                           ],
+                        "read_count":  9730374,
+                        "fastq_mb":  255,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/004/SRR5090284/SRR5090284.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/007/SRR5090287/SRR5090287.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/005/SRR5090285/SRR5090285.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/006/SRR5090286/SRR5090286.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE91064",
+                        "label":  "BY4741_rep3",
+                        "gsm":  "GSM2420386",
+                        "srx":  "SRX2407270",
+                        "species":  "yeast",
+                        "assay":  "5PSeq",
+                        "run_accessions":  [
+                                               "SRR5090288",
+                                               "SRR5090289",
+                                               "SRR5090290",
+                                               "SRR5090291"
+                                           ],
+                        "read_count":  12019788,
+                        "fastq_mb":  303.8,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/008/SRR5090288/SRR5090288.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/009/SRR5090289/SRR5090289.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/000/SRR5090290/SRR5090290.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/001/SRR5090291/SRR5090291.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE91064",
+                        "label":  "hyp2-1_rep1",
+                        "gsm":  "GSM2420387",
+                        "srx":  "SRX2407271",
+                        "species":  "yeast",
+                        "assay":  "5PSeq",
+                        "run_accessions":  [
+                                               "SRR5090293",
+                                               "SRR5090295",
+                                               "SRR5090294",
+                                               "SRR5090292"
+                                           ],
+                        "read_count":  14908577,
+                        "fastq_mb":  386.2,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/003/SRR5090293/SRR5090293.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/005/SRR5090295/SRR5090295.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/004/SRR5090294/SRR5090294.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/002/SRR5090292/SRR5090292.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE91064",
+                        "label":  "hyp2-1_rep2",
+                        "gsm":  "GSM2420388",
+                        "srx":  "SRX2407272",
+                        "species":  "yeast",
+                        "assay":  "5PSeq",
+                        "run_accessions":  [
+                                               "SRR5090296",
+                                               "SRR5090298",
+                                               "SRR5090299",
+                                               "SRR5090297"
+                                           ],
+                        "read_count":  7226184,
+                        "fastq_mb":  185,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/006/SRR5090296/SRR5090296.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/008/SRR5090298/SRR5090298.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/009/SRR5090299/SRR5090299.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/007/SRR5090297/SRR5090297.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE91064",
+                        "label":  "hyp2-1_rep3",
+                        "gsm":  "GSM2420389",
+                        "srx":  "SRX2407273",
+                        "species":  "yeast",
+                        "assay":  "5PSeq",
+                        "run_accessions":  [
+                                               "SRR5090300",
+                                               "SRR5090301",
+                                               "SRR5090302",
+                                               "SRR5090303"
+                                           ],
+                        "read_count":  125911444,
+                        "fastq_mb":  3287.3,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/000/SRR5090300/SRR5090300.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/001/SRR5090301/SRR5090301.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/002/SRR5090302/SRR5090302.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/003/SRR5090303/SRR5090303.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE91064",
+                        "label":  "hyp2-3_rep1",
+                        "gsm":  "GSM2420390",
+                        "srx":  "SRX2407274",
+                        "species":  "yeast",
+                        "assay":  "5PSeq",
+                        "run_accessions":  [
+                                               "SRR5090304",
+                                               "SRR5090307",
+                                               "SRR5090305",
+                                               "SRR5090306"
+                                           ],
+                        "read_count":  11704196,
+                        "fastq_mb":  303.2,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/004/SRR5090304/SRR5090304.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/007/SRR5090307/SRR5090307.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/005/SRR5090305/SRR5090305.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/006/SRR5090306/SRR5090306.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE91064",
+                        "label":  "hyp2-3_rep2",
+                        "gsm":  "GSM2420391",
+                        "srx":  "SRX2407275",
+                        "species":  "yeast",
+                        "assay":  "5PSeq",
+                        "run_accessions":  [
+                                               "SRR5090308",
+                                               "SRR5090309",
+                                               "SRR5090311",
+                                               "SRR5090310"
+                                           ],
+                        "read_count":  16870174,
+                        "fastq_mb":  435.7,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/008/SRR5090308/SRR5090308.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/009/SRR5090309/SRR5090309.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/001/SRR5090311/SRR5090311.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/000/SRR5090310/SRR5090310.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE91064",
+                        "label":  "hyp2-3_rep3",
+                        "gsm":  "GSM2420392",
+                        "srx":  "SRX2407276",
+                        "species":  "yeast",
+                        "assay":  "5PSeq",
+                        "run_accessions":  [
+                                               "SRR5090315",
+                                               "SRR5090314",
+                                               "SRR5090312",
+                                               "SRR5090313"
+                                           ],
+                        "read_count":  19098914,
+                        "fastq_mb":  487.8,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/005/SRR5090315/SRR5090315.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/004/SRR5090314/SRR5090314.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/002/SRR5090312/SRR5090312.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR509/003/SRR5090313/SRR5090313.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE132010",
+                        "label":  "NT_g1",
+                        "gsm":  "GSM3834400",
+                        "srx":  "SRX5938088",
+                        "species":  "human",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR9165318",
+                                               "SRR9165317"
+                                           ],
+                        "read_count":  135996291,
+                        "fastq_mb":  3969.4,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/008/SRR9165318/SRR9165318.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/007/SRR9165317/SRR9165317.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE132010",
+                        "label":  "NT_g2",
+                        "gsm":  "GSM3834401",
+                        "srx":  "SRX5938089",
+                        "species":  "human",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR9165319",
+                                               "SRR9165320"
+                                           ],
+                        "read_count":  102756088,
+                        "fastq_mb":  2984.9,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/009/SRR9165319/SRR9165319.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/000/SRR9165320/SRR9165320.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE132010",
+                        "label":  "EIF5A_g1",
+                        "gsm":  "GSM3834396",
+                        "srx":  "SRX5938084",
+                        "species":  "human",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR9165309",
+                                               "SRR9165310"
+                                           ],
+                        "read_count":  393292650,
+                        "fastq_mb":  10863.8,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/009/SRR9165309/SRR9165309.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/000/SRR9165310/SRR9165310.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE132010",
+                        "label":  "EIF5A_g2",
+                        "gsm":  "GSM3834397",
+                        "srx":  "SRX5938085",
+                        "species":  "human",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR9165311",
+                                               "SRR9165312"
+                                           ],
+                        "read_count":  82767771,
+                        "fastq_mb":  2465.6,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/001/SRR9165311/SRR9165311.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/002/SRR9165312/SRR9165312.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE132010",
+                        "label":  "DOHH_g1",
+                        "gsm":  "GSM3834398",
+                        "srx":  "SRX5938086",
+                        "species":  "human",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR9165314",
+                                               "SRR9165313"
+                                           ],
+                        "read_count":  83259100,
+                        "fastq_mb":  2481.7,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/004/SRR9165314/SRR9165314.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/003/SRR9165313/SRR9165313.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE132010",
+                        "label":  "DOHH_g2",
+                        "gsm":  "GSM3834399",
+                        "srx":  "SRX5938087",
+                        "species":  "human",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR9165316",
+                                               "SRR9165315"
+                                           ],
+                        "read_count":  71263578,
+                        "fastq_mb":  2166.5,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/006/SRR9165316/SRR9165316.fastq.gz",
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR916/005/SRR9165315/SRR9165315.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "WT_CHXTIG_1",
+                        "gsm":  "GSM3168396",
+                        "srx":  "SRX4147692",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR7241919"
+                                           ],
+                        "read_count":  25969815,
+                        "fastq_mb":  869.3,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR724/009/SRR7241919/SRR7241919.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "WT_CHXTIG_2",
+                        "gsm":  "GSM3168397",
+                        "srx":  "SRX4147693",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR7241920"
+                                           ],
+                        "read_count":  18564891,
+                        "fastq_mb":  612.1,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR724/000/SRR7241920/SRR7241920.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "WT_CHXTIG_4",
+                        "gsm":  "GSM3442057",
+                        "srx":  "SRX4920716",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR8093858"
+                                           ],
+                        "read_count":  20320256,
+                        "fastq_mb":  666.2,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR809/008/SRR8093858/SRR8093858.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "3AT_CHXTIG_1",
+                        "gsm":  "GSM3168395",
+                        "srx":  "SRX4147691",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR7241918"
+                                           ],
+                        "read_count":  22738671,
+                        "fastq_mb":  823.3,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR724/008/SRR7241918/SRR7241918.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "3AT_CHXTIG_2",
+                        "gsm":  "GSM3442056",
+                        "srx":  "SRX4920715",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR8093857"
+                                           ],
+                        "read_count":  28117461,
+                        "fastq_mb":  912,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR809/007/SRR8093857/SRR8093857.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "WT_CHX_1",
+                        "gsm":  "GSM3168380",
+                        "srx":  "SRX4147676",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR7241903"
+                                           ],
+                        "read_count":  54157010,
+                        "fastq_mb":  1932.4,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR724/003/SRR7241903/SRR7241903.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "WT_CHX_2",
+                        "gsm":  "GSM3168381",
+                        "srx":  "SRX4147677",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR7241904"
+                                           ],
+                        "read_count":  32548315,
+                        "fastq_mb":  818.1,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR724/004/SRR7241904/SRR7241904.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "3AT_CHX_1",
+                        "gsm":  "GSM3168382",
+                        "srx":  "SRX4147678",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR7241905"
+                                           ],
+                        "read_count":  43179224,
+                        "fastq_mb":  1398,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR724/005/SRR7241905/SRR7241905.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    },
+                    {
+                        "cohort":  "GSE115162",
+                        "label":  "3AT_CHX_2",
+                        "gsm":  "GSM3442053",
+                        "srx":  "SRX4920718",
+                        "species":  "yeast",
+                        "assay":  "Ribo-seq",
+                        "run_accessions":  [
+                                               "SRR8093860"
+                                           ],
+                        "read_count":  54668096,
+                        "fastq_mb":  1812.7,
+                        "fastq_https":  [
+                                            "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR809/000/SRR8093860/SRR8093860.fastq.gz"
+                                        ],
+                        "library_layout":  "SINGLE"
+                    }
+                ]
+}
