@@ -863,6 +863,7 @@ class RiboTriadModel:
         pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
         motif_ridge: float = 1e-4,
         n_boot: int = 200,
+        max_dropped_frac: float = 0.05,
         seed: int = 202606,
     ) -> List[Dict[str, Any]]:
         """Estimate unshrunken total motif fold-changes and family-bootstrap 95% CIs on held-out genes."""
@@ -876,6 +877,8 @@ class RiboTriadModel:
             raise ValueError(f"motif_ridge must be finite and >= 0, got {motif_ridge}")
         if n_boot < 1:
             raise ValueError(f"n_boot must be >= 1, got {n_boot}")
+        if not np.isfinite(max_dropped_frac) or max_dropped_frac < 0.0 or max_dropped_frac > 1.0:
+            raise ValueError(f"max_dropped_frac must lie in [0.0, 1.0], got {max_dropped_frac}")
         if self.has_pos_ and pos_coords is None:
             raise ValueError("Model was fitted with pos_coords; pass pos_coords to refit_motifs_heldout")
         if not self.has_pos_ and pos_coords is not None:
@@ -974,6 +977,8 @@ class RiboTriadModel:
             n_sites_m, n_genes_m, n_contrast_g, _ = motif_stats[j]
             valid_draws = boot_betas[:, j][np.isfinite(boot_betas[:, j])]
             n_boot_valid = int(len(valid_draws))
+            dropped_frac = round(1.0 - (n_boot_valid / float(n_boot)), 4)
+            ci_reliable = bool(n_contrast_g > 0 and n_boot_valid >= 2 and dropped_frac <= float(max_dropped_frac))
             if n_contrast_g == 0:
                 est_out: Optional[float] = None
                 fc_out: Optional[float] = None
@@ -1001,6 +1006,8 @@ class RiboTriadModel:
                 "n_heldout_genes": n_genes_m,
                 "n_contrast_genes": n_contrast_g,
                 "n_boot_valid": n_boot_valid,
+                "boot_dropped_frac": dropped_frac,
+                "boot_ci_reliable": ci_reliable,
                 "unshrunken_log_odds": est_out,
                 "log_odds_ci95": ci_out,
                 "unshrunken_fold_change": fc_out,

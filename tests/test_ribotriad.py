@@ -431,6 +431,8 @@ class TestBehaviorEdgeCasesAndCLI(unittest.TestCase):
             self.assertGreater(by_m[m]["n_heldout_sites"], 0)
             self.assertGreater(by_m[m]["n_contrast_genes"], 0)
             self.assertEqual(by_m[m]["n_boot_valid"], 60)
+            self.assertEqual(by_m[m]["boot_dropped_frac"], 0.0)
+            self.assertTrue(by_m[m]["boot_ci_reliable"])
             self.assertGreaterEqual(by_m[m]["boot_success_rate"], 0.95)
             if m in shrunk:
                 self.assertGreater(
@@ -471,13 +473,23 @@ class TestBehaviorEdgeCasesAndCLI(unittest.TestCase):
         self.assertEqual(edge_res["W-W-W"]["n_heldout_sites"], 0)
         self.assertIsNone(edge_res["W-W-W"]["unshrunken_log_odds"])
         self.assertEqual(edge_res["W-W-W"]["log_odds_ci95"], [None, None])
+        self.assertEqual(edge_res["W-W-W"]["boot_dropped_frac"], 1.0)
+        self.assertFalse(edge_res["W-W-W"]["boot_ci_reliable"])
         self.assertEqual(edge_res["Y-Y-Y"]["n_heldout_genes"], 1)
         self.assertEqual(edge_res["Y-Y-Y"]["n_contrast_genes"], 0)
         self.assertIsNone(edge_res["Y-Y-Y"]["unshrunken_log_odds"])
+        self.assertEqual(edge_res["Y-Y-Y"]["boot_dropped_frac"], 1.0)
+        self.assertFalse(edge_res["Y-Y-Y"]["boot_ci_reliable"])
         self.assertEqual(edge_res["F-F-F"]["n_contrast_genes"], 1)
         self.assertLess(edge_res["F-F-F"]["n_boot_valid"], 25)
+        self.assertGreater(edge_res["F-F-F"]["boot_dropped_frac"], 0.05)
+        self.assertFalse(edge_res["F-F-F"]["boot_ci_reliable"])
 
-        # Validation guards including pos_coords mismatch
+        # Validation guards including pos_coords mismatch and max_dropped_frac
+        with self.assertRaises(ValueError):
+            m_nopos.refit_motifs_heldout(["G-D-L"], X_edge, k_edge, n_edge, g_edge, max_dropped_frac=-0.1)
+        with self.assertRaises(ValueError):
+            m_nopos.refit_motifs_heldout(["G-D-L"], X_edge, k_edge, n_edge, g_edge, max_dropped_frac=1.5)
         with self.assertRaises(ValueError):
             m_cv.refit_motifs_heldout(["G-D-L"], te["X"], te["k"], te["n"], te["gid"])
         with self.assertRaises(ValueError):
