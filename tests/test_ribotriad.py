@@ -306,68 +306,191 @@ class TestBehaviorEdgeCasesAndCLI(unittest.TestCase):
             )
 
     def test_phase2_position_covariate_deviance_and_motif_table(self):
-        tr, te = _simulate_order3_dataset(n_train_genes=70, n_test_genes=50, sites_per_gene=80, seed=77)
         rng = np.random.default_rng(77)
-        pos_tr = np.tile(np.linspace(0.05, 0.95, 80), 70)
-        pos_te = np.tile(np.linspace(0.05, 0.95, 80), 50)
-        # Inject strong 5'->3' linear polarity gradient into k_treat while preserving Order-3 motifs
-        def inject_gradient(ds, pos):
-            p_old = ds["k"] / np.maximum(ds["n"], 1)
-            eta = np.log(np.clip(p_old, 0.02, 0.98) / (1.0 - np.clip(p_old, 0.02, 0.98))) + 1.4 * (0.5 - pos)
-            k_new = rng.binomial(ds["n"], expit(eta)).astype(np.int32)
-            return {**ds, "k": k_new}
 
-        tr_g = inject_gradient(tr, pos_tr)
-        te_g = inject_gradient(te, pos_te)
+        def make_variable_length_split(n_genes: int, fam_offset: int):
+            lengths = [60 if g % 2 == 0 else 180 for g in range(n_genes)]
+            n_sites = sum(lengths)
+            tr, _ = _simulate_order3_dataset(
+                n_train_genes=1, n_test_genes=1, sites_per_gene=n_sites, plant_order3=True, seed=77 + fam_offset
+            )
+            X = tr["X"]
+            n_tot = tr["n"]
+            gid = np.concatenate([np.full(L, g, dtype=np.int32) for g, L in enumerate(lengths)])
+            dist_start = np.concatenate([np.arange(L, dtype=np.float64) for L in lengths])
+            dist_stop = np.concatenate([np.arange(L - 1, -1, -1, dtype=np.float64) for L in lengths])
+            p_old = np.clip(tr["k"] / np.maximum(n_tot, 1), 0.02, 0.98)
+            eta = (
+                np.log(p_old / (1.0 - p_old))
+                + 1.5 * np.exp(-dist_start / 20.0)
+                + 1.0 * np.exp(-dist_stop / 15.0)
+            )
+            k_new = rng.binomial(n_tot, expit(eta)).astype(np.int32)
+            return {
+                "X": X,
+                "k": k_new,
+                "n": n_tot,
+                "gid": gid,
+                "ds": dist_start,
+                "de": dist_stop,
+                "fams": [f"fam_{fam_offset + g}" for g in range(n_genes)],
+            }
+
+        tr_g = make_variable_length_split(60, 0)
+        te_g = make_variable_length_split(40, 100)
         m_nopos = ribotriad.RiboTriadModel().fit(tr_g["X"], tr_g["k"], tr_g["n"], tr_g["gid"])
-        m_pos = ribotriad.RiboTriadModel().fit(tr_g["X"], tr_g["k"], tr_g["n"], tr_g["gid"], rel_pos=pos_tr)
+        m_pos = ribotriad.RiboTriadModel().fit(
+            tr_g["X"], tr_g["k"], tr_g["n"], tr_g["gid"], pos_coords=(tr_g["ds"], tr_g["de"])
+        )
 
         s_nopos = m_nopos.score_heldout(te_g["X"], te_g["k"], te_g["n"], te_g["gid"])
-        s_pos = m_pos.score_heldout(te_g["X"], te_g["k"], te_g["n"], te_g["gid"], rel_pos=pos_te)
-        # Absorbing 5' polarity reduces apparent overdispersion and raises deviance explained & per-gene r
+        s_pos = m_pos.score_heldout(
+            te_g["X"], te_g["k"], te_g["n"], te_g["gid"], pos_coords=(te_g["ds"], te_g["de"])
+        )
+        # Absorbing absolute 5'/3' polarity ramps reduces overdispersion and raises deviance & per-gene r
         self.assertLess(m_pos.rho_hat_, m_nopos.rho_hat_)
         self.assertGreater(s_pos["deviance_explained"], s_nopos["deviance_explained"])
         self.assertGreater(s_pos["gene_pearson_r_median"], s_nopos["gene_pearson_r_median"])
         self.assertGreater(s_pos["gene_pearson_r_median"], 0.1)
         # At matched site weights (common rho_hat), position-aware model gains substantial held-out QLL
         off_nopos = m_nopos.predict_offset(te_g["X"])
-        s_nopos_matched = ribotriad.eval_heldout_qll(off_nopos, te_g["k"], te_g["n"], te_g["gid"], rho_hat=m_pos.rho_hat_)
+        s_nopos_matched = ribotriad.eval_heldout_qll(
+            off_nopos, te_g["k"], te_g["n"], te_g["gid"], rho_hat=m_pos.rho_hat_
+        )
         self.assertGreater(s_pos["total_qll"], s_nopos_matched["total_qll"] + 50.0)
         self.assertIn("null_qll", s_pos)
         self.assertIn("saturated_qll", s_pos)
 
-        # Mismatched rel_pos flag must raise cleanly
+        # Mismatched pos_coords flag must raise cleanly
         with self.assertRaises(ValueError):
             m_pos.score_heldout(te_g["X"], te_g["k"], te_g["n"], te_g["gid"])
         with self.assertRaises(ValueError):
-            m_nopos.score_heldout(te_g["X"], te_g["k"], te_g["n"], te_g["gid"], rel_pos=pos_te)
+            m_nopos.score_heldout(
+                te_g["X"], te_g["k"], te_g["n"], te_g["gid"], pos_coords=(te_g["ds"], te_g["de"])
+            )
 
-        # Total per-motif decomposition sum identity: o1_aa_mean + o2_pair_sum + o3_residual == total_log_odds
+        # Shrunken total per-motif decomposition sum identity
         tbl_epa = m_pos.motif_effect_table(triad="epa", sort_by="total", top_k=20)
         self.assertGreater(len(tbl_epa), 0)
         for row in tbl_epa:
+            self.assertTrue(row["is_shrunken"])
             self.assertAlmostEqual(
-                row["o1_aa_mean"] + row["o2_pair_sum"] + row["o3_residual"],
-                row["total_log_odds"],
+                row["shrunken_o1_aa_mean"] + row["shrunken_o2_pair_sum"] + row["shrunken_o3_residual"],
+                row["shrunken_total_log_odds"],
                 delta=5e-3,
             )
-            self.assertAlmostEqual(row["total_fold_change"], float(np.exp(row["total_log_odds"])), delta=5e-3)
+            self.assertAlmostEqual(
+                row["shrunken_total_fold_change"], float(np.exp(row["shrunken_total_log_odds"])), delta=5e-3
+            )
 
-        # Proximal window & top_motifs with rel_pos active
+        # Proximal window & top_motifs with pos_coords active
         tbl_prox = m_pos.motif_effect_table(triad="proximal", sort_by="o3", top_k=10)
         self.assertGreater(len(tbl_prox), 0)
         top_with_pos = m_pos.top_motifs("pairs", top_k=5)
         self.assertEqual(len(top_with_pos), 5)
 
         # make_position_basis & eval_heldout_qll edge validation
+        basis = ribotriad.make_position_basis(np.array([0.0, 15.0, 200.0]), np.array([100.0, 10.0, 0.0]))
+        self.assertEqual(basis.shape, (3, 5))
         with self.assertRaises(ValueError):
-            ribotriad.make_position_basis(np.array([0.5]), n_terms=6)
+            ribotriad.make_position_basis(np.array([0.5, 1.0]), np.array([1.0]))
         with self.assertRaises(ValueError):
-            ribotriad.make_position_basis(np.array([1.2]))
+            ribotriad.make_position_basis(np.array([-0.1]), np.array([1.0]))
+        with self.assertRaises(ValueError):
+            ribotriad.make_position_basis(np.array([1.0]), np.array([np.nan]))
         with self.assertRaises(ValueError):
             ribotriad.eval_heldout_qll(np.zeros(4), np.ones(4), np.full(4, 5), np.arange(4), rho_hat=-0.1)
         small_qll = ribotriad.eval_heldout_qll(np.zeros(4), np.ones(4), np.full(4, 5), np.arange(4), rho_hat=0.05)
         self.assertEqual(small_qll["n_corr_genes"], 0)
+
+    def test_refit_motifs_heldout_unshrunken_recovery(self):
+        tr, te = _simulate_order3_dataset(n_train_genes=80, n_test_genes=80, sites_per_gene=120, seed=55)
+        ds_tr = np.tile(np.arange(120, dtype=np.float64), 80)
+        de_tr = np.tile(np.arange(119, -1, -1, dtype=np.float64), 80)
+        ds_te = np.tile(np.arange(120, dtype=np.float64), 80)
+        de_te = np.tile(np.arange(119, -1, -1, dtype=np.float64), 80)
+
+        # Cover fit_cv + refit_motifs_heldout with pos_coords and proximal triad
+        fam_tr = {g: tr["fams"][g] for g in range(80)}
+        fam_te = {g: te["fams"][g] for g in range(80)}
+        m_cv = ribotriad.RiboTriadModel().fit_cv(
+            tr["X"], tr["k"], tr["n"], tr["gid"],
+            family_id=fam_tr, pos_coords=(ds_tr, de_tr),
+            ridge_o2_grid=(50.0, 200.0), ridge_tri2_grid=(25.0, 100.0), n_folds=3,
+        )
+        shrunk = {row["motif"]: row for row in m_cv.motif_effect_table(triad="epa", sort_by="total", top_k=200)}
+        refit = m_cv.refit_motifs_heldout(
+            ["G-D-L", "G-V-L"],
+            te["X"], te["k"], te["n"], te["gid"],
+            family_id=fam_te, triad="epa", pos_coords=(ds_te, de_te),
+            n_boot=60, seed=42,
+        )
+        by_m = {row["motif"]: row for row in refit}
+        for m in ("G-D-L", "G-V-L"):
+            self.assertFalse(by_m[m]["is_shrunken"])
+            self.assertGreater(by_m[m]["n_heldout_sites"], 0)
+            self.assertGreater(by_m[m]["n_contrast_genes"], 0)
+            self.assertEqual(by_m[m]["n_boot_valid"], 60)
+            self.assertGreaterEqual(by_m[m]["boot_success_rate"], 0.95)
+            if m in shrunk:
+                self.assertGreater(
+                    abs(by_m[m]["unshrunken_log_odds"]),
+                    abs(shrunk[m]["shrunken_total_log_odds"]) - 0.15,
+                )
+        self.assertGreater(by_m["G-D-L"]["log_odds_ci95"][0], 0.8)
+        self.assertLess(by_m["G-V-L"]["log_odds_ci95"][1], -0.8)
+
+        prox_refit = m_cv.refit_motifs_heldout(
+            ["T-H-P", "T-Q-P"], te["X"], te["k"], te["n"], te["gid"],
+            family_id=fam_te, triad="proximal", pos_coords=(ds_te, de_te), n_boot=40, seed=7,
+        )
+        self.assertLess(prox_refit[0]["unshrunken_log_odds"], 0.0)
+        self.assertGreater(prox_refit[1]["unshrunken_log_odds"], 0.0)
+
+        # Absent motif and single-site zero-contrast gene must return None (never fabricated CI)
+        X_edge = te["X"][:205].copy()
+        k_edge = te["k"][:205].copy()
+        n_edge = te["n"][:205].copy()
+        g_edge = np.concatenate([te["gid"][:200], np.full(5, 999, dtype=np.int32)])
+        # Ensure W-W-W does not appear in background genes, and set single-gene 999 sites all to Y-Y-Y (no contrast)
+        c_y = ribotriad.CODON_TO_IDX["TAC"]
+        X_edge[:200, 4:7] = ribotriad.CODON_TO_IDX["GCT"]
+        X_edge[200:, 4:7] = c_y
+        # Plant rare F-F-F solely inside family 0 (gene 0) with within-gene contrast
+        c_f = ribotriad.CODON_TO_IDX["TTT"]
+        X_edge[:8, 4:7] = c_f
+        ds_e = np.tile(np.arange(205, dtype=np.float64), 1)
+        de_e = np.tile(np.arange(204, -1, -1, dtype=np.float64), 1)
+        m_nopos = ribotriad.RiboTriadModel().fit(tr["X"], tr["k"], tr["n"], tr["gid"])
+        edge_res = {
+            r["motif"]: r
+            for r in m_nopos.refit_motifs_heldout(
+                ["W-W-W", "Y-Y-Y", "F-F-F"], X_edge, k_edge, n_edge, g_edge, n_boot=25, seed=3
+            )
+        }
+        self.assertEqual(edge_res["W-W-W"]["n_heldout_sites"], 0)
+        self.assertIsNone(edge_res["W-W-W"]["unshrunken_log_odds"])
+        self.assertEqual(edge_res["W-W-W"]["log_odds_ci95"], [None, None])
+        self.assertEqual(edge_res["Y-Y-Y"]["n_heldout_genes"], 1)
+        self.assertEqual(edge_res["Y-Y-Y"]["n_contrast_genes"], 0)
+        self.assertIsNone(edge_res["Y-Y-Y"]["unshrunken_log_odds"])
+        self.assertEqual(edge_res["F-F-F"]["n_contrast_genes"], 1)
+        self.assertLess(edge_res["F-F-F"]["n_boot_valid"], 25)
+
+        # Validation guards including pos_coords mismatch
+        with self.assertRaises(ValueError):
+            m_cv.refit_motifs_heldout(["G-D-L"], te["X"], te["k"], te["n"], te["gid"])
+        with self.assertRaises(ValueError):
+            m_nopos.refit_motifs_heldout(["G-D-L"], X_edge, k_edge, n_edge, g_edge, pos_coords=(ds_e, de_e))
+        with self.assertRaises(ValueError):
+            m_nopos.refit_motifs_heldout(["G-D-L", "G-D-L"], X_edge, k_edge, n_edge, g_edge)
+        with self.assertRaises(ValueError):
+            m_nopos.refit_motifs_heldout(["G-X-L"], X_edge, k_edge, n_edge, g_edge)
+        with self.assertRaises(ValueError):
+            m_nopos.refit_motifs_heldout(["G-D-L"], X_edge, k_edge, n_edge, g_edge, triad="bad")
+        bad_fams = ["A" if i == 0 else "B" for i in range(len(X_edge))]
+        with self.assertRaises(ValueError):
+            m_nopos.refit_motifs_heldout(["G-D-L"], X_edge, k_edge, n_edge, g_edge, family_id=bad_fams)
 
     def test_fit_cv_adaptive_ridge_and_null_vs_signal(self):
         tr, te = _simulate_order3_dataset(n_train_genes=60, n_test_genes=40, sites_per_gene=80, seed=101)

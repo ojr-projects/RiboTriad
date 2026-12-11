@@ -1,10 +1,103 @@
 ﻿{
     "generated_utc":  "2026-12-11T00:08:48Z",
+    "geo_verified_utc":  "2026-12-11T10:30:00Z",
     "references":  {
                        "yeast":  "sacCer3 (Saccharomyces cerevisiae)",
                        "human":  "GRCh38 / Ensembl primary coding transcriptome (Homo sapiens)",
                        "gse91064_suppl_tar":  "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE91nnn/GSE91064/suppl/GSE91064_RAW.tar"
                    },
+    "cohort_summary":  {
+                           "GSE89704":  {
+                                            "role_in_v10":  "development_and_illustration_only",
+                                            "citation":  "Schuller et al. (2017) Cell",
+                                            "pubmed_id":  "28392174",
+                                            "organism":  "Saccharomyces cerevisiae",
+                                            "assay":  "Ribo-seq",
+                                            "replicates":  {
+                                                               "WT_HS":  2,
+                                                               "eIF5Ad_HS":  2
+                                                           },
+                                            "primary_contrasts":  [
+                                                                      "eIF5Ad_HS vs WT_HS (technical illustration/DEV only)"
+                                                                  ]
+                                        },
+                           "GSE91064":  {
+                                            "role_in_v10":  "confirmatory_cross_assay_5pseq",
+                                            "citation":  "Pelechano & Alepuz (2017) Nucleic Acids Res",
+                                            "pubmed_ids":  [
+                                                               "28549188",
+                                                               "33575643"
+                                                           ],
+                                            "organism":  "Saccharomyces cerevisiae",
+                                            "assay":  "5PSeq (5'-monophosphate co-translational mRNA decay intermediates)",
+                                            "replicates":  {
+                                                               "BY4741_WT":  2,
+                                                               "tif51A-1_hyp2-1":  3,
+                                                               "tif51A-3_hyp2-3":  3
+                                                           },
+                                            "notes":  "BY4741 WT has rep2 and rep3 in GEO (no rep1 deposited).",
+                                            "primary_contrasts":  [
+                                                                      "hyp2-1 vs BY4741",
+                                                                      "hyp2-3 vs BY4741"
+                                                                  ],
+                                            "negative_controls":  [
+                                                                      "BY4741_rep2 vs BY4741_rep3",
+                                                                      "hyp2-3_rep1 vs hyp2-3_rep2"
+                                                                  ]
+                                        },
+                           "GSE132010":  {
+                                             "role_in_v10":  "confirmatory_cross_species_human",
+                                             "superseries":  "GSE132010",
+                                             "riboseq_subseries":  "GSE132007",
+                                             "rnaseq_subseries":  "GSE132008",
+                                             "citation":  "Manjunath et al. (2019) Cell Rep",
+                                             "pubmed_id":  "31801078",
+                                             "organism":  "Homo sapiens (HCT116)",
+                                             "assay":  "Ribo-seq (McGlincy & Ingolia 2017)",
+                                             "replicates":  {
+                                                                "NT_sgRNA":  2,
+                                                                "EIF5A_KO_sgRNA":  2,
+                                                                "DOHH_KO_sgRNA":  2
+                                                            },
+                                             "notes":  "Each group has two independent sgRNAs (g1, g2) across paired EIF5A-/- and DOHH-/- knockouts vs NT +/+ controls.",
+                                             "primary_contrasts":  [
+                                                                       "EIF5A_KO (g1+g2) vs NT (g1+g2)",
+                                                                       "DOHH_KO (g1+g2) vs NT (g1+g2)"
+                                                                   ],
+                                             "negative_controls":  [
+                                                                       "NT_g1 vs NT_g2",
+                                                                       "EIF5A_g1 vs EIF5A_g2",
+                                                                       "DOHH_g1 vs DOHH_g2"
+                                                                   ]
+                                         },
+                           "GSE115162":  {
+                                             "role_in_v10":  "confirmatory_order1_specificity_control_3at",
+                                             "superseries":  "GSE115162",
+                                             "subseries":  {
+                                                               "CHX_only":  "GSE115160",
+                                                               "CHX_TIG":  "GSE115161"
+                                                           },
+                                             "citation":  "Wu et al. (2019) Mol Cell",
+                                             "pubmed_id":  "31858614",
+                                             "organism":  "Saccharomyces cerevisiae (WT yCW30, 3-AT yCW19)",
+                                             "assay":  "Ribo-seq (CHX-only and CHX+TIG 15-34 nt protocols)",
+                                             "replicates":  {
+                                                                "WT_CHX_GSE115160":  2,
+                                                                "3AT_CHX_GSE115160":  2,
+                                                                "WT_CHXTIG_GSE115161":  3,
+                                                                "3AT_CHXTIG_GSE115161":  2
+                                                            },
+                                             "notes":  "CHX and CHX+TIG subseries are analyzed strictly within-protocol (never pooled together).",
+                                             "primary_contrasts":  [
+                                                                       "3AT_CHX vs WT_CHX (Order-1 His A-site specificity control)",
+                                                                       "3AT_CHXTIG vs WT_CHXTIG (Order-1 His A-site specificity control)"
+                                                                   ],
+                                             "negative_controls":  [
+                                                                       "WT_CHX1 vs WT_CHX2",
+                                                                       "WT_CHXTIG_1 vs WT_CHXTIG_2"
+                                                                   ]
+                                         }
+                       },
     "samples":  [
                     {
                         "cohort":  "GSE89704",

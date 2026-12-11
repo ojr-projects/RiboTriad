@@ -30,34 +30,80 @@ _AA_CODON_GROUPS: Tuple[Tuple[int, ...], ...] = tuple(
 )
 
 
-def _index_groups(ids: Sequence) -> Tuple[np.ndarray, np.ndarray]:
-    """Map arbitrary gene identifiers cleanly to contiguous 0..G-1 integers."""
+def _index_groups(ids: Sequence, name: str = "gene_id") -> Tuple[np.ndarray, np.ndarray]:
+    """Map arbitrary group identifiers cleanly to contiguous 0..G-1 integers."""
     arr = np.asarray(ids)
     if arr.ndim != 1:
-        raise ValueError(f"Expected 1D gene_id vector, got shape {arr.shape}")
+        raise ValueError(f"Expected 1D {name} vector, got shape {arr.shape}")
     unique_ids, inv = np.unique(arr, return_inverse=True)
     return inv.astype(np.int32), unique_ids
 
 
-def make_position_basis(rel_pos: np.ndarray, n_terms: int = 3) -> sparse.csr_matrix:
-    """Build smooth shifted Legendre-like basis over normalized ORF position in [0, 1]."""
-    if n_terms < 1 or n_terms > 5:
-        raise ValueError(f"n_terms must be in [1, 5], got {n_terms}")
-    pos = np.asarray(rel_pos, dtype=np.float64)
-    if pos.ndim != 1 or len(pos) == 0:
-        raise ValueError(f"rel_pos must be non-empty 1D array, got shape {pos.shape}")
-    if not np.all(np.isfinite(pos)) or np.any(pos < 0.0) or np.any(pos > 1.0):
-        raise ValueError("rel_pos values must be finite and within [0.0, 1.0]")
-    u = 2.0 * pos - 1.0
-    cols = []
-    p_prev = np.ones_like(u)
-    p_cur = u
-    cols.append(p_cur)
-    for deg in range(2, n_terms + 1):
-        p_next = ((2.0 * deg - 1.0) * u * p_cur - (deg - 1.0) * p_prev) / float(deg)
-        cols.append(p_next)
-        p_prev, p_cur = p_cur, p_next
+def make_position_basis(dist_start: np.ndarray, dist_stop: np.ndarray) -> sparse.csr_matrix:
+    """Build gene-shared smooth basis over absolute codon distances from start and stop."""
+    ds = np.asarray(dist_start, dtype=np.float64)
+    de = np.asarray(dist_stop, dtype=np.float64)
+    if ds.ndim != 1 or de.ndim != 1 or len(ds) == 0 or len(ds) != len(de):
+        raise ValueError(
+            f"dist_start and dist_stop must be non-empty 1D arrays of equal length, got {ds.shape} and {de.shape}"
+        )
+    if not (np.all(np.isfinite(ds)) and np.all(np.isfinite(de))):
+        raise ValueError("dist_start and dist_stop must be finite")
+    if np.any(ds < 0.0) or np.any(de < 0.0):
+        raise ValueError("dist_start and dist_stop must be >= 0.0 codons")
+    cols = [
+        np.exp(-ds / 15.0),
+        np.exp(-ds / 60.0),
+        np.log1p(ds) / np.log1p(500.0),
+        np.exp(-de / 15.0),
+        np.exp(-de / 60.0),
+    ]
     return sparse.csr_matrix(np.column_stack(cols))
+
+
+def _validate_pos_coords(
+    pos_coords: Tuple[np.ndarray, np.ndarray], n_sites: int
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Validate paired absolute (dist_start, dist_stop) codon coordinate vectors."""
+    if not isinstance(pos_coords, (tuple, list)) or len(pos_coords) != 2:
+        raise ValueError("pos_coords must be a 2-tuple of (dist_start, dist_stop) arrays")
+    ds = np.asarray(pos_coords[0], dtype=np.float64)
+    de = np.asarray(pos_coords[1], dtype=np.float64)
+    if ds.ndim != 1 or de.ndim != 1 or len(ds) != n_sites or len(de) != n_sites:
+        raise ValueError(
+            f"dist_start and dist_stop must be 1D arrays of length {n_sites}, got {ds.shape} and {de.shape}"
+        )
+    if not (np.all(np.isfinite(ds)) and np.all(np.isfinite(de))):
+        raise ValueError("pos_coords values must be finite")
+    if np.any(ds < 0.0) or np.any(de < 0.0):
+        raise ValueError("pos_coords values must be >= 0.0 codons")
+    return ds, de
+
+
+_MISSING = object()
+
+
+def _resolve_family_ids(
+    family_id: Optional[Union[Sequence, Mapping[Any, Any]]],
+    gene_id: Sequence,
+    n_sites: int,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Resolve family identifiers per site and verify no gene spans multiple families."""
+    if family_id is None:
+        fam_arr: Sequence = gene_id
+    elif isinstance(family_id, Mapping):
+        fam_arr = [family_id[g] for g in gene_id]
+    else:
+        fam_arr = family_id
+        if len(fam_arr) != n_sites:
+            raise ValueError(f"family_id length {len(fam_arr)} does not match site count {n_sites}")
+        gene_to_fam: Dict[Any, Any] = {}
+        for g, fam in zip(gene_id, fam_arr):
+            prev = gene_to_fam.get(g, _MISSING)
+            if prev is not _MISSING and prev != fam:
+                raise ValueError(f"Gene {g!r} spans multiple families ({prev!r} vs {fam!r})")
+            gene_to_fam[g] = fam
+    return _index_groups(fam_arr, name="family_id")
 
 
 def estimate_qb_weights(k_treat: np.ndarray, n_tot: np.ndarray, p_hat: np.ndarray) -> Tuple[np.ndarray, float]:
@@ -360,7 +406,6 @@ class RiboTriadConfig:
     ridge_o2: float = 200.0
     ridge_tri2: float = 50.0
     ridge_pos: float = 10.0
-    pos_basis_terms: int = 3
     min_o1_count: int = 5
     min_o2_count: int = 15
     min_tri2_count: int = 1
@@ -398,8 +443,8 @@ class RiboTriadModel:
         k_treat: np.ndarray,
         n_tot: np.ndarray,
         gene_id: Sequence,
-        rel_pos: Optional[np.ndarray] = None,
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Optional[Tuple[np.ndarray, np.ndarray]]]:
         X = _validate_discrete_matrix(X_codons, 61, "X_codons")
         k = np.asarray(k_treat, dtype=np.float64)
         n = np.asarray(n_tot, dtype=np.float64)
@@ -414,13 +459,8 @@ class RiboTriadModel:
             raise ValueError("k_treat and n_tot must be finite")
         if np.any(n <= 0) or np.any(k < 0) or np.any(k > n):
             raise ValueError("Require 0 <= k_treat <= n_tot and n_tot > 0 at every site")
-        if rel_pos is not None:
-            pos = np.asarray(rel_pos, dtype=np.float64)
-            if pos.ndim != 1 or len(pos) != n_sites:
-                raise ValueError(f"rel_pos length must match site count {n_sites}")
-            if not np.all(np.isfinite(pos)) or np.any(pos < 0.0) or np.any(pos > 1.0):
-                raise ValueError("rel_pos values must be finite and within [0.0, 1.0]")
-        return X, k, n
+        validated_pos = None if pos_coords is None else _validate_pos_coords(pos_coords, n_sites)
+        return X, k, n, validated_pos
 
     def fit(
         self,
@@ -428,11 +468,13 @@ class RiboTriadModel:
         k_treat: np.ndarray,
         n_tot: np.ndarray,
         gene_id: Sequence,
-        rel_pos: Optional[np.ndarray] = None,
+        pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
     ) -> "RiboTriadModel":
         """Fit O1, all-pairs, and full double-triad models sequentially with warm starts."""
         cfg = self.config
-        X, k, n = self._validate_inputs(X_codons, k_treat, n_tot, gene_id, rel_pos=rel_pos)
+        X, k, n, validated_pos = self._validate_inputs(
+            X_codons, k_treat, n_tot, gene_id, pos_coords=pos_coords
+        )
         gid, u_genes = _index_groups(gene_id)
         ng = len(u_genes)
         Xa = CODON_TO_AA[X]
@@ -441,8 +483,8 @@ class RiboTriadModel:
         Z_o1 = self.o1_encoder_.fit_transform(X)
         self.p_o1_ = int(Z_o1.shape[1])
 
-        if rel_pos is not None:
-            P_pos = make_position_basis(rel_pos, n_terms=cfg.pos_basis_terms)
+        if validated_pos is not None:
+            P_pos = make_position_basis(validated_pos[0], validated_pos[1])
             self.has_pos_ = True
             self.p_pos_ = int(P_pos.shape[1])
             Z1 = sparse.hstack([Z_o1, P_pos], format="csr")
@@ -513,7 +555,7 @@ class RiboTriadModel:
         n_tot: np.ndarray,
         gene_id: Sequence,
         family_id: Optional[Union[Sequence, Mapping[Any, Any]]] = None,
-        rel_pos: Optional[np.ndarray] = None,
+        pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
         ridge_o2_grid: Sequence[float] = (50.0, 200.0, 800.0, 3200.0),
         ridge_tri2_grid: Sequence[float] = (12.5, 50.0, 200.0, 800.0),
         n_folds: int = 5,
@@ -522,6 +564,7 @@ class RiboTriadModel:
         """Select (ridge_o2, ridge_tri2) by family-grouped inner CV on training genes, then fit.
 
         `family_id` may be a per-site sequence of length N, a `{gene_id: family_id}` mapping, or None.
+        `pos_coords`, when provided, is a `(dist_start, dist_stop)` tuple of 1D codon distance arrays.
         """
         if n_folds < 2:
             raise ValueError(f"n_folds must be >= 2, got {n_folds}")
@@ -532,22 +575,10 @@ class RiboTriadModel:
             if not np.all(np.isfinite(arr_g)) or np.any(arr_g < 0.0):
                 raise ValueError(f"{gname} entries must be finite and >= 0")
 
-        X, k, n = self._validate_inputs(X_codons, k_treat, n_tot, gene_id, rel_pos=rel_pos)
-        if family_id is None:
-            fam_arr: Sequence = gene_id
-        elif isinstance(family_id, Mapping):
-            fam_arr = [family_id[g] for g in gene_id]
-        else:
-            fam_arr = family_id
-            if len(fam_arr) != len(X):
-                raise ValueError(f"family_id length {len(fam_arr)} does not match site count {len(X)}")
-            gene_to_fam: Dict[Any, Any] = {}
-            for g, fam in zip(gene_id, fam_arr):
-                prev = gene_to_fam.get(g)
-                if prev is not None and prev != fam:
-                    raise ValueError(f"Gene {g!r} spans multiple families ({prev!r} vs {fam!r})")
-                gene_to_fam[g] = fam
-        fidx, u_fams = _index_groups(fam_arr)
+        X, k, n, validated_pos = self._validate_inputs(
+            X_codons, k_treat, n_tot, gene_id, pos_coords=pos_coords
+        )
+        fidx, u_fams = _resolve_family_ids(family_id, gene_id, len(X))
         n_f = len(u_fams)
         if n_f < n_folds:
             raise ValueError(f"Need at least n_folds={n_folds} distinct families, got {n_f}")
@@ -559,18 +590,19 @@ class RiboTriadModel:
             fam_fold[fi] = rank % n_folds
         site_fold = fam_fold[fidx]
 
+        ds, de = (None, None) if validated_pos is None else validated_pos
         o2_scores = {float(r2): 0.0 for r2 in ridge_o2_grid}
         for f in range(n_folds):
             tr = site_fold != f
             te = site_fold == f
-            pos_tr = None if rel_pos is None else np.asarray(rel_pos)[tr]
-            pos_te = None if rel_pos is None else np.asarray(rel_pos)[te]
+            pos_tr = None if ds is None else (ds[tr], de[tr])
+            pos_te = None if ds is None else (ds[te], de[te])
             for r2 in ridge_o2_grid:
                 cfg_f = replace(self.config, ridge_o2=float(r2), max_iter=min(self.config.max_iter, 600))
                 m_f = RiboTriadModel(cfg_f)._fit_up_to_pairs(
-                    X[tr], k[tr], n[tr], np.asarray(gene_id)[tr], rel_pos=pos_tr
+                    X[tr], k[tr], n[tr], np.asarray(gene_id)[tr], pos_coords=pos_tr
                 )
-                s_f = m_f.score_heldout(X[te], k[te], n[te], np.asarray(gene_id)[te], level="all_pairs", rel_pos=pos_te)
+                s_f = m_f.score_heldout(X[te], k[te], n[te], np.asarray(gene_id)[te], level="all_pairs", pos_coords=pos_te)
                 o2_scores[float(r2)] += float(s_f["total_qll"])
         best_r2 = max(o2_scores, key=lambda key: o2_scores[key])
 
@@ -578,12 +610,12 @@ class RiboTriadModel:
         for f in range(n_folds):
             tr = site_fold != f
             te = site_fold == f
-            pos_tr = None if rel_pos is None else np.asarray(rel_pos)[tr]
-            pos_te = None if rel_pos is None else np.asarray(rel_pos)[te]
+            pos_tr = None if ds is None else (ds[tr], de[tr])
+            pos_te = None if ds is None else (ds[te], de[te])
             for r3 in ridge_tri2_grid:
                 cfg_f = replace(self.config, ridge_o2=best_r2, ridge_tri2=float(r3), max_iter=min(self.config.max_iter, 600))
-                m_f = RiboTriadModel(cfg_f).fit(X[tr], k[tr], n[tr], np.asarray(gene_id)[tr], rel_pos=pos_tr)
-                s_f = m_f.score_heldout(X[te], k[te], n[te], np.asarray(gene_id)[te], level="ribotriad", rel_pos=pos_te)
+                m_f = RiboTriadModel(cfg_f).fit(X[tr], k[tr], n[tr], np.asarray(gene_id)[tr], pos_coords=pos_tr)
+                s_f = m_f.score_heldout(X[te], k[te], n[te], np.asarray(gene_id)[te], level="ribotriad", pos_coords=pos_te)
                 tri2_scores[float(r3)] += float(s_f["total_qll"])
         best_r3 = max(tri2_scores, key=lambda key: tri2_scores[key])
 
@@ -596,7 +628,7 @@ class RiboTriadModel:
             "n_folds": int(n_folds),
             "n_families": int(n_f),
         }
-        return self.fit(X, k, n, gene_id, rel_pos=rel_pos)
+        return self.fit(X, k, n, gene_id, pos_coords=validated_pos)
 
     def _fit_up_to_pairs(
         self,
@@ -604,7 +636,7 @@ class RiboTriadModel:
         k: np.ndarray,
         n: np.ndarray,
         gene_id: Sequence,
-        rel_pos: Optional[np.ndarray] = None,
+        pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
     ) -> "RiboTriadModel":
         """Internal fast fit stopping after all_pairs (for stage-1 O2 ridge CV)."""
         cfg = self.config
@@ -615,8 +647,9 @@ class RiboTriadModel:
         self.o1_encoder_ = SparseCodonO1Encoder(min_count=cfg.min_o1_count)
         Z_o1 = self.o1_encoder_.fit_transform(X)
         self.p_o1_ = int(Z_o1.shape[1])
-        if rel_pos is not None:
-            P_pos = make_position_basis(rel_pos, n_terms=cfg.pos_basis_terms)
+        if pos_coords is not None:
+            ds, de = _validate_pos_coords(pos_coords, len(X))
+            P_pos = make_position_basis(ds, de)
             self.has_pos_ = True
             self.p_pos_ = int(P_pos.shape[1])
             Z1 = sparse.hstack([Z_o1, P_pos], format="csr")
@@ -664,23 +697,29 @@ class RiboTriadModel:
             raise RuntimeError("Model has not been fitted yet; call .fit() first")
 
     def predict_offset(
-        self, X_codons: np.ndarray, level: str = "ribotriad", rel_pos: Optional[np.ndarray] = None
+        self,
+        X_codons: np.ndarray,
+        level: str = "ribotriad",
+        pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
     ) -> np.ndarray:
         """Compute additive linear log-odds offset at the requested hierarchy level."""
         self._check_fitted()
         X = _validate_discrete_matrix(X_codons, 61, "X_codons")
-        if self.has_pos_ and rel_pos is None:
-            raise ValueError("Model was fitted with rel_pos; pass rel_pos to predict_offset/score_heldout")
-        if not self.has_pos_ and rel_pos is not None:
-            raise ValueError("Model was fitted without rel_pos; do not pass rel_pos here")
+        if self.has_pos_ and pos_coords is None:
+            raise ValueError("Model was fitted with pos_coords; pass pos_coords to predict_offset/score_heldout")
+        if not self.has_pos_ and pos_coords is not None:
+            raise ValueError("Model was fitted without pos_coords; do not pass pos_coords here")
 
         Z_o1 = self.o1_encoder_.transform(X)
         if self.has_pos_:
-            P_pos = make_position_basis(rel_pos, n_terms=self.config.pos_basis_terms)
-            if len(P_pos.shape) > 0 and P_pos.shape[0] != len(X):
-                raise ValueError(f"rel_pos length {P_pos.shape[0]} does not match X_codons {len(X)}")
+            ds, de = _validate_pos_coords(pos_coords, len(X))
+            if len(X) == 0:
+                return np.zeros(0, dtype=np.float64)
+            P_pos = make_position_basis(ds, de)
             Z1 = sparse.hstack([Z_o1, P_pos], format="csr")
         else:
+            if len(X) == 0:
+                return np.zeros(0, dtype=np.float64)
             Z1 = Z_o1
 
         if level == "o1":
@@ -703,10 +742,10 @@ class RiboTriadModel:
         n_tot: np.ndarray,
         gene_id: Sequence,
         level: str = "ribotriad",
-        rel_pos: Optional[np.ndarray] = None,
+        pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
     ) -> Dict:
         """Evaluate held-out QLL, deviance explained, and per-gene correlation on unseen genes."""
-        off = self.predict_offset(X_codons, level=level, rel_pos=rel_pos)
+        off = self.predict_offset(X_codons, level=level, pos_coords=pos_coords)
         return eval_heldout_qll(off, k_treat, n_tot, gene_id, rho_hat=self.rho_hat_)
 
     def top_motifs(self, block: str = "tri2", top_k: int = 20) -> List[Dict[str, Union[str, float]]]:
@@ -740,8 +779,8 @@ class RiboTriadModel:
         triad: str = "epa",
         sort_by: str = "total",
         top_k: int = 50,
-    ) -> List[Dict[str, Union[str, float]]]:
-        """Decompose active tripeptides into O1 AA-mean + O2 pair sum + O3 residual and total fold-change."""
+    ) -> List[Dict[str, Union[str, float, bool]]]:
+        """Decompose active tripeptides into ridge-shrunken O1 AA-mean, O2 pair sum, and O3 residual."""
         self._check_fitted()
         if top_k < 0:
             raise ValueError(f"top_k must be >= 0, got {top_k}")
@@ -778,7 +817,7 @@ class RiboTriadModel:
 
         # 3. Evaluate every active O3 tripeptide in the requested triad window
         prefix = f"({p0},{p1},{p2}):"
-        rows: List[Dict[str, Union[str, float]]] = []
+        rows: List[Dict[str, Union[str, float, bool]]] = []
         for lbl, w3 in zip(self.triad_encoder_.labels_, self.beta_ribotriad_[pair_end:]):
             if not lbl.startswith(prefix):
                 continue
@@ -796,15 +835,176 @@ class RiboTriadModel:
             rows.append({
                 "label": lbl,
                 "motif": motif,
-                "o1_aa_mean": round(o1_term, 4),
-                "o2_pair_sum": round(o2_term, 4),
-                "o3_residual": round(o3_res, 4),
-                "total_log_odds": round(tot_lo, 4),
-                "total_fold_change": round(float(np.exp(np.clip(tot_lo, -12.0, 12.0))), 4),
-                "o3_fold_change": round(float(np.exp(np.clip(o3_res, -12.0, 12.0))), 4),
+                "is_shrunken": True,
+                "shrunken_o1_aa_mean": round(o1_term, 4),
+                "shrunken_o2_pair_sum": round(o2_term, 4),
+                "shrunken_o3_residual": round(o3_res, 4),
+                "shrunken_total_log_odds": round(tot_lo, 4),
+                "shrunken_total_fold_change": round(float(np.exp(np.clip(tot_lo, -25.0, 25.0))), 4),
+                "shrunken_o3_fold_change": round(float(np.exp(np.clip(o3_res, -25.0, 25.0))), 4),
             })
 
         rows.sort(
-            key=lambda r: -abs(float(r["total_log_odds"] if sort_by == "total" else r["o3_residual"]))
+            key=lambda r: -abs(
+                float(r["shrunken_total_log_odds"] if sort_by == "total" else r["shrunken_o3_residual"])
+            )
         )
         return rows[:top_k]
+
+    def refit_motifs_heldout(
+        self,
+        motifs: Sequence[str],
+        X_codons: np.ndarray,
+        k_treat: np.ndarray,
+        n_tot: np.ndarray,
+        gene_id: Sequence,
+        family_id: Optional[Union[Sequence, Mapping[Any, Any]]] = None,
+        triad: str = "epa",
+        pos_coords: Optional[Tuple[np.ndarray, np.ndarray]] = None,
+        motif_ridge: float = 1e-4,
+        n_boot: int = 200,
+        seed: int = 202606,
+    ) -> List[Dict[str, Any]]:
+        """Estimate unshrunken total motif fold-changes and family-bootstrap 95% CIs on held-out genes."""
+        self._check_fitted()
+        if not motifs:
+            raise ValueError("motifs must be non-empty")
+        triad_cols = {"epa": (4, 5, 6), "proximal": (3, 4, 5)}
+        if triad not in triad_cols:
+            raise ValueError(f"Unknown triad {triad!r}; expected 'epa' or 'proximal'")
+        if motif_ridge < 0.0 or not np.isfinite(motif_ridge):
+            raise ValueError(f"motif_ridge must be finite and >= 0, got {motif_ridge}")
+        if n_boot < 1:
+            raise ValueError(f"n_boot must be >= 1, got {n_boot}")
+        if self.has_pos_ and pos_coords is None:
+            raise ValueError("Model was fitted with pos_coords; pass pos_coords to refit_motifs_heldout")
+        if not self.has_pos_ and pos_coords is not None:
+            raise ValueError("Model was fitted without pos_coords; do not pass pos_coords here")
+
+        motif_list = list(motifs)
+        if len(set(motif_list)) != len(motif_list):
+            raise ValueError("motifs must contain unique tripeptide strings")
+        parsed: List[Tuple[int, int, int]] = []
+        for m in motif_list:
+            parts = m.split("-")
+            if len(parts) != 3 or any(p not in AA_TO_IDX for p in parts):
+                raise ValueError(f"Invalid tripeptide motif {m!r}; expected 'A-B-C' over standard 20 AAs")
+            parsed.append((AA_TO_IDX[parts[0]], AA_TO_IDX[parts[1]], AA_TO_IDX[parts[2]]))
+
+        X, k, n, validated_pos = self._validate_inputs(
+            X_codons, k_treat, n_tot, gene_id, pos_coords=pos_coords
+        )
+        gid, u_genes = _index_groups(gene_id)
+        ng = len(u_genes)
+        fidx, u_fams = _resolve_family_ids(family_id, gene_id, len(X))
+        n_f = len(u_fams)
+
+        c0, c1, c2 = triad_cols[triad]
+        Xa = CODON_TO_AA[X]
+        cols = [
+            sparse.csr_matrix(
+                ((Xa[:, c0] == a0) & (Xa[:, c1] == a1) & (Xa[:, c2] == a2)).astype(np.float64)[:, None]
+            )
+            for a0, a1, a2 in parsed
+        ]
+        Z_m = sparse.hstack(cols, format="csr")
+        n_motifs = len(motif_list)
+        r_m = np.full(n_motifs, float(motif_ridge), dtype=np.float64)
+
+        if validated_pos is not None:
+            P_pos = make_position_basis(validated_pos[0], validated_pos[1])
+            Z_fit = sparse.hstack([Z_m, P_pos], format="csr")
+            r_fit = np.concatenate([r_m, np.full(P_pos.shape[1], self.config.ridge_pos, dtype=np.float64)])
+        else:
+            Z_fit = Z_m
+            r_fit = r_m
+
+        w_te = n / (1.0 + self.rho_hat_ * np.maximum(n - 1.0, 0.0))
+        mle = fit_cond_binomial_lbfgs(
+            Z_fit, k, n, gid, ng, w_te,
+            ridge_vec=r_fit, max_iter=self.config.max_iter, alpha_ridge=self.config.alpha_ridge,
+        )
+        alpha_hat = mle["alpha_g"]
+        beta_hat = mle["beta"]
+
+        # Precompute within-gene contrast genes and families per motif so bootstrap draws
+        # without contrast support or failed optimizations do not freeze at init_beta
+        site_counts_g = np.bincount(gid, minlength=ng)
+        gene_fam = np.zeros(ng, dtype=np.int32)
+        gene_fam[gid] = fidx
+        Z_csc = Z_m.tocsc()
+        motif_stats: List[Tuple[int, int, int, np.ndarray]] = []
+        for j in range(n_motifs):
+            site_idx = Z_csc.indices[Z_csc.indptr[j] : Z_csc.indptr[j + 1]]
+            n_sites_m = int(len(site_idx))
+            if n_sites_m == 0:
+                motif_stats.append((0, 0, 0, np.empty(0, dtype=np.int32)))
+                continue
+            motif_counts_g = np.bincount(gid[site_idx], minlength=ng)
+            n_genes_m = int(np.sum(motif_counts_g > 0))
+            contrast_mask_g = (motif_counts_g > 0) & (motif_counts_g < site_counts_g)
+            n_contrast_g = int(np.sum(contrast_mask_g))
+            contrast_fams = np.unique(gene_fam[contrast_mask_g])
+            motif_stats.append((n_sites_m, n_genes_m, n_contrast_g, contrast_fams))
+
+        rng = np.random.default_rng(seed)
+        boot_betas = np.full((n_boot, n_motifs), np.nan, dtype=np.float64)
+        boot_ok = np.empty(n_boot, dtype=bool)
+        for b_idx in range(n_boot):
+            mult = np.bincount(rng.integers(0, n_f, size=n_f), minlength=n_f)
+            active = mult[fidx] > 0
+            gid_b, u_g_b = _index_groups(gid[active], name="gene_id")
+            w_boot = w_te[active] * mult[fidx[active]]
+            res_b = fit_cond_binomial_lbfgs(
+                Z_fit[active], k[active], n[active], gid_b, len(u_g_b), w_boot,
+                ridge_vec=r_fit, max_iter=400, alpha_ridge=self.config.alpha_ridge,
+                init_alpha=alpha_hat[u_g_b], init_beta=beta_hat,
+            )
+            ok_b = bool(res_b["success"])
+            boot_ok[b_idx] = ok_b
+            if not ok_b:
+                continue
+            for j, (_, _, n_contrast_g, contrast_fams) in enumerate(motif_stats):
+                if n_contrast_g > 0 and np.any(mult[contrast_fams] > 0):
+                    boot_betas[b_idx, j] = res_b["beta"][j]
+
+        succ_rate = round(float(np.mean(boot_ok)), 4)
+        out: List[Dict[str, Any]] = []
+        for j, m_str in enumerate(motif_list):
+            n_sites_m, n_genes_m, n_contrast_g, _ = motif_stats[j]
+            valid_draws = boot_betas[:, j][np.isfinite(boot_betas[:, j])]
+            n_boot_valid = int(len(valid_draws))
+            if n_contrast_g == 0:
+                est_out: Optional[float] = None
+                fc_out: Optional[float] = None
+                ci_out: List[Optional[float]] = [None, None]
+                fc_ci_out: List[Optional[float]] = [None, None]
+            else:
+                est = float(beta_hat[j])
+                est_out = round(est, 4)
+                fc_out = round(float(np.exp(np.clip(est, -25.0, 25.0))), 4)
+                if n_boot_valid >= 2:
+                    ci_lo, ci_hi = np.percentile(valid_draws, [2.5, 97.5])
+                    ci_out = [round(float(ci_lo), 4), round(float(ci_hi), 4)]
+                    fc_ci_out = [
+                        round(float(np.exp(np.clip(ci_lo, -25.0, 25.0))), 4),
+                        round(float(np.exp(np.clip(ci_hi, -25.0, 25.0))), 4),
+                    ]
+                else:
+                    ci_out = [None, None]
+                    fc_ci_out = [None, None]
+            out.append({
+                "motif": m_str,
+                "triad": triad,
+                "is_shrunken": False,
+                "n_heldout_sites": n_sites_m,
+                "n_heldout_genes": n_genes_m,
+                "n_contrast_genes": n_contrast_g,
+                "n_boot_valid": n_boot_valid,
+                "unshrunken_log_odds": est_out,
+                "log_odds_ci95": ci_out,
+                "unshrunken_fold_change": fc_out,
+                "fold_change_ci95": fc_ci_out,
+                "boot_success_rate": succ_rate,
+            })
+        return out
