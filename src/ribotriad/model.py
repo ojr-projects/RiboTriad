@@ -414,7 +414,7 @@ class RiboTriadConfig:
     max_iter: int = 2500
     init_cap: float = 25.0
     init_ridge: float = 20.0
-    init_max_iter: int = 500
+    init_max_iter: int = 2500
 
 
 @dataclass
