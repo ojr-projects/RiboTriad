@@ -1,0 +1,496 @@
+{
+  "cohort": "GSE132007 (GSE132010)",
+  "reference": "GENCODE v47 / GRCh38.p14 (19,456 canonical nuclear protein-coding genes)",
+  "split_counts": {
+    "DEV": 9778,
+    "VAL_DEV": 4932,
+    "VAULT_FINAL": 4746
+  },
+  "preprocessing": {
+    "adapter_3p": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC",
+    "umi_5p_nt": 2,
+    "umi_plus_barcode_3p_nt": 10,
+    "len_min": 18,
+    "len_max": 35,
+    "pad_nt": 30
+  },
+  "samples": {
+    "NT_g1": {
+      "label": "NT_g1",
+      "run_accessions": [
+        "SRR9165318",
+        "SRR9165317"
+      ],
+      "verified_barcode": "GATCA (21346)",
+      "n_raw_reads": 135996291,
+      "n_trimmed_reads": 102974633,
+      "trim_retention_frac": 0.7572,
+      "n_non_ncrna_reads": 20152587,
+      "n_unique_canonical_tx_18_35": 5667902,
+      "n_sense_cds_hits": 4754849,
+      "len_hist_sense_cds": {
+        "18": 4242,
+        "19": 3867,
+        "20": 7761,
+        "21": 6406,
+        "22": 16883,
+        "23": 52293,
+        "24": 131755,
+        "25": 220945,
+        "26": 324032,
+        "27": 492514,
+        "28": 736717,
+        "29": 989463,
+        "30": 957935,
+        "31": 551041,
+        "32": 181925,
+        "33": 47029,
+        "34": 17953,
+        "35": 12088
+      },
+      "elapsed_sec": 475.72
+    },
+    "NT_g2": {
+      "label": "NT_g2",
+      "run_accessions": [
+        "SRR9165319",
+        "SRR9165320"
+      ],
+      "verified_barcode": "GCATA (20782)",
+      "n_raw_reads": 102756088,
+      "n_trimmed_reads": 76804875,
+      "trim_retention_frac": 0.7474,
+      "n_non_ncrna_reads": 14571963,
+      "n_unique_canonical_tx_18_35": 6569080,
+      "n_sense_cds_hits": 5629573,
+      "len_hist_sense_cds": {
+        "18": 903,
+        "19": 979,
+        "20": 1464,
+        "21": 1100,
+        "22": 2491,
+        "23": 6369,
+        "24": 28350,
+        "25": 136768,
+        "26": 372348,
+        "27": 684401,
+        "28": 1076984,
+        "29": 1418209,
+        "30": 1166174,
+        "31": 537235,
+        "32": 144039,
+        "33": 33133,
+        "34": 12099,
+        "35": 6527
+      },
+      "elapsed_sec": 791.98
+    },
+    "EIF5A_g1": {
+      "label": "EIF5A_g1",
+      "run_accessions": [
+        "SRR9165309",
+        "SRR9165310"
+      ],
+      "verified_barcode": "ATCGT (18771)",
+      "n_raw_reads": 393292650,
+      "n_trimmed_reads": 352717623,
+      "trim_retention_frac": 0.8968,
+      "n_non_ncrna_reads": 82298380,
+      "n_unique_canonical_tx_18_35": 17131704,
+      "n_sense_cds_hits": 10771896,
+      "len_hist_sense_cds": {
+        "18": 13742,
+        "19": 3821,
+        "20": 8350,
+        "21": 18631,
+        "22": 43075,
+        "23": 79704,
+        "24": 160033,
+        "25": 345630,
+        "26": 607740,
+        "27": 887332,
+        "28": 1251934,
+        "29": 1868061,
+        "30": 2294046,
+        "31": 1837700,
+        "32": 928683,
+        "33": 312197,
+        "34": 85848,
+        "35": 25369
+      },
+      "elapsed_sec": 3542.25
+    },
+    "EIF5A_g2": {
+      "label": "EIF5A_g2",
+      "run_accessions": [
+        "SRR9165311",
+        "SRR9165312"
+      ],
+      "verified_barcode": "AGCTA (20911)",
+      "n_raw_reads": 82767771,
+      "n_trimmed_reads": 69087149,
+      "trim_retention_frac": 0.8347,
+      "n_non_ncrna_reads": 17793847,
+      "n_unique_canonical_tx_18_35": 10475080,
+      "n_sense_cds_hits": 9131490,
+      "len_hist_sense_cds": {
+        "18": 4916,
+        "19": 4633,
+        "20": 6859,
+        "21": 9995,
+        "22": 25356,
+        "23": 67706,
+        "24": 165060,
+        "25": 301940,
+        "26": 447134,
+        "27": 642612,
+        "28": 933827,
+        "29": 1433606,
+        "30": 1923834,
+        "31": 1722208,
+        "32": 985078,
+        "33": 352918,
+        "34": 85616,
+        "35": 18192
+      },
+      "elapsed_sec": 603.89
+    },
+    "DOHH_g1": {
+      "label": "DOHH_g1",
+      "run_accessions": [
+        "SRR9165314",
+        "SRR9165313"
+      ],
+      "verified_barcode": "CGTAA (18399)",
+      "n_raw_reads": 83259100,
+      "n_trimmed_reads": 65717710,
+      "trim_retention_frac": 0.7893,
+      "n_non_ncrna_reads": 23248789,
+      "n_unique_canonical_tx_18_35": 11314921,
+      "n_sense_cds_hits": 10033146,
+      "len_hist_sense_cds": {
+        "18": 10984,
+        "19": 16520,
+        "20": 37132,
+        "21": 43871,
+        "22": 59153,
+        "23": 97074,
+        "24": 207038,
+        "25": 379265,
+        "26": 590035,
+        "27": 841707,
+        "28": 1224286,
+        "29": 1848601,
+        "30": 2165991,
+        "31": 1587601,
+        "32": 682196,
+        "33": 186080,
+        "34": 43313,
+        "35": 12299
+      },
+      "elapsed_sec": 623.19
+    },
+    "DOHH_g2": {
+      "label": "DOHH_g2",
+      "run_accessions": [
+        "SRR9165316",
+        "SRR9165315"
+      ],
+      "verified_barcode": "CTAGA (20578)",
+      "n_raw_reads": 71263578,
+      "n_trimmed_reads": 52770049,
+      "trim_retention_frac": 0.7405,
+      "n_non_ncrna_reads": 19917367,
+      "n_unique_canonical_tx_18_35": 11970042,
+      "n_sense_cds_hits": 10657070,
+      "len_hist_sense_cds": {
+        "18": 1723,
+        "19": 1430,
+        "20": 2778,
+        "21": 7198,
+        "22": 23934,
+        "23": 52648,
+        "24": 97931,
+        "25": 214587,
+        "26": 436168,
+        "27": 774815,
+        "28": 1250311,
+        "29": 1979228,
+        "30": 2482316,
+        "31": 1979335,
+        "32": 969038,
+        "33": 296672,
+        "34": 68247,
+        "35": 18711
+      },
+      "elapsed_sec": 769.57
+    }
+  },
+  "dev_only_metagene_qc": {
+    "NT_g1": {
+      "27": {
+        "3p_reads": 230789,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.511,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.5043
+      },
+      "28": {
+        "3p_reads": 340759,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4728,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4695
+      },
+      "29": {
+        "3p_reads": 449815,
+        "3p_dom_frame": 1,
+        "3p_periodicity": 0.488,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4826
+      },
+      "30": {
+        "3p_reads": 431403,
+        "3p_dom_frame": 1,
+        "3p_periodicity": 0.4613,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.4758
+      },
+      "31": {
+        "3p_reads": 245787,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.5921,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.6239
+      },
+      "32": {
+        "3p_reads": 81338,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.5112,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5579
+      }
+    },
+    "NT_g2": {
+      "27": {
+        "3p_reads": 321451,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.5386,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.5312
+      },
+      "28": {
+        "3p_reads": 502685,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.5516,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.548
+      },
+      "29": {
+        "3p_reads": 648009,
+        "3p_dom_frame": 1,
+        "3p_periodicity": 0.5328,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.5267
+      },
+      "30": {
+        "3p_reads": 530260,
+        "3p_dom_frame": 1,
+        "3p_periodicity": 0.5275,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5428
+      },
+      "31": {
+        "3p_reads": 243874,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.6207,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.6408
+      },
+      "32": {
+        "3p_reads": 65671,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.5311,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5579
+      }
+    },
+    "EIF5A_g1": {
+      "27": {
+        "3p_reads": 410487,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4576,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.45
+      },
+      "28": {
+        "3p_reads": 578731,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4626,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4592
+      },
+      "29": {
+        "3p_reads": 850316,
+        "3p_dom_frame": 1,
+        "3p_periodicity": 0.5277,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.5245
+      },
+      "30": {
+        "3p_reads": 1048342,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4666,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4579
+      },
+      "31": {
+        "3p_reads": 833534,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.5201,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5298
+      },
+      "32": {
+        "3p_reads": 422813,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4763,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.494
+      }
+    },
+    "EIF5A_g2": {
+      "27": {
+        "3p_reads": 301535,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4728,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4682
+      },
+      "28": {
+        "3p_reads": 436160,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4702,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4675
+      },
+      "29": {
+        "3p_reads": 666236,
+        "3p_dom_frame": 1,
+        "3p_periodicity": 0.5161,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.5133
+      },
+      "30": {
+        "3p_reads": 889559,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4924,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.485
+      },
+      "31": {
+        "3p_reads": 794739,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4973,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5087
+      },
+      "32": {
+        "3p_reads": 454322,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4741,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.4936
+      }
+    },
+    "DOHH_g1": {
+      "27": {
+        "3p_reads": 394853,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4831,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4794
+      },
+      "28": {
+        "3p_reads": 575756,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4917,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4894
+      },
+      "29": {
+        "3p_reads": 863755,
+        "3p_dom_frame": 1,
+        "3p_periodicity": 0.5374,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.5347
+      },
+      "30": {
+        "3p_reads": 1004796,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4571,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4493
+      },
+      "31": {
+        "3p_reads": 740653,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.5341,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5457
+      },
+      "32": {
+        "3p_reads": 318423,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4872,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5066
+      }
+    },
+    "DOHH_g2": {
+      "27": {
+        "3p_reads": 363292,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4943,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4896
+      },
+      "28": {
+        "3p_reads": 586012,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4904,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.4878
+      },
+      "29": {
+        "3p_reads": 920181,
+        "3p_dom_frame": 1,
+        "3p_periodicity": 0.5295,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.5271
+      },
+      "30": {
+        "3p_reads": 1150816,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.4654,
+        "5p_dom_frame": 0,
+        "5p_periodicity": 0.457
+      },
+      "31": {
+        "3p_reads": 919335,
+        "3p_dom_frame": 2,
+        "3p_periodicity": 0.5393,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5508
+      },
+      "32": {
+        "3p_reads": 449345,
+        "3p_dom_frame": 0,
+        "3p_periodicity": 0.4884,
+        "5p_dom_frame": 2,
+        "5p_periodicity": 0.5073
+      }
+    }
+  },
+  "total_elapsed_sec": 5548.15
+}
