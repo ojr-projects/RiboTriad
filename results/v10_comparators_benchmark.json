@@ -1,0 +1,1353 @@
+{
+  "benchmark": "VAULT_FINAL_LEAK_FREE_COMPARATORS_V10",
+  "note": "Zero pretrained Riboformer weights loaded; all comparators trained strictly from scratch on DEV + VAL_DEV with family-grouped early stopping.",
+  "datasets": {
+    "GSE89704_pooled": {
+      "benchmark_name": "GSE89704_pooled",
+      "has_xrep": false,
+      "primary_rt_level": "ribotriad",
+      "human_meta": null,
+      "n_train_sites": 319664,
+      "n_test_sites": 97058,
+      "n_test_genes": 995,
+      "rho_hat": 0.0717,
+      "gbdt_best_iter": 420,
+      "gbdt_inner_val_qll": -393657.82,
+      "gpu_meta": {
+        "device": "cuda",
+        "mse_t2_val": -1.0,
+        "mse_c2_val": -1.0,
+        "rf_qll_val": -398208.56,
+        "mlp_seed_val_qll": [
+          -390892.65,
+          -390807.81,
+          -391021.37
+        ],
+        "elapsed_sec": 268.51
+      },
+      "model_metrics": {
+        "null": {
+          "total_qll": -668805.21,
+          "dll_vs_null": 0.0,
+          "dll_vs_o1": -42295.93,
+          "deviance_explained": 0.0,
+          "gene_pearson_r_median": 0.0,
+          "n_corr_genes": 0
+        },
+        "o1": {
+          "total_qll": -626509.28,
+          "dll_vs_null": 42295.93,
+          "dll_vs_o1": 0.0,
+          "deviance_explained": 0.392106,
+          "gene_pearson_r_median": 0.6248,
+          "n_corr_genes": 898
+        },
+        "all_pairs": {
+          "total_qll": -615711.94,
+          "dll_vs_null": 53093.27,
+          "dll_vs_o1": 10797.34,
+          "deviance_explained": 0.492203,
+          "gene_pearson_r_median": 0.7034,
+          "n_corr_genes": 898
+        },
+        "ribotriad": {
+          "total_qll": -614040.34,
+          "dll_vs_null": 54764.87,
+          "dll_vs_o1": 12468.94,
+          "deviance_explained": 0.5077,
+          "gene_pearson_r_median": 0.7108,
+          "n_corr_genes": 898
+        },
+        "ribo_dt_glm": {
+          "total_qll": -620213.78,
+          "dll_vs_null": 48591.43,
+          "dll_vs_o1": 6295.5,
+          "deviance_explained": 0.450469,
+          "gene_pearson_r_median": 0.6683,
+          "n_corr_genes": 898
+        },
+        "gbdt": {
+          "total_qll": -622249.35,
+          "dll_vs_null": 46555.86,
+          "dll_vs_o1": 4259.93,
+          "deviance_explained": 0.431598,
+          "gene_pearson_r_median": 0.6542,
+          "n_corr_genes": 898
+        },
+        "mlp_3seed": {
+          "total_qll": -616040.3,
+          "dll_vs_null": 52764.92,
+          "dll_vs_o1": 10468.98,
+          "deviance_explained": 0.489159,
+          "gene_pearson_r_median": 0.6986,
+          "n_corr_genes": 898
+        },
+        "riboformer_qll": {
+          "total_qll": -629286.64,
+          "dll_vs_null": 39518.58,
+          "dll_vs_o1": -2777.36,
+          "deviance_explained": 0.366358,
+          "gene_pearson_r_median": 0.5965,
+          "n_corr_genes": 898
+        }
+      },
+      "family_bootstrap_contrasts": {
+        "ribotriad_minus_o1": {
+          "dLL": 12468.94,
+          "ci95": [
+            11338.1,
+            13642.72
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 995,
+          "n_eval_families": 992
+        },
+        "ribotriad_minus_all_pairs": {
+          "dLL": 1671.6,
+          "ci95": [
+            1480.21,
+            1865.46
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 995,
+          "n_eval_families": 992
+        },
+        "ribotriad_minus_ribo_dt_glm": {
+          "dLL": 6173.44,
+          "ci95": [
+            5522.89,
+            6857.24
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 995,
+          "n_eval_families": 992
+        },
+        "ribotriad_minus_gbdt": {
+          "dLL": 8209.01,
+          "ci95": [
+            7415.68,
+            9049.55
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 995,
+          "n_eval_families": 992
+        },
+        "ribotriad_minus_mlp_3seed": {
+          "dLL": 1999.95,
+          "ci95": [
+            1724.45,
+            2283.12
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 995,
+          "n_eval_families": 992
+        },
+        "ribotriad_minus_riboformer_qll": {
+          "dLL": 15246.29,
+          "ci95": [
+            13826.27,
+            16749.39
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 995,
+          "n_eval_families": 992
+        }
+      },
+      "elapsed_sec": 987.71
+    },
+    "GSE89704_xrep": {
+      "benchmark_name": "GSE89704_xrep",
+      "has_xrep": true,
+      "primary_rt_level": "ribotriad",
+      "human_meta": null,
+      "n_train_sites": 233691,
+      "n_test_sites": 70362,
+      "n_test_genes": 881,
+      "rho_hat": 0.0999,
+      "gbdt_best_iter": 420,
+      "gbdt_inner_val_qll": -188509.62,
+      "gpu_meta": {
+        "device": "cuda",
+        "mse_t2_val": 0.2647,
+        "mse_c2_val": 0.15556,
+        "rf_qll_val": -188667.31,
+        "mlp_seed_val_qll": [
+          -187987.67,
+          -187851.31,
+          -187984.33
+        ],
+        "elapsed_sec": 552.73
+      },
+      "model_metrics": {
+        "null": {
+          "total_qll": -310444.25,
+          "dll_vs_null": 0.0,
+          "dll_vs_o1": -23181.74,
+          "deviance_explained": 0.0,
+          "gene_pearson_r_median": 0.0,
+          "n_corr_genes": 0
+        },
+        "o1": {
+          "total_qll": -287262.5,
+          "dll_vs_null": 23181.74,
+          "dll_vs_o1": 0.0,
+          "deviance_explained": 0.336924,
+          "gene_pearson_r_median": 0.5721,
+          "n_corr_genes": 737
+        },
+        "all_pairs": {
+          "total_qll": -282864.57,
+          "dll_vs_null": 27579.68,
+          "dll_vs_o1": 4397.94,
+          "deviance_explained": 0.400844,
+          "gene_pearson_r_median": 0.6285,
+          "n_corr_genes": 737
+        },
+        "ribotriad": {
+          "total_qll": -282182.79,
+          "dll_vs_null": 28261.46,
+          "dll_vs_o1": 5079.71,
+          "deviance_explained": 0.410753,
+          "gene_pearson_r_median": 0.6376,
+          "n_corr_genes": 737
+        },
+        "ribo_dt_glm": {
+          "total_qll": -288476.52,
+          "dll_vs_null": 21967.72,
+          "dll_vs_o1": -1214.02,
+          "deviance_explained": 0.319279,
+          "gene_pearson_r_median": 0.5587,
+          "n_corr_genes": 737
+        },
+        "gbdt": {
+          "total_qll": -285942.93,
+          "dll_vs_null": 24501.32,
+          "dll_vs_o1": 1319.57,
+          "deviance_explained": 0.356103,
+          "gene_pearson_r_median": 0.5806,
+          "n_corr_genes": 737
+        },
+        "mlp_3seed": {
+          "total_qll": -284267.29,
+          "dll_vs_null": 26176.95,
+          "dll_vs_o1": 2995.21,
+          "deviance_explained": 0.380457,
+          "gene_pearson_r_median": 0.6072,
+          "n_corr_genes": 737
+        },
+        "riboformer_qll": {
+          "total_qll": -286844.97,
+          "dll_vs_null": 23599.28,
+          "dll_vs_o1": 417.54,
+          "deviance_explained": 0.342993,
+          "gene_pearson_r_median": 0.5937,
+          "n_corr_genes": 737
+        },
+        "riboformer_xrep": {
+          "total_qll": -284767.38,
+          "dll_vs_null": 25676.87,
+          "dll_vs_o1": 2495.13,
+          "deviance_explained": 0.373188,
+          "gene_pearson_r_median": 0.6114,
+          "n_corr_genes": 737
+        }
+      },
+      "family_bootstrap_contrasts": {
+        "ribotriad_minus_o1": {
+          "dLL": 5079.71,
+          "ci95": [
+            4404.28,
+            5752.34
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 881,
+          "n_eval_families": 878
+        },
+        "ribotriad_minus_all_pairs": {
+          "dLL": 681.78,
+          "ci95": [
+            562.68,
+            809.28
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 881,
+          "n_eval_families": 878
+        },
+        "ribotriad_minus_ribo_dt_glm": {
+          "dLL": 6293.73,
+          "ci95": [
+            5452.68,
+            7195.43
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 881,
+          "n_eval_families": 878
+        },
+        "ribotriad_minus_gbdt": {
+          "dLL": 3760.14,
+          "ci95": [
+            3280.86,
+            4237.17
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 881,
+          "n_eval_families": 878
+        },
+        "ribotriad_minus_mlp_3seed": {
+          "dLL": 2084.5,
+          "ci95": [
+            1795.08,
+            2385.02
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 881,
+          "n_eval_families": 878
+        },
+        "ribotriad_minus_riboformer_qll": {
+          "dLL": 4662.18,
+          "ci95": [
+            3668.78,
+            5676.62
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 881,
+          "n_eval_families": 878
+        },
+        "ribotriad_minus_riboformer_xrep": {
+          "dLL": 2584.59,
+          "ci95": [
+            1703.72,
+            3500.26
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 881,
+          "n_eval_families": 878
+        }
+      },
+      "elapsed_sec": 1031.26
+    },
+    "GSE115161_chxtig_pooled": {
+      "benchmark_name": "GSE115161_chxtig_pooled",
+      "has_xrep": false,
+      "primary_rt_level": "ribotriad",
+      "human_meta": null,
+      "n_train_sites": 75496,
+      "n_test_sites": 22846,
+      "n_test_genes": 395,
+      "rho_hat": 0.0604,
+      "gbdt_best_iter": 45,
+      "gbdt_inner_val_qll": -94736.51,
+      "gpu_meta": {
+        "device": "cuda",
+        "mse_t2_val": -1.0,
+        "mse_c2_val": -1.0,
+        "rf_qll_val": -93317.75,
+        "mlp_seed_val_qll": [
+          -94811.77,
+          -94820.7,
+          -94823.51
+        ],
+        "elapsed_sec": 65.06
+      },
+      "model_metrics": {
+        "null": {
+          "total_qll": -156246.19,
+          "dll_vs_null": 0.0,
+          "dll_vs_o1": -8972.54,
+          "deviance_explained": 0.0,
+          "gene_pearson_r_median": 0.0,
+          "n_corr_genes": 0
+        },
+        "o1": {
+          "total_qll": -147273.66,
+          "dll_vs_null": 8972.54,
+          "dll_vs_o1": 0.0,
+          "deviance_explained": 0.391633,
+          "gene_pearson_r_median": 0.6068,
+          "n_corr_genes": 270
+        },
+        "all_pairs": {
+          "total_qll": -147194.41,
+          "dll_vs_null": 9051.79,
+          "dll_vs_o1": 79.25,
+          "deviance_explained": 0.395092,
+          "gene_pearson_r_median": 0.611,
+          "n_corr_genes": 270
+        },
+        "ribotriad": {
+          "total_qll": -147162.58,
+          "dll_vs_null": 9083.62,
+          "dll_vs_o1": 111.08,
+          "deviance_explained": 0.396482,
+          "gene_pearson_r_median": 0.6106,
+          "n_corr_genes": 270
+        },
+        "ribo_dt_glm": {
+          "total_qll": -149402.04,
+          "dll_vs_null": 6844.15,
+          "dll_vs_o1": -2128.38,
+          "deviance_explained": 0.298734,
+          "gene_pearson_r_median": 0.5698,
+          "n_corr_genes": 270
+        },
+        "gbdt": {
+          "total_qll": -148712.52,
+          "dll_vs_null": 7533.68,
+          "dll_vs_o1": -1438.86,
+          "deviance_explained": 0.32883,
+          "gene_pearson_r_median": 0.5643,
+          "n_corr_genes": 270
+        },
+        "mlp_3seed": {
+          "total_qll": -148853.65,
+          "dll_vs_null": 7392.54,
+          "dll_vs_o1": -1579.99,
+          "deviance_explained": 0.32267,
+          "gene_pearson_r_median": 0.5666,
+          "n_corr_genes": 270
+        },
+        "riboformer_qll": {
+          "total_qll": -146301.71,
+          "dll_vs_null": 9944.48,
+          "dll_vs_o1": 971.94,
+          "deviance_explained": 0.434057,
+          "gene_pearson_r_median": 0.7053,
+          "n_corr_genes": 270
+        }
+      },
+      "family_bootstrap_contrasts": {
+        "ribotriad_minus_o1": {
+          "dLL": 111.08,
+          "ci95": [
+            78.03,
+            144.88
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 395,
+          "n_eval_families": 393
+        },
+        "ribotriad_minus_all_pairs": {
+          "dLL": 31.83,
+          "ci95": [
+            7.79,
+            55.52
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 395,
+          "n_eval_families": 393
+        },
+        "ribotriad_minus_ribo_dt_glm": {
+          "dLL": 2239.46,
+          "ci95": [
+            1666.41,
+            2833.34
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 395,
+          "n_eval_families": 393
+        },
+        "ribotriad_minus_gbdt": {
+          "dLL": 1549.94,
+          "ci95": [
+            1256.22,
+            1849.02
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 395,
+          "n_eval_families": 393
+        },
+        "ribotriad_minus_mlp_3seed": {
+          "dLL": 1691.07,
+          "ci95": [
+            1345.56,
+            2057.9
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 395,
+          "n_eval_families": 393
+        },
+        "ribotriad_minus_riboformer_qll": {
+          "dLL": -860.86,
+          "ci95": [
+            -1397.59,
+            -230.96
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 395,
+          "n_eval_families": 393
+        }
+      },
+      "elapsed_sec": 167.25
+    },
+    "GSE115161_chxtig_xrep": {
+      "benchmark_name": "GSE115161_chxtig_xrep",
+      "has_xrep": true,
+      "primary_rt_level": "ribotriad",
+      "human_meta": null,
+      "n_train_sites": 72366,
+      "n_test_sites": 21777,
+      "n_test_genes": 463,
+      "rho_hat": 0.0544,
+      "gbdt_best_iter": 45,
+      "gbdt_inner_val_qll": -91621.0,
+      "gpu_meta": {
+        "device": "cuda",
+        "mse_t2_val": 0.1901,
+        "mse_c2_val": 0.19826,
+        "rf_qll_val": -89870.42,
+        "mlp_seed_val_qll": [
+          -91802.56,
+          -91834.03,
+          -91817.38
+        ],
+        "elapsed_sec": 169.56
+      },
+      "model_metrics": {
+        "null": {
+          "total_qll": -142189.35,
+          "dll_vs_null": 0.0,
+          "dll_vs_o1": -6539.65,
+          "deviance_explained": 0.0,
+          "gene_pearson_r_median": 0.0,
+          "n_corr_genes": 0
+        },
+        "o1": {
+          "total_qll": -135649.69,
+          "dll_vs_null": 6539.65,
+          "dll_vs_o1": 0.0,
+          "deviance_explained": 0.338915,
+          "gene_pearson_r_median": 0.5634,
+          "n_corr_genes": 304
+        },
+        "all_pairs": {
+          "total_qll": -135586.06,
+          "dll_vs_null": 6603.29,
+          "dll_vs_o1": 63.63,
+          "deviance_explained": 0.342213,
+          "gene_pearson_r_median": 0.563,
+          "n_corr_genes": 304
+        },
+        "ribotriad": {
+          "total_qll": -135578.3,
+          "dll_vs_null": 6611.05,
+          "dll_vs_o1": 71.39,
+          "deviance_explained": 0.342615,
+          "gene_pearson_r_median": 0.5635,
+          "n_corr_genes": 304
+        },
+        "ribo_dt_glm": {
+          "total_qll": -137851.29,
+          "dll_vs_null": 4338.06,
+          "dll_vs_o1": -2201.59,
+          "deviance_explained": 0.224818,
+          "gene_pearson_r_median": 0.5395,
+          "n_corr_genes": 304
+        },
+        "gbdt": {
+          "total_qll": -137186.57,
+          "dll_vs_null": 5002.77,
+          "dll_vs_o1": -1536.88,
+          "deviance_explained": 0.259267,
+          "gene_pearson_r_median": 0.5358,
+          "n_corr_genes": 304
+        },
+        "mlp_3seed": {
+          "total_qll": -137392.04,
+          "dll_vs_null": 4797.31,
+          "dll_vs_o1": -1742.35,
+          "deviance_explained": 0.248619,
+          "gene_pearson_r_median": 0.5222,
+          "n_corr_genes": 304
+        },
+        "riboformer_qll": {
+          "total_qll": -133830.3,
+          "dll_vs_null": 8359.05,
+          "dll_vs_o1": 1819.4,
+          "deviance_explained": 0.433205,
+          "gene_pearson_r_median": 0.6968,
+          "n_corr_genes": 304
+        },
+        "riboformer_xrep": {
+          "total_qll": -132988.89,
+          "dll_vs_null": 9200.45,
+          "dll_vs_o1": 2660.8,
+          "deviance_explained": 0.47681,
+          "gene_pearson_r_median": 0.7432,
+          "n_corr_genes": 304
+        }
+      },
+      "family_bootstrap_contrasts": {
+        "ribotriad_minus_o1": {
+          "dLL": 71.39,
+          "ci95": [
+            51.26,
+            91.86
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 463,
+          "n_eval_families": 461
+        },
+        "ribotriad_minus_all_pairs": {
+          "dLL": 7.76,
+          "ci95": [
+            1.27,
+            13.6
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 463,
+          "n_eval_families": 461
+        },
+        "ribotriad_minus_ribo_dt_glm": {
+          "dLL": 2272.99,
+          "ci95": [
+            1720.06,
+            2933.84
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 463,
+          "n_eval_families": 461
+        },
+        "ribotriad_minus_gbdt": {
+          "dLL": 1608.27,
+          "ci95": [
+            1309.34,
+            1960.41
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 463,
+          "n_eval_families": 461
+        },
+        "ribotriad_minus_mlp_3seed": {
+          "dLL": 1813.74,
+          "ci95": [
+            1488.72,
+            2197.52
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 463,
+          "n_eval_families": 461
+        },
+        "ribotriad_minus_riboformer_qll": {
+          "dLL": -1748.0,
+          "ci95": [
+            -2278.28,
+            -1244.23
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 463,
+          "n_eval_families": 461
+        },
+        "ribotriad_minus_riboformer_xrep": {
+          "dLL": -2589.41,
+          "ci95": [
+            -3137.54,
+            -2042.41
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 463,
+          "n_eval_families": 461
+        }
+      },
+      "elapsed_sec": 635.42
+    },
+    "GSE132007_EIF5A_KO": {
+      "benchmark_name": "GSE132007_EIF5A_KO",
+      "has_xrep": false,
+      "primary_rt_level": "ribotriad",
+      "human_meta": {
+        "min_tot_reads": 20,
+        "n_train_unique_genes": 4041,
+        "n_train_gene_guide_blocks": 6368,
+        "n_train_sites": 198430,
+        "n_eval_unique_genes": 1324,
+        "n_eval_gene_guide_blocks": 2118,
+        "n_eval_sites": 65170,
+        "n_eval_aa7_blocks": 2118,
+        "rho_hat": 0.16537,
+        "selected_min_tri2_count": 1,
+        "n_active_tri2_at_min15": 9215,
+        "fallback_to_all_pairs_triggered": false,
+        "primary_human_model": "ribotriad",
+        "sparsity_cv_grid": {
+          "1": {
+            "ridge_o2": 800.0,
+            "ridge_tri2": 200.0,
+            "n_active_tri2_cols": 15778,
+            "inner_cv_o2_qll": -570735.41,
+            "inner_cv_o3_qll": -570428.73,
+            "inner_cv_o3_vs_o2_dLL": 306.68
+          },
+          "5": {
+            "ridge_o2": 800.0,
+            "ridge_tri2": 200.0,
+            "n_active_tri2_cols": 14123,
+            "inner_cv_o2_qll": -570735.41,
+            "inner_cv_o3_qll": -570430.37,
+            "inner_cv_o3_vs_o2_dLL": 305.04
+          },
+          "15": {
+            "ridge_o2": 800.0,
+            "ridge_tri2": 200.0,
+            "n_active_tri2_cols": 9215,
+            "inner_cv_o2_qll": -570735.41,
+            "inner_cv_o3_qll": -570450.45,
+            "inner_cv_o3_vs_o2_dLL": 284.96
+          }
+        },
+        "cv_scores": {
+          "ridge_o2": 800.0,
+          "ridge_tri2": 200.0,
+          "o2_grid_qll": {
+            "50.0": -573661.99,
+            "200.0": -571434.02,
+            "800.0": -570735.41,
+            "3200.0": -571563.81
+          },
+          "tri2_grid_qll": {
+            "12.5": -573240.09,
+            "50.0": -570764.1,
+            "200.0": -570428.73,
+            "800.0": -570601.81
+          },
+          "n_folds": 5,
+          "n_families": 3765
+        },
+        "lbfgs_all_success": false,
+        "lbfgs_status": {
+          "init": {
+            "nit": 2500,
+            "success": false,
+            "status": 1
+          },
+          "o1": {
+            "nit": 1105,
+            "success": true,
+            "status": 0
+          },
+          "all_pairs": {
+            "nit": 538,
+            "success": true,
+            "status": 0
+          },
+          "ribotriad": {
+            "nit": 977,
+            "success": true,
+            "status": 0
+          }
+        },
+        "level_metrics": {
+          "null": {
+            "total_qll": -192855.02,
+            "deviance_explained": 0.0,
+            "gene_pearson_r_median": 0.0,
+            "n_corr_blocks": 0
+          },
+          "o1": {
+            "total_qll": -188248.29,
+            "deviance_explained": 0.08967,
+            "gene_pearson_r_median": 0.30019,
+            "n_corr_blocks": 1479
+          },
+          "all_pairs": {
+            "total_qll": -187610.25,
+            "deviance_explained": 0.10209,
+            "gene_pearson_r_median": 0.31857,
+            "n_corr_blocks": 1479
+          },
+          "ribotriad": {
+            "total_qll": -187555.31,
+            "deviance_explained": 0.10316,
+            "gene_pearson_r_median": 0.32176,
+            "n_corr_blocks": 1479
+          },
+          "aa7_ribotriad": {
+            "total_qll": -187555.31,
+            "deviance_explained": 0.10316,
+            "gene_pearson_r_median": 0.32176
+          }
+        },
+        "contrasts_primary": {
+          "o1_vs_null": {
+            "dLL": 4606.73,
+            "ci95": [
+              4094.91,
+              5220.58
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 2118,
+            "n_eval_families": 1254
+          },
+          "o2_vs_o1": {
+            "dLL": 638.04,
+            "ci95": [
+              540.79,
+              743.68
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 2118,
+            "n_eval_families": 1254
+          },
+          "o3_vs_o2": {
+            "dLL": 54.94,
+            "ci95": [
+              25.73,
+              84.11
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 2118,
+            "n_eval_families": 1254
+          },
+          "ribotriad_vs_o1": {
+            "dLL": 692.98,
+            "ci95": [
+              584.52,
+              811.63
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 2118,
+            "n_eval_families": 1254
+          }
+        },
+        "contrasts_aa7": {
+          "o1_vs_null": {
+            "dLL": 4606.73,
+            "ci95": [
+              4094.91,
+              5220.58
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 2118,
+            "n_eval_families": 1254
+          },
+          "o2_vs_o1": {
+            "dLL": 638.04,
+            "ci95": [
+              540.79,
+              743.68
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 2118,
+            "n_eval_families": 1254
+          },
+          "o3_vs_o2": {
+            "dLL": 54.94,
+            "ci95": [
+              25.73,
+              84.11
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 2118,
+            "n_eval_families": 1254
+          },
+          "ribotriad_vs_o1": {
+            "dLL": 692.98,
+            "ci95": [
+              584.52,
+              811.63
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 2118,
+            "n_eval_families": 1254
+          }
+        }
+      },
+      "n_train_sites": 198430,
+      "n_test_sites": 65170,
+      "n_test_genes": 2118,
+      "rho_hat": 0.1654,
+      "gbdt_best_iter": 165,
+      "gbdt_inner_val_qll": -108780.2,
+      "gpu_meta": {
+        "device": "cuda",
+        "mse_t2_val": -1.0,
+        "mse_c2_val": -1.0,
+        "rf_qll_val": -109630.06,
+        "mlp_seed_val_qll": [
+          -108883.63,
+          -108975.33,
+          -108916.96
+        ],
+        "elapsed_sec": 173.01
+      },
+      "model_metrics": {
+        "null": {
+          "total_qll": -192855.02,
+          "dll_vs_null": 0.0,
+          "dll_vs_o1": -4606.73,
+          "deviance_explained": 0.0,
+          "gene_pearson_r_median": 0.0,
+          "n_corr_genes": 0
+        },
+        "o1": {
+          "total_qll": -188248.29,
+          "dll_vs_null": 4606.73,
+          "dll_vs_o1": 0.0,
+          "deviance_explained": 0.089674,
+          "gene_pearson_r_median": 0.3002,
+          "n_corr_genes": 1479
+        },
+        "all_pairs": {
+          "total_qll": -187610.25,
+          "dll_vs_null": 5244.77,
+          "dll_vs_o1": 638.04,
+          "deviance_explained": 0.102094,
+          "gene_pearson_r_median": 0.3186,
+          "n_corr_genes": 1479
+        },
+        "ribotriad": {
+          "total_qll": -187555.31,
+          "dll_vs_null": 5299.71,
+          "dll_vs_o1": 692.98,
+          "deviance_explained": 0.103163,
+          "gene_pearson_r_median": 0.3218,
+          "n_corr_genes": 1479
+        },
+        "ribo_dt_glm": {
+          "total_qll": -188782.75,
+          "dll_vs_null": 4072.27,
+          "dll_vs_o1": -534.46,
+          "deviance_explained": 0.07927,
+          "gene_pearson_r_median": 0.2931,
+          "n_corr_genes": 1479
+        },
+        "gbdt": {
+          "total_qll": -188580.6,
+          "dll_vs_null": 4274.42,
+          "dll_vs_o1": -332.31,
+          "deviance_explained": 0.083205,
+          "gene_pearson_r_median": 0.2948,
+          "n_corr_genes": 1479
+        },
+        "mlp_3seed": {
+          "total_qll": -188600.25,
+          "dll_vs_null": 4254.77,
+          "dll_vs_o1": -351.96,
+          "deviance_explained": 0.082823,
+          "gene_pearson_r_median": 0.2927,
+          "n_corr_genes": 1479
+        },
+        "riboformer_qll": {
+          "total_qll": -189840.7,
+          "dll_vs_null": 3014.32,
+          "dll_vs_o1": -1592.41,
+          "deviance_explained": 0.058676,
+          "gene_pearson_r_median": 0.2578,
+          "n_corr_genes": 1479
+        }
+      },
+      "family_bootstrap_contrasts": {
+        "ribotriad_minus_o1": {
+          "dLL": 692.98,
+          "ci95": [
+            582.02,
+            815.05
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 2118,
+          "n_eval_families": 1254
+        },
+        "ribotriad_minus_all_pairs": {
+          "dLL": 54.94,
+          "ci95": [
+            25.33,
+            84.06
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 2118,
+          "n_eval_families": 1254
+        },
+        "ribotriad_minus_ribo_dt_glm": {
+          "dLL": 1227.44,
+          "ci95": [
+            1024.29,
+            1434.71
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 2118,
+          "n_eval_families": 1254
+        },
+        "ribotriad_minus_gbdt": {
+          "dLL": 1025.29,
+          "ci95": [
+            855.22,
+            1217.89
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 2118,
+          "n_eval_families": 1254
+        },
+        "ribotriad_minus_mlp_3seed": {
+          "dLL": 1044.94,
+          "ci95": [
+            871.65,
+            1236.83
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 2118,
+          "n_eval_families": 1254
+        },
+        "ribotriad_minus_riboformer_qll": {
+          "dLL": 2285.4,
+          "ci95": [
+            1955.62,
+            2626.75
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 2118,
+          "n_eval_families": 1254
+        }
+      },
+      "elapsed_sec": 1426.86
+    },
+    "GSE132007_DOHH_KO": {
+      "benchmark_name": "GSE132007_DOHH_KO",
+      "has_xrep": false,
+      "primary_rt_level": "ribotriad",
+      "human_meta": {
+        "min_tot_reads": 20,
+        "n_train_unique_genes": 2906,
+        "n_train_gene_guide_blocks": 5204,
+        "n_train_sites": 184506,
+        "n_eval_unique_genes": 990,
+        "n_eval_gene_guide_blocks": 1764,
+        "n_eval_sites": 59208,
+        "n_eval_aa7_blocks": 1764,
+        "rho_hat": 0.13629,
+        "selected_min_tri2_count": 5,
+        "n_active_tri2_at_min15": 8745,
+        "fallback_to_all_pairs_triggered": false,
+        "primary_human_model": "ribotriad",
+        "sparsity_cv_grid": {
+          "1": {
+            "ridge_o2": 800.0,
+            "ridge_tri2": 200.0,
+            "n_active_tri2_cols": 15678,
+            "inner_cv_o2_qll": -665664.4,
+            "inner_cv_o3_qll": -665495.09,
+            "inner_cv_o3_vs_o2_dLL": 169.31
+          },
+          "5": {
+            "ridge_o2": 800.0,
+            "ridge_tri2": 200.0,
+            "n_active_tri2_cols": 13805,
+            "inner_cv_o2_qll": -665664.4,
+            "inner_cv_o3_qll": -665494.45,
+            "inner_cv_o3_vs_o2_dLL": 169.95
+          },
+          "15": {
+            "ridge_o2": 800.0,
+            "ridge_tri2": 200.0,
+            "n_active_tri2_cols": 8745,
+            "inner_cv_o2_qll": -665664.4,
+            "inner_cv_o3_qll": -665509.04,
+            "inner_cv_o3_vs_o2_dLL": 155.36
+          }
+        },
+        "cv_scores": {
+          "ridge_o2": 800.0,
+          "ridge_tri2": 200.0,
+          "o2_grid_qll": {
+            "50.0": -669144.83,
+            "200.0": -666746.15,
+            "800.0": -665664.4,
+            "3200.0": -666278.91
+          },
+          "tri2_grid_qll": {
+            "12.5": -668962.77,
+            "50.0": -666131.83,
+            "200.0": -665494.45,
+            "800.0": -665563.64
+          },
+          "n_folds": 5,
+          "n_families": 2725
+        },
+        "lbfgs_all_success": true,
+        "lbfgs_status": {
+          "init": {
+            "nit": 1943,
+            "success": true,
+            "status": 0
+          },
+          "o1": {
+            "nit": 328,
+            "success": true,
+            "status": 0
+          },
+          "all_pairs": {
+            "nit": 368,
+            "success": true,
+            "status": 0
+          },
+          "ribotriad": {
+            "nit": 251,
+            "success": true,
+            "status": 0
+          }
+        },
+        "level_metrics": {
+          "null": {
+            "total_qll": -222333.37,
+            "deviance_explained": 0.0,
+            "gene_pearson_r_median": 0.0,
+            "n_corr_blocks": 0
+          },
+          "o1": {
+            "total_qll": -218510.08,
+            "deviance_explained": 0.07589,
+            "gene_pearson_r_median": 0.28276,
+            "n_corr_blocks": 1272
+          },
+          "all_pairs": {
+            "total_qll": -217885.93,
+            "deviance_explained": 0.08827,
+            "gene_pearson_r_median": 0.30697,
+            "n_corr_blocks": 1272
+          },
+          "ribotriad": {
+            "total_qll": -217859.07,
+            "deviance_explained": 0.08881,
+            "gene_pearson_r_median": 0.30716,
+            "n_corr_blocks": 1272
+          },
+          "aa7_ribotriad": {
+            "total_qll": -217859.07,
+            "deviance_explained": 0.08881,
+            "gene_pearson_r_median": 0.30716
+          }
+        },
+        "contrasts_primary": {
+          "o1_vs_null": {
+            "dLL": 3823.29,
+            "ci95": [
+              3392.4,
+              4287.41
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 1764,
+            "n_eval_families": 930
+          },
+          "o2_vs_o1": {
+            "dLL": 624.15,
+            "ci95": [
+              518.69,
+              733.87
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 1764,
+            "n_eval_families": 930
+          },
+          "o3_vs_o2": {
+            "dLL": 26.86,
+            "ci95": [
+              -4.17,
+              58.18
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 1764,
+            "n_eval_families": 930
+          },
+          "ribotriad_vs_o1": {
+            "dLL": 651.01,
+            "ci95": [
+              533.89,
+              774.65
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 1764,
+            "n_eval_families": 930
+          }
+        },
+        "contrasts_aa7": {
+          "o1_vs_null": {
+            "dLL": 3823.29,
+            "ci95": [
+              3392.4,
+              4287.41
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 1764,
+            "n_eval_families": 930
+          },
+          "o2_vs_o1": {
+            "dLL": 624.15,
+            "ci95": [
+              518.69,
+              733.87
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 1764,
+            "n_eval_families": 930
+          },
+          "o3_vs_o2": {
+            "dLL": 26.86,
+            "ci95": [
+              -4.17,
+              58.18
+            ],
+            "ci_strictly_pos": false,
+            "n_eval_genes": 1764,
+            "n_eval_families": 930
+          },
+          "ribotriad_vs_o1": {
+            "dLL": 651.01,
+            "ci95": [
+              533.89,
+              774.65
+            ],
+            "ci_strictly_pos": true,
+            "n_eval_genes": 1764,
+            "n_eval_families": 930
+          }
+        }
+      },
+      "n_train_sites": 184506,
+      "n_test_sites": 59208,
+      "n_test_genes": 1764,
+      "rho_hat": 0.1363,
+      "gbdt_best_iter": 135,
+      "gbdt_inner_val_qll": -130784.51,
+      "gpu_meta": {
+        "device": "cuda",
+        "mse_t2_val": -1.0,
+        "mse_c2_val": -1.0,
+        "rf_qll_val": -131861.77,
+        "mlp_seed_val_qll": [
+          -130938.89,
+          -130897.01,
+          -130940.66
+        ],
+        "elapsed_sec": 154.41
+      },
+      "model_metrics": {
+        "null": {
+          "total_qll": -222333.37,
+          "dll_vs_null": 0.0,
+          "dll_vs_o1": -3823.29,
+          "deviance_explained": 0.0,
+          "gene_pearson_r_median": 0.0,
+          "n_corr_genes": 0
+        },
+        "o1": {
+          "total_qll": -218510.08,
+          "dll_vs_null": 3823.29,
+          "dll_vs_o1": 0.0,
+          "deviance_explained": 0.075886,
+          "gene_pearson_r_median": 0.2828,
+          "n_corr_genes": 1272
+        },
+        "all_pairs": {
+          "total_qll": -217885.93,
+          "dll_vs_null": 4447.44,
+          "dll_vs_o1": 624.15,
+          "deviance_explained": 0.088274,
+          "gene_pearson_r_median": 0.307,
+          "n_corr_genes": 1272
+        },
+        "ribotriad": {
+          "total_qll": -217859.07,
+          "dll_vs_null": 4474.3,
+          "dll_vs_o1": 651.01,
+          "deviance_explained": 0.088807,
+          "gene_pearson_r_median": 0.3072,
+          "n_corr_genes": 1272
+        },
+        "ribo_dt_glm": {
+          "total_qll": -218943.55,
+          "dll_vs_null": 3389.82,
+          "dll_vs_o1": -433.47,
+          "deviance_explained": 0.067282,
+          "gene_pearson_r_median": 0.277,
+          "n_corr_genes": 1272
+        },
+        "gbdt": {
+          "total_qll": -218959.95,
+          "dll_vs_null": 3373.42,
+          "dll_vs_o1": -449.87,
+          "deviance_explained": 0.066957,
+          "gene_pearson_r_median": 0.2701,
+          "n_corr_genes": 1272
+        },
+        "mlp_3seed": {
+          "total_qll": -218988.58,
+          "dll_vs_null": 3344.79,
+          "dll_vs_o1": -478.5,
+          "deviance_explained": 0.066388,
+          "gene_pearson_r_median": 0.2652,
+          "n_corr_genes": 1272
+        },
+        "riboformer_qll": {
+          "total_qll": -220598.24,
+          "dll_vs_null": 1735.13,
+          "dll_vs_o1": -2088.16,
+          "deviance_explained": 0.034439,
+          "gene_pearson_r_median": 0.2007,
+          "n_corr_genes": 1272
+        }
+      },
+      "family_bootstrap_contrasts": {
+        "ribotriad_minus_o1": {
+          "dLL": 651.01,
+          "ci95": [
+            535.01,
+            775.57
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 1764,
+          "n_eval_families": 930
+        },
+        "ribotriad_minus_all_pairs": {
+          "dLL": 26.86,
+          "ci95": [
+            -4.94,
+            57.72
+          ],
+          "ci_strictly_pos": false,
+          "n_eval_genes": 1764,
+          "n_eval_families": 930
+        },
+        "ribotriad_minus_ribo_dt_glm": {
+          "dLL": 1084.48,
+          "ci95": [
+            911.34,
+            1272.96
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 1764,
+          "n_eval_families": 930
+        },
+        "ribotriad_minus_gbdt": {
+          "dLL": 1100.88,
+          "ci95": [
+            929.73,
+            1281.55
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 1764,
+          "n_eval_families": 930
+        },
+        "ribotriad_minus_mlp_3seed": {
+          "dLL": 1129.52,
+          "ci95": [
+            954.28,
+            1309.59
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 1764,
+          "n_eval_families": 930
+        },
+        "ribotriad_minus_riboformer_qll": {
+          "dLL": 2739.18,
+          "ci95": [
+            2372.77,
+            3119.71
+          ],
+          "ci_strictly_pos": true,
+          "n_eval_genes": 1764,
+          "n_eval_families": 930
+        }
+      },
+      "elapsed_sec": 915.72
+    }
+  },
+  "elapsed_sec": 5182.57
+}
